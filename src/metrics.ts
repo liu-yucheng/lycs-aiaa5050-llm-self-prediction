@@ -15,6 +15,7 @@ import {
   CONDITION_ACTUAL_INJECTED_ACTUAL,
   DEFAULT_ALPHA,
   DEFAULT_BOOTSTRAP_SAMPLE_COUNT,
+  DEFAULT_TOLERANCE_NATS,
 } from "./constants.js";
 import {
   alignDistributions,
@@ -209,6 +210,7 @@ function countRanks(ranks: readonly number[]): number[] {
  * @param values - the comparisons.
  * @param taskMeans - the mean symmetric divergence of each task, which the hypothesis test reads.
  * @param alpha - the significance level of the hypothesis test.
+ * @param nullValue - the null value of the hypothesis test, which is the practical tolerance.
  * @returns the summary with a zero-width interval.
  */
 export function summarizeComparisons(
@@ -216,6 +218,7 @@ export function summarizeComparisons(
   values: readonly ComparisonMetrics[],
   taskMeans: readonly number[] = [],
   alpha = DEFAULT_ALPHA,
+  nullValue = DEFAULT_TOLERANCE_NATS,
 ): ComparisonSummary {
   return {
     comparison,
@@ -237,7 +240,7 @@ export function summarizeComparisons(
       sampleCount: 0,
       randomSeed: 0,
     },
-    hypothesis: wilcoxonSignedRankTest(taskMeans, 0, comparison, alpha),
+    hypothesis: wilcoxonSignedRankTest(taskMeans, nullValue, comparison, alpha),
   };
 }
 
@@ -400,6 +403,7 @@ export function decideVerdict(
  * @param randomSeed - the seed of the interval.
  * @param sampleCount - the resample count of the interval.
  * @param alpha - the significance level of the hypothesis test.
+ * @param nullValue - the null value of the hypothesis test, which is the practical tolerance.
  * @returns the summary with its interval and its hypothesis test.
  */
 function summarizeRecords(
@@ -408,13 +412,14 @@ function summarizeRecords(
   randomSeed: number,
   sampleCount: number,
   alpha: number,
+  nullValue: number,
 ): ComparisonSummary {
   const values = records.flatMap((record) => record.comparisons[comparison]);
   const taskMeans = records
     .map((record) => record.comparisons[comparison])
     .filter((entries) => entries.length > 0)
     .map((entries) => mean(entries.map((entry) => entry.symmetricKl)));
-  const base = summarizeComparisons(comparison, values, taskMeans, alpha);
+  const base = summarizeComparisons(comparison, values, taskMeans, alpha, nullValue);
   const interval = bootstrapConfidenceInterval(taskMeans, {
     sampleCount,
     randomSeed,
@@ -436,6 +441,7 @@ function groupRecords(
   randomSeed: number,
   sampleCount: number,
   alpha: number,
+  nullValue: number,
 ): GroupResult[] {
   const groups = new Map<string, TaskRecord[]>();
   for (const record of records) {
@@ -450,7 +456,7 @@ function groupRecords(
       name,
       taskCount: bucket.length,
       comparisons: COMPARISON_NAMES.map((comparison) =>
-        summarizeRecords(bucket, comparison, randomSeed, sampleCount, alpha),
+        summarizeRecords(bucket, comparison, randomSeed, sampleCount, alpha, nullValue),
       ),
     });
   }
@@ -560,7 +566,7 @@ export function computeProviderResult(
     throw new Error("The provider result needs at least one task record.");
   }
   const summaries = COMPARISON_NAMES.map((comparison) =>
-    summarizeRecords(records, comparison, randomSeed, sampleCount, alpha),
+    summarizeRecords(records, comparison, randomSeed, sampleCount, alpha, toleranceNats),
   );
   const verdicts: VerdictEntry[] = summaries.map((summary) => ({
     comparison: summary.comparison,
@@ -585,6 +591,7 @@ export function computeProviderResult(
       randomSeed,
       sampleCount,
       alpha,
+      toleranceNats,
     ),
     categories: groupRecords(
       records,
@@ -592,6 +599,7 @@ export function computeProviderResult(
       randomSeed,
       sampleCount,
       alpha,
+      toleranceNats,
     ),
     warnings,
   };

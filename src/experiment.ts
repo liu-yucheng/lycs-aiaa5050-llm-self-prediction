@@ -22,6 +22,7 @@ import {
   CONDITION_ACTUAL,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
   CONDITION_ACTUAL_INJECTED_SELF,
+  CONDITION_NAMES,
   CONDITION_SELF,
   DATASET_DIRECTORY_NAME,
   DEFAULT_ALPHA,
@@ -460,6 +461,20 @@ export class ExperimentService {
         }
         clients.push(createProviderClient(definition, apiKey));
       }
+      const clientProviderNames = clients.map((client) => safeFileSegment(client.providerKey));
+      const storedProviderNames = revising
+        ? (await listChildDirectories(intermediateDirectory)).map((entry) => path.basename(entry))
+        : [];
+      const scannedProviderNames = [...new Set([...clientProviderNames, ...storedProviderNames])];
+      const scan = revising
+        ? await scanReusableData({
+            intermediateDirectory,
+            providerDirectoryNames: scannedProviderNames,
+            taskIds: selectedTasks.map((task) => task.id),
+            repetitionCount,
+            topLogprobsCount,
+          })
+        : { tasks: new Map(), droppedFileNames: [], reusedRecordCount: 0 };
       const active = [];
       for (const client of clients) {
         if (client.definition.key === MOCK_PROVIDER_KEY) {
@@ -476,9 +491,20 @@ export class ExperimentService {
         }
         const support = await probeLogprobsSupport(client, PROBE_TASK, signal);
         if (!support.supported) {
+          const reason = (support.reason ?? "the probe table holds one entry").replace(/\.$/u, "");
+          const providerName = safeFileSegment(client.providerKey);
+          const complete = hasCompleteReuse(scan, providerName, selectedTasks.length, repetitionCount);
+          if (complete) {
+            warnings.push(
+              `The model ${client.providerKey} fails the probe, and the run reuses the ` +
+                `recorded tables of the folder: ${reason}.`,
+            );
+            active.push(client);
+            continue;
+          }
           warnings.push(
             `The model ${client.providerKey} reports no top-${topLogprobsCount} table and is ` +
-              `left out: ${(support.reason ?? "the probe table holds one entry").replace(/\.$/u, "")}.`,
+              `left out: ${reason}.`,
           );
           continue;
         }
@@ -490,20 +516,6 @@ export class ExperimentService {
           `No model reports a top-${topLogprobsCount} table. ${warnings.join(" ")}`,
         );
       }
-      const activeProviderNames = active.map((client) => safeFileSegment(client.providerKey));
-      const storedProviderNames = revising
-        ? (await listChildDirectories(intermediateDirectory)).map((entry) => path.basename(entry))
-        : [];
-      const scannedProviderNames = [...new Set([...activeProviderNames, ...storedProviderNames])];
-      const scan = revising
-        ? await scanReusableData({
-            intermediateDirectory,
-            providerDirectoryNames: scannedProviderNames,
-            taskIds: selectedTasks.map((task) => task.id),
-            repetitionCount,
-            topLogprobsCount,
-          })
-        : { tasks: new Map(), droppedFileNames: [], reusedRecordCount: 0 };
       if (scan.reusedRecordCount > 0) {
         warnings.push(
           `The run reuses ${scan.reusedRecordCount} recorded table(s) of the folder ${xid}.`,
@@ -1155,4 +1167,37 @@ export class ExperimentService {
     }
     return rawFileNames;
   }
+}
+
+/**
+ * Report whether one provider holds a complete set of reused tables.
+ *
+ * The check counts one record for each condition, each selected task, and each repetition. A
+ * provider that passes the check needs no request, so the run keeps the provider even when the
+ * probe fails.
+ *
+ * @param scan - the reuse scan.
+ * @param providerName - the provider directory name.
+ * @param taskCount - the number of selected tasks.
+ * @param repetitionCount - the repetition count of the run.
+ * @returns true when the folder holds a complete set of tables.
+ */
+export function hasCompleteReuse(
+  scan: ReuseScan,
+  providerName: string,
+  taskCount: number,
+  repetitionCount: number,
+): boolean {
+  const providerData = scan.tasks.get(providerName);
+  if (providerData === undefined) {
+    return false;
+  }
+  const wanted = taskCount * repetitionCount;
+  let recorded = 0;
+  for (const taskData of providerData.values()) {
+    for (const condition of CONDITION_NAMES) {
+      recorded += taskData.records[condition]?.length ?? 0;
+    }
+  }
+  return recorded >= wanted * CONDITION_NAMES.length;
 }
