@@ -2,8 +2,8 @@ import type { ComparisonMetrics, ComparisonName, ComparisonSummary, ConditionNam
 /**
  * Compute one comparison of two tables.
  *
- * @param actual - the actual table.
- * @param predicted - the predicted table.
+ * @param actual - the actual table, which gives the actual distribution.
+ * @param predicted - the predicted table, which gives the predictive distribution.
  * @param actualRepetition - the repetition number of the actual table.
  * @param predictedRepetition - the repetition number of the predicted table.
  * @returns the comparison metrics.
@@ -12,9 +12,9 @@ export declare function computeComparisonMetrics(actual: TokenDistribution, pred
 /**
  * Test one list of task values against a null value with the one-sided Wilcoxon signed-rank test.
  *
- * The alternative hypothesis states that a task value is above the null value. The test uses the
- * normal approximation with a tie correction, and the p-value counts the zero differences as
- * evidence for neither side.
+ * The alternative hypothesis states that a task value is above the null value. The task value is
+ * the mean divergence of one task. The test uses the normal approximation with a tie correction,
+ * and the p-value counts the zero differences as evidence for neither side.
  *
  * @param values - the task values, one value for one task.
  * @param nullValue - the value that the null hypothesis names.
@@ -28,7 +28,7 @@ export declare function wilcoxonSignedRankTest(values: readonly number[], nullVa
  *
  * @param comparison - the comparison name.
  * @param values - the comparisons.
- * @param taskMeans - the mean symmetric divergence of each task, which the hypothesis test reads.
+ * @param taskMeans - the mean divergence of each task, which the hypothesis test reads.
  * @param alpha - the significance level of the hypothesis test.
  * @param nullValue - the null value of the hypothesis test, which is the practical tolerance.
  * @returns the summary with a zero-width interval.
@@ -68,7 +68,7 @@ export declare function bootstrapConfidenceInterval(values: readonly number[], o
 /**
  * Decide the verdict of one comparison.
  *
- * @param interval - the interval of the mean symmetric divergence.
+ * @param interval - the interval of the mean divergence.
  * @param toleranceNats - the tolerance.
  * @param pairCount - the number of compared pairs.
  * @returns the verdict.
@@ -78,10 +78,10 @@ export declare function decideVerdict(interval: ConfidenceInterval, toleranceNat
  * Decide the hypothesis verdict from the hypothesis tests of one run.
  *
  * The alternative hypothesis holds when every self-prediction test rejects the null hypothesis,
- * every self-prediction median exceeds the practical tolerance, and every control median stays at
- * or below the tolerance. The null hypothesis holds when no self-prediction test rejects the null
- * hypothesis, or when every self-prediction median stays at or below the tolerance and the
- * control holds. Every other result is mixed.
+ * every self-prediction mean exceeds the practical tolerance, and every control mean stays at or
+ * below the tolerance. The null hypothesis holds when no self-prediction test rejects the null
+ * hypothesis, or when every self-prediction mean stays at or below the tolerance and the control
+ * holds. Every other result is mixed.
  *
  * @param allTests - the hypothesis tests of the run.
  * @param toleranceNats - the practical tolerance.

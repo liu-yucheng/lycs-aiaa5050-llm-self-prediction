@@ -47,21 +47,16 @@ export declare function distributionToProbabilities(distribution: TokenDistribut
  */
 export declare function alignDistributions(left: TokenDistribution, right: TokenDistribution): AlignedDistributions;
 /**
- * Compute one Kullback-Leibler divergence in nats.
+ * Compute one one-way Kullback-Leibler divergence in nats.
+ *
+ * The protocol reads the divergence of the actual distribution relative to the predictive
+ * distribution, so one call gives the reported value.
  *
  * @param source - the first probability vector.
  * @param target - the second probability vector, with the same length.
  * @returns `sum(source[i] * ln(source[i] / target[i]))`.
  */
 export declare function klDivergence(source: readonly number[], target: readonly number[]): number;
-/**
- * Compute one symmetric Kullback-Leibler divergence.
- *
- * @param source - the first probability vector.
- * @param target - the second probability vector.
- * @returns the mean of both directed divergences.
- */
-export declare function symmetricKlDivergence(source: readonly number[], target: readonly number[]): number;
 /**
  * Compute one Jensen-Shannon divergence in nats.
  *

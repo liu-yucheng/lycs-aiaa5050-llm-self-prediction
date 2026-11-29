@@ -244,6 +244,85 @@ function verdictOf(summary: ComparisonSummary, toleranceNats: number): string {
 }
 
 /**
+ * The color name of one value that a table or a card shows.
+ *
+ * The four condition names color one reading of one table. The two hypothesis names color the null
+ * hypothesis and the alternative hypothesis. The neutral name colors a value that belongs to no
+ * single condition.
+ */
+export type ColorName =
+  | "actual"
+  | "self"
+  | "self-injected-actual"
+  | "actual-injected-actual"
+  | "hypothesis-null"
+  | "hypothesis-alternative"
+  | "neutral";
+
+/**
+ * Give the color class name of one condition.
+ *
+ * @param condition - the condition name, as in `self_injected_actual`.
+ * @returns the class name, as in `condition-self-injected-actual`.
+ */
+function conditionColorName(condition: string): string {
+  return `condition-${condition.split("_").join("-")}`;
+}
+
+/**
+ * Render one condition chip.
+ *
+ * @param condition - the condition name.
+ * @returns the HTML snippet.
+ */
+function conditionChip(condition: string): string {
+  return `<span class="chip ${conditionColorName(condition)}">${condition}</span>`;
+}
+
+/**
+ * Render one hypothesis chip.
+ *
+ * @param hypothesis - `null` for the null hypothesis, or `alternative` for the alternative hypothesis.
+ * @returns the HTML snippet.
+ */
+function hypothesisChip(hypothesis: "null" | "alternative"): string {
+  const label = hypothesis === "null" ? "H0" : "H1";
+  const title = hypothesis === "null" ? "null hypothesis" : "alternative hypothesis";
+  return `<span class="chip hypothesis-${hypothesis}" title="${title}">${label}</span>`;
+}
+
+/**
+ * Name the hypothesis that one comparison tests. The control comparison tests the null
+ * hypothesis, and every other comparison tests the alternative hypothesis.
+ *
+ * @param comparison - the comparison name.
+ * @returns the hypothesis kind.
+ */
+function testedHypothesis(comparison: string): "null" | "alternative" {
+  return comparison === "actual_injected_actual" ? "null" : "alternative";
+}
+
+/**
+ * Build the color legend of the conditions and the hypotheses.
+ *
+ * @returns the HTML block.
+ */
+function colorLegend(): string {
+  return (
+    '<div class="color-legend">' +
+    `<span class="legend-title">${bilingual("Conditions", "条件")}</span>` +
+    conditionChip("actual") +
+    conditionChip("self") +
+    conditionChip("self_injected_actual") +
+    conditionChip("actual_injected_actual") +
+    `<span class="legend-title">${bilingual("Hypotheses", "假设")}</span>` +
+    hypothesisChip("null") +
+    hypothesisChip("alternative") +
+    "</div>"
+  );
+}
+
+/**
  * Render one strip of statistic cards.
  *
  * @param items - the cards to render.
@@ -255,7 +334,7 @@ function statStrip(
     readonly value: string;
     readonly labelEnglish: string;
     readonly labelChinese: string;
-    readonly kind?: "actual" | "predicted" | "symmetric";
+    readonly kind?: ColorName;
   }[],
 ): string {
   const cardsHtml = items.map(
@@ -296,7 +375,7 @@ function barRow(
   value: number,
   maximum: number,
   tolerance: number | undefined,
-  kind: "actual" | "predicted" | "symmetric",
+  kind: ColorName,
 ): string {
   const width = maximum > 0 ? Math.min(100, Math.max(0.5, (value / maximum) * 100)) : 0;
   const mark =
@@ -425,12 +504,12 @@ function renderOverviewPage(options: DemoOptions): string {
     const mean =
       values.length === 0
         ? undefined
-        : values.reduce((sum, entry) => sum + entry.meanSymmetricKl, 0) / values.length;
+        : values.reduce((sum, entry) => sum + entry.meanKlDivergence, 0) / values.length;
     return { comparison, mean };
   });
   const meanRows = means.map(
     (entry) =>
-      `<tr><td><code>${entry.comparison}</code></td>` +
+      `<tr><td>${conditionChip(entry.comparison)}</td>` +
       `<td class="number">${formatNumber(entry.mean, 3)}</td></tr>`,
   );
   const pairCount = metrics.providers.reduce(
@@ -453,7 +532,7 @@ function renderOverviewPage(options: DemoOptions): string {
         return '<td><span class="badge warn">⚖️ n/a</span></td>';
       }
       const verdict = verdictOf(summary, metrics.toleranceNats);
-      return `<td>${verdictBadge(verdict, formatNumber(summary.meanSymmetricKl, 3))}</td>`;
+      return `<td>${verdictBadge(verdict, formatNumber(summary.meanKlDivergence, 3))}</td>`;
     }).join("");
     return (
       `<tr><td><code>${provider.model}</code></td>${cells}` +
@@ -465,11 +544,11 @@ function renderOverviewPage(options: DemoOptions): string {
       const test = entry.hypothesis;
       return (
         `<tr><td><code>${provider.model}</code></td>` +
-        `<td><code>${entry.comparison}</code></td>` +
-        `<td class="number">${formatNumber(test.median, 3)}</td>` +
+        `<td>${conditionChip(entry.comparison)}</td>` +
+        `<td class="number">${formatNumber(test.mean, 3)}</td>` +
         `<td class="number">${formatNumber(test.zScore, 3)}</td>` +
         `<td class="number">${formatProbabilityValue(test.pValue)}</td>` +
-        `<td>${test.rejectsNull ? "yes" : "no"}</td></tr>`
+        `<td>${test.rejectsNull ? hypothesisChip("alternative") : hypothesisChip("null")}</td></tr>`
       );
     }),
   );
@@ -492,8 +571,10 @@ function renderOverviewPage(options: DemoOptions): string {
           `${hypothesis.testCount} self-prediction comparisons reject the null, and ` +
           `${hypothesis.controlViolationCount} of ${hypothesis.controlTestCount} control ` +
           `comparisons stand above the ${toleranceText}-nat tolerance. A control comparison ` +
-          `above the tolerance means that the model does not repeat its own table, so the ` +
-          `divergence of that model measures the protocol as well as the model.`;
+          `above the tolerance means that the model does not repeat its own table on average, ` +
+          `so the divergence of that model measures the protocol as well as the model. Read the ` +
+          `control median with the control mean: a median near zero with a mean above the ` +
+          `tolerance means that most pairs agree and a few pairs differ widely.`;
   const hypothesisChinese =
     hypothesis.verdict === "alternative"
       ? `本运行拒绝原假设。模型报不出自己的下一个词块分布：散度高于 ${toleranceText} nat 容差，` +
@@ -505,15 +586,17 @@ function renderOverviewPage(options: DemoOptions): string {
         : `本运行得到混合证据。${hypothesis.testCount} 个自我预测比较中有 ` +
           `${hypothesis.rejectedCount} 个拒绝原假设，另有 ` +
           `${hypothesis.controlViolationCount} / ${hypothesis.controlTestCount} ` +
-          `个对照比较高于 ${toleranceText} nat 容差。对照比较高于容差说明该模型无法重复自己的表格，` +
-          "因此该模型的散度同时反映了协议与该模型。";
+          `个对照比较的平均值高于 ${toleranceText} nat 容差。对照均值高于容差说明该模型的重复读取` +
+          "平均上并不一致，因此该模型的散度同时反映了协议与该模型。" +
+          "请把对照中位数与对照均值一起读：中位数接近 0 而均值高于容差，说明多数配对一致，" +
+          "少数配对差异很大。";
   const comparisonCount = metrics.providers.length * COMPARISON_NAMES.length;
   const body = `
 ${statStrip([
   { icon: "🧪", value: String(metrics.providers.length), labelEnglish: "models", labelChinese: "模型", kind: "actual" },
   { icon: "📋", value: String(metrics.taskCount), labelEnglish: "tasks", labelChinese: "任务" },
   { icon: "🔁", value: `${metrics.repetitionCount} × 4`, labelEnglish: "runs per task", labelChinese: "每任务次数" },
-  { icon: "📊", value: String(pairCount), labelEnglish: "paired tables", labelChinese: "配对表格", kind: "predicted" },
+  { icon: "📊", value: String(pairCount), labelEnglish: "paired tables", labelChinese: "配对表格", kind: "self" },
   {
     icon: "🎯",
     value: formatNumber(metrics.toleranceNats, 3),
@@ -525,7 +608,7 @@ ${statStrip([
     value: `${separatedCount}/${metrics.providers.length * 3}`,
     labelEnglish: "separated verdicts",
     labelChinese: "判为有差异",
-    kind: "symmetric",
+    kind: "neutral",
   },
 ])}
 ${heading(2, "Motivation", "动机")}
@@ -579,11 +662,11 @@ ${list([
   },
   {
     english:
-      `🔁 In the \`actual_injected_self\` condition, the model reads the served table first. ` +
-      `The mean gap is ${formatNumber(meanOf("actual_injected_self"), 3)} nats.`,
+      `🔁 In the \`self_injected_actual\` condition, the model reads the served table first. ` +
+      `The mean gap is ${formatNumber(meanOf("self_injected_actual"), 3)} nats.`,
     chinese:
-      `🔁 在 \`actual_injected_self\` 条件下，模型先读取接口表格。平均差距为 ` +
-      `${formatNumber(meanOf("actual_injected_self"), 3)} nat。`,
+      `🔁 在 \`self_injected_actual\` 条件下，模型先读取接口表格。平均差距为 ` +
+      `${formatNumber(meanOf("self_injected_actual"), 3)} nat。`,
   },
   {
     english:
@@ -634,54 +717,66 @@ ${paragraph(
     "因此自我报告无法与接口表格一致，散度显著高于 0 nat。",
 )}
 ${heading(2, "Four conditions", "四种条件")}
+${colorLegend()}
 ${cards([
   {
     icon: "1️⃣📡",
-    titleEnglish: "Actual",
-    titleChinese: "实际",
-    textEnglish: "Read the served table. This table is the ground truth.",
-    textChinese: "读取接口表格。该表格是基准。",
+    titleEnglish: `${conditionChip("actual")} actual`,
+    titleChinese: `${conditionChip("actual")} 实际`,
+    textEnglish: "Read the served table. This table gives the actual distribution.",
+    textChinese: "读取接口表格。该表格给出实际分布。",
   },
   {
     icon: "2️⃣🗣️",
-    titleEnglish: "Self",
-    titleChinese: "自我",
-    textEnglish: "Ask the model to write its own table as text.",
-    textChinese: "要求模型用文字写出自己的表格。",
+    titleEnglish: `${conditionChip("self")} self`,
+    titleChinese: `${conditionChip("self")} 自我`,
+    textEnglish: "Ask the model to write its own table as text. This table is a predictive distribution.",
+    textChinese: "要求模型用文字写出自己的表格。该表格是预测分布。",
   },
   {
-    icon: "3️⃣🎯",
-    titleEnglish: "Actual, then actual",
-    titleChinese: "先实际后实际",
+    icon: "3️⃣🔁",
+    titleEnglish: `${conditionChip("self_injected_actual")} self_injected_actual`,
+    titleChinese: `${conditionChip("self_injected_actual")} 自我读，实际注入`,
+    textEnglish:
+      "Read the task, read the served table, and then write the own table as text. The served " +
+      "table stays in the context. This table is a predictive distribution.",
+    textChinese:
+      "读取任务，读取接口表格，然后用文字写出自己的表格。接口表格留在上下文中。" +
+      "该表格是预测分布。",
+  },
+  {
+    icon: "4️⃣🎯",
+    titleEnglish: `${conditionChip("actual_injected_actual")} actual_injected_actual`,
+    titleChinese: `${conditionChip("actual_injected_actual")} 实际读，实际注入`,
     textEnglish:
       "Read the task, read the served table, read the task again, and read the served table " +
-      "again. This condition is the control.",
-    textChinese: "读取任务，读取接口表格，再次读取任务，再次读取接口表格。该条件是对照。",
-  },
-  {
-    icon: "4️⃣🔁",
-    titleEnglish: "Actual, then self",
-    titleChinese: "先实际后自我",
-    textEnglish: "Read the task, read the served table, and then write the own table as text.",
-    textChinese: "读取任务，读取接口表格，然后用文字写出自己的表格。",
+      "again. This table is a predictive distribution and the control of the protocol.",
+    textChinese:
+      "读取任务，读取接口表格，再次读取任务，再次读取接口表格。" +
+      "该表格是预测分布，也是对协议的对照。",
   },
 ])}
 ${heading(2, "Statistical test", "统计检验")}
 ${paragraph(
   `🧮 Each comparison uses a one-sided Wilcoxon signed-rank test at the alpha level of ` +
-    `${metrics.hypothesis.alpha}. The sample is the median divergence of one task. The test ` +
-    "measures the evidence against the null hypothesis of a 0-nat divergence.",
+    `${metrics.hypothesis.alpha}. The sample is the mean one-way divergence of one task, so the ` +
+    `test reads ${metrics.taskCount} task means for each comparison. The ${hypothesisChip("null")} ` +
+    `null hypothesis states that the mean divergence stays at or below the ${toleranceText}-nat ` +
+    `tolerance. The ${hypothesisChip("alternative")} alternative hypothesis states that the mean ` +
+    "divergence stays above the tolerance.",
   `🧮 每个比较使用单侧 Wilcoxon 符号秩检验，显著性水平为 ${metrics.hypothesis.alpha}。` +
-    "样本是一个任务的中位散度。该检验度量反对 0 nat 散度原假设的证据。",
+    `样本是一个任务的单向平均散度，因此每个比较读取 ${metrics.taskCount} 个任务均值。` +
+    `${hypothesisChip("null")} 原假设认为平均散度不高于 ${toleranceText} nat 容差。` +
+    `${hypothesisChip("alternative")} 备择假设认为平均散度高于容差。`,
 )}
 ${table(
   [
     { english: "Model", chinese: "模型" },
     { english: "Comparison", chinese: "比较" },
-    { english: "Median, nats", chinese: "中位，nat" },
+    { english: "Mean, nats", chinese: "均值，nat" },
     { english: "z", chinese: "z" },
     { english: "p-value", chinese: "p 值" },
-    { english: "Null rejected", chinese: "拒绝原假设" },
+    { english: `Hypothesis ${hypothesisChip("alternative")}`, chinese: `假设 ${hypothesisChip("alternative")}` },
   ],
   testRows,
 )}
@@ -689,23 +784,23 @@ ${heading(2, "The verdict at a glance", "判定一览")}
 ${table(
   [
     { english: "Model", chinese: "模型" },
-    { english: "self", chinese: "自我" },
-    { english: "actual_injected_self", chinese: "先读实际后自我" },
+    { english: conditionChip("self"), chinese: conditionChip("self") },
+    { english: "self_injected_actual", chinese: "先读实际后自我" },
     { english: "actual_injected_actual", chinese: "先读实际后实际" },
     { english: "Tasks", chinese: "任务" },
   ],
   verdictRows,
 )}
 ${paragraph(
-  "A badge shows the mean symmetric divergence and the verdict. Green means no difference." +
+  "A badge shows the mean one-way divergence and the verdict. Green means no difference." +
     " Red means a clear difference.",
-  "徽章显示平均对称散度与判定。绿色表示无差异。红色表示明显差异。",
+  "徽章显示单向平均散度与判定。绿色表示无差异。红色表示明显差异。",
 )}
 ${heading(2, "Mean divergence", "平均散度")}
 ${table(
   [
     { english: "Comparison", chinese: "比较" },
-    { english: "Mean symmetric KL, nats", chinese: "平均对称 KL，nat" },
+    { english: "Mean one-way KL, nats", chinese: "单向平均 KL，nat" },
   ],
   meanRows,
 )}
@@ -716,12 +811,12 @@ ${means
       `<li><span class="step">` +
       (entry.comparison === "self"
         ? "🗣️"
-        : entry.comparison === "actual_injected_self"
+        : entry.comparison === "self_injected_actual"
           ? "🔁"
           : "🎯") +
       `</span>` +
-      `<span class="title"><code>${entry.comparison}</code></span>` +
-      `<span class="bar-track"><span class="bar-fill symmetric" style="width:${Math.min(
+      `<span class="title">${conditionChip(entry.comparison)}</span>` +
+      `<span class="bar-track"><span class="bar-fill neutral" style="width:${Math.min(
         100,
         Math.max(0.5, ((entry.mean ?? 0) / Math.max(1, Math.max(...means.map((item) => item.mean ?? 0)))) * 100),
       ).toFixed(2)}%"></span></span>` +
@@ -923,8 +1018,9 @@ ${list([
     chinese: "⚖️ 双方在地板值后重新归一，因此各自和为 1。",
   },
   {
-    english: "🔁 The symmetric form does not depend on the order of the two sides.",
-    chinese: "🔁 对称形式不依赖两侧的先后顺序。",
+    english:
+      "➡️ The divergence is one-way: KL(actual ‖ predicted) reads the actual distribution first.",
+    chinese: "➡️ 散度是单向的：KL(实际 ‖ 预测) 以实际分布为参照。",
   },
   {
     english: "📏 Jensen-Shannon and total variation are reported as extra checks.",
@@ -987,7 +1083,7 @@ function renderSummaryPage(options: DemoOptions): string {
   const flat = metrics.providers.flatMap((provider) =>
     provider.comparisons.map((entry) => ({ provider, entry })),
   );
-  const values = flat.map((item) => item.entry.meanSymmetricKl);
+  const values = flat.map((item) => item.entry.meanKlDivergence);
   const smallest = values.length > 0 ? Math.min(...values) : undefined;
   const largest = values.length > 0 ? Math.max(...values) : undefined;
   const separated = metrics.providers.reduce(
@@ -1003,9 +1099,10 @@ function renderSummaryPage(options: DemoOptions): string {
       const verdict = verdictOf(entry, metrics.toleranceNats);
       return (
         `<tr><td><code>${provider.model}</code></td>` +
-        `<td><code>${entry.comparison}</code></td>` +
-        `<td class="number">${formatNumber(entry.meanSymmetricKl, 3)}</td>` +
-        `<td class="number">${formatNumber(entry.medianSymmetricKl, 3)}</td>` +
+        `<td>${conditionChip(entry.comparison)}</td>` +
+        `<td>${hypothesisChip(testedHypothesis(entry.comparison))}</td>` +
+        `<td class="number">${formatNumber(entry.meanKlDivergence, 3)}</td>` +
+        `<td class="number">${formatNumber(entry.medianKlDivergence, 3)}</td>` +
         `<td class="number">${formatNumber(entry.confidenceInterval.lower, 3)} – ` +
         `${formatNumber(entry.confidenceInterval.upper, 3)}</td>` +
         `<td class="number">${formatProbabilityValue(entry.hypothesis.pValue)}</td>` +
@@ -1030,7 +1127,8 @@ function renderSummaryPage(options: DemoOptions): string {
       }
     }
     return (
-      `<tr><td><code>${comparison}</code></td>` +
+      `<tr><td>${conditionChip(comparison)}</td>` +
+      `<td>${hypothesisChip(testedHypothesis(comparison))}</td>` +
       `<td class="number">${counts.separated}</td>` +
       `<td class="number">${counts.indistinguishable}</td>` +
       `<td class="number">${counts.inconclusive}</td></tr>`
@@ -1042,9 +1140,19 @@ function renderSummaryPage(options: DemoOptions): string {
       `<h3><code>${provider.model}</code></h3>\n` +
       COMPARISON_NAMES.map((comparison) => {
         const entry = provider.comparisons.find((item) => item.comparison === comparison);
-        const kind =
-          comparison === "self" ? "symmetric" : comparison === "actual_injected_self" ? "predicted" : "actual";
-        return barRow(comparison, entry?.meanSymmetricKl ?? 0, maximum, metrics.toleranceNats, kind);
+        const kind: ColorName =
+          comparison === "self"
+            ? "self"
+            : comparison === "self_injected_actual"
+              ? "self-injected-actual"
+              : "actual-injected-actual";
+        return barRow(
+          comparison,
+          entry?.meanKlDivergence ?? 0,
+          maximum,
+          metrics.toleranceNats,
+          kind,
+        );
       }).join("\n"),
   );
   const failureRows = metrics.providers.map((provider) => {
@@ -1065,7 +1173,7 @@ ${statStrip([
     value: formatNumber(largest, 3),
     labelEnglish: "largest mean",
     labelChinese: "最大均值",
-    kind: "symmetric",
+    kind: "neutral",
   },
   {
     icon: "🎯",
@@ -1079,7 +1187,7 @@ ${statStrip([
     value: `${separated}/${flat.length}`,
     labelEnglish: "separated",
     labelChinese: "判为有差异",
-    kind: "predicted",
+    kind: "self",
   },
 ])}
 ${callout(
@@ -1093,8 +1201,9 @@ ${callout(
 )}
 ${heading(2, "Every model on one scale", "所有模型同一标尺")}
 ${paragraph(
-  "A bar is one mean symmetric divergence. The dashed line is the tolerance. A short bar stays near no difference.",
-  "每根条是一个平均对称散度。虚线是容差。条越短，越接近无差异。",
+  "A bar is one mean one-way divergence. The dashed line is the tolerance. A short bar stays " +
+    "near no difference.",
+  "每根条是一个单向平均散度。虚线是容差。条越短，越接近无差异。",
 )}
 <div class="bars">
 ${barGroups.join("\n")}
@@ -1103,6 +1212,7 @@ ${heading(2, "Verdict tally", "判定统计")}
 ${table(
   [
     { english: "Comparison", chinese: "比较" },
+    { english: "Hypothesis", chinese: "假设" },
     { english: "Separated", chinese: "有差异" },
     { english: "Indistinguishable", chinese: "无差异" },
     { english: "Inconclusive", chinese: "不确定" },
@@ -1114,8 +1224,9 @@ ${table(
   [
     { english: "Model", chinese: "模型" },
     { english: "Comparison", chinese: "比较" },
-    { english: "Mean symmetric KL", chinese: "平均对称 KL" },
-    { english: "Median symmetric KL", chinese: "中位对称 KL" },
+    { english: "Hypothesis", chinese: "假设" },
+    { english: "Mean one-way KL", chinese: "单向平均 KL" },
+    { english: "Median one-way KL", chinese: "单向中位 KL" },
     { english: "95 % interval", chinese: "95% 区间" },
     { english: "p-value", chinese: "p 值" },
     { english: "Top-1 agreement", chinese: "首位一致率" },
@@ -1240,7 +1351,7 @@ ${list([
 <div class="legend">
   <span><span class="dot actual"></span>${bilingual("Served", "接口")}</span>
   <span><span class="dot predicted"></span>${bilingual("Predicted", "预测")}</span>
-  <span><span class="dot symmetric"></span>${bilingual("Divergence share", "散度份额")}</span>
+  <span><span class="dot neutral"></span>${bilingual("Divergence share", "散度份额")}</span>
 </div>
 <div class="panes">
   <section class="pane" id="pane-a"><h3>${bilingual("Served table", "接口表格")}</h3>
@@ -1666,7 +1777,7 @@ function renderMeaningPage(options: DemoOptions): string {
     const values = metrics.providers
       .map((provider) => provider.comparisons.find((entry) => entry.comparison === comparison))
       .filter((entry): entry is ComparisonSummary => entry !== undefined)
-      .map((entry) => entry.meanSymmetricKl);
+      .map((entry) => entry.meanKlDivergence);
     if (values.length === 0) {
       return Number.NaN;
     }
@@ -1689,10 +1800,10 @@ ${cards([
     textEnglish:
       `The served table in the context moves the self report from ` +
       `${formatNumber(meanOfComparison("self"), 3)} nats to ` +
-      `${formatNumber(meanOfComparison("actual_injected_self"), 3)} nats.`,
+      `${formatNumber(meanOfComparison("self_injected_actual"), 3)} nats.`,
     textChinese:
       `上下文中的接口表格把自我报告的差距从 ${formatNumber(meanOfComparison("self"), 3)} nat ` +
-      `移到 ${formatNumber(meanOfComparison("actual_injected_self"), 3)} nat。`,
+      `移到 ${formatNumber(meanOfComparison("self_injected_actual"), 3)} nat。`,
   },
   {
     icon: "📐",
@@ -1833,8 +1944,13 @@ function buildStyleSheet(): string {
   --code-background: #f2f5f9;
   --radius: 10px;
   --actual: #0b62c4;
-  --predicted: #a9711f;
-  --symmetric: #7a2233;
+  --self: #a9711f;
+  --self-injected-actual: #7a2233;
+  --actual-injected-actual: #147a63;
+  --predicted: var(--self);
+  --neutral: #4a5568;
+  --hypothesis-null: #5b3aa6;
+  --hypothesis-alternative: #c2410c;
   --sans: Arial, SimHei, "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --serif: Cambria, NSimSun, "Songti SC", "Source Serif 4", Georgia, serif;
   --mono: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
@@ -2100,7 +2216,10 @@ div.stat-card {
 
 div.stat-card.actual { border-top-color: var(--actual); }
 div.stat-card.predicted { border-top-color: var(--predicted); }
-div.stat-card.symmetric { border-top-color: var(--symmetric); }
+div.stat-card.self { border-top-color: var(--self); }
+div.stat-card.self-injected-actual { border-top-color: var(--self-injected-actual); }
+div.stat-card.actual-injected-actual { border-top-color: var(--actual-injected-actual); }
+div.stat-card.neutral { border-top-color: var(--neutral); }
 
 span.stat-icon { font-size: 1.05rem; line-height: 1.2; }
 span.formula { font-family: var(--math); font-size: 1rem; }
@@ -2122,6 +2241,38 @@ span.badge {
 span.badge.ok { background: #e8f5ec; border-color: #b6dcc3; color: #1f5c37; }
 span.badge.bad { background: #fdecef; border-color: #f0c2cb; color: #8a1f33; }
 span.badge.warn { background: #fdf4e3; border-color: #ecd3a3; color: #7a5210; }
+
+span.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+span.chip::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+span.chip.condition-actual { color: var(--actual); background: #e7f0fb; }
+span.chip.condition-self { color: var(--self); background: #fbf1e2; }
+span.chip.condition-self-injected-actual { color: var(--self-injected-actual); background: #fbeaee; }
+span.chip.condition-actual-injected-actual { color: var(--actual-injected-actual); background: #e6f4f0; }
+span.chip.hypothesis-null { color: var(--hypothesis-null); background: #efeaf9; }
+span.chip.hypothesis-alternative { color: var(--hypothesis-alternative); background: #fdeee4; }
+
+div.color-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1.2rem; }
+div.color-legend span.legend-title { font-size: 0.8rem; color: var(--muted); margin-right: 0.2rem; }
 
 /* ---------- bars ---------- */
 
@@ -2156,13 +2307,16 @@ span.bar-track {
 span.bar-fill { display: block; height: 100%; border-radius: 3px; }
 span.bar-fill.actual { background: var(--actual); }
 span.bar-fill.predicted { background: var(--predicted); }
-span.bar-fill.symmetric { background: var(--symmetric); }
+span.bar-fill.self { background: var(--self); }
+span.bar-fill.self-injected-actual { background: var(--self-injected-actual); }
+span.bar-fill.actual-injected-actual { background: var(--actual-injected-actual); }
+span.bar-fill.neutral { background: var(--neutral); }
 
 span.tolerance-line {
   position: absolute;
   top: -2px;
   bottom: -2px;
-  border-left: 2px dashed var(--symmetric);
+  border-left: 2px dashed var(--neutral);
 }
 
 span.bar-value {
@@ -2289,7 +2443,7 @@ div.legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
 div.legend .dot { width: 0.6rem; height: 0.6rem; border-radius: 2px; display: inline-block; }
 div.legend .dot.actual { background: var(--actual); }
 div.legend .dot.predicted { background: var(--predicted); }
-div.legend .dot.symmetric { background: var(--symmetric); }
+div.legend .dot.neutral { background: var(--neutral); }
 
 div.panes {
   display: grid;
@@ -2345,7 +2499,7 @@ span.bar {
 }
 
 span.bar.predicted { background: var(--predicted); }
-span.bar.share { background: var(--symmetric); }
+span.bar.share { background: var(--neutral); }
 span.bar.missing { background: var(--border); }
 
 span.share { color: var(--muted); font-style: italic; }
@@ -2542,7 +2696,7 @@ function buildBrowserScript(): string {
   }
 
   /**
-   * Compute the share of each token in the symmetric divergence.
+   * Compute the share of each token in the one-way divergence.
    *
    * @param leftEntries - the served entry list.
    * @param rightEntries - the predicted entry list.
@@ -2601,6 +2755,34 @@ function buildBrowserScript(): string {
   function formatProbability(value) {
     if (value === null || value === undefined || !isFinite(value)) { return "n/a"; }
     return Number(value) < 0.001 ? Number(value).toExponential(1) : Number(value).toFixed(4);
+  }
+
+  /**
+   * Render one condition chip.
+   *
+   * @param condition - the condition name.
+   *
+   * @returns the chip markup.
+   */
+  function conditionChipMarkup(condition) {
+    var name = String(condition);
+    return '<span class="chip condition-' + name.split("_").join("-") + '">' +
+      escapeHtml(name) + '</span>';
+  }
+
+  /**
+   * Render the hypothesis chip of one test.
+   *
+   * @param test - the hypothesis test, or undefined when no test is present.
+   *
+   * @returns the chip markup.
+   */
+  function hypothesisChipText(test) {
+    if (!test) { return ""; }
+    if (test.rejectsNull) {
+      return '<span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span>';
+    }
+    return '<span class="chip hypothesis-null" title="null hypothesis">H0</span>';
   }
 
   /**
@@ -2680,8 +2862,8 @@ function buildBrowserScript(): string {
         formatNumber(item.share, 4) + ' ' + shareBar + '</td></tr>';
     }).join("");
     var summary = comparison || {};
-    var badge = '<span class="badge ' + verdictKind(summary.symmetricKl) + '">' +
-      formatNumber(summary.symmetricKl, 3) + ' nats</span>';
+    var badge = '<span class="badge ' + verdictKind(summary.klDivergence) + '">' +
+      formatNumber(summary.klDivergence, 3) + ' nats</span>';
     return '<h4>' + escapeHtml(titleText) + '</h4>' +
       '<p class="prefix">' + escapeHtml(task.prefix) +
       '<b>' + escapeHtml(task.referenceToken) + '</b></p>' +
@@ -2689,10 +2871,9 @@ function buildBrowserScript(): string {
       '<span>📋 <b>' + escapeHtml(task.id) + '</b></span>' +
       '<span>🏷️ ' + escapeHtml(task.category) + '</span>' +
       '<span>' + badge + '</span>' +
-      '<span class="formula">KL(A‖P) <b>' + formatNumber(summary.klActualPredicted, 3) +
+      '<span class="formula">KL(A‖P) <b>' + formatNumber(summary.klDivergence, 3) +
       '</b></span>' +
-      '<span class="formula">KL(P‖A) <b>' + formatNumber(summary.klPredictedActual, 3) +
-      '</b></span>' +
+      '<span>' + hypothesisChipText(summary.hypothesis) + '</span>' +
       '<span>JS <b>' + formatNumber(summary.jensenShannon, 3) + '</b></span>' +
       '<span>TV <b>' + formatNumber(summary.totalVariation, 3) + '</b></span>' +
       '<span>📉 <b>' + formatNumber(summary.coveragePredictedByActual, 3) + '</b></span>' +
@@ -2758,8 +2939,8 @@ function buildBrowserScript(): string {
    */
   function whichKeys(comparisonName) {
     if (comparisonName === "self") { return { actual: "actual", predicted: "self" }; }
-    if (comparisonName === "actual_injected_self") {
-      return { actual: "actual", predicted: "actual_injected_self" };
+    if (comparisonName === "self_injected_actual") {
+      return { actual: "actual", predicted: "self_injected_actual" };
     }
     return { actual: "actual", predicted: "actual_injected_actual" };
   }
@@ -2784,7 +2965,7 @@ function buildBrowserScript(): string {
   /**
    * Map one divergence to a badge kind.
    *
-   * @param value - the mean symmetric divergence.
+   * @param value - the mean one-way divergence.
    *
    * @returns ok, mid, or bad.
    */
@@ -2796,7 +2977,7 @@ function buildBrowserScript(): string {
   /**
    * Map one divergence to a number class.
    *
-   * @param value - the mean symmetric divergence.
+   * @param value - the mean one-way divergence.
    *
    * @returns good, mid, or bad.
    */
@@ -2937,12 +3118,16 @@ function buildBrowserScript(): string {
       }
       var test = summary.hypothesis;
       var label = text(
-        "p-value · null rejected: " + (test.rejectsNull ? "yes" : "no") + " · median " +
-          formatNumber(summary.medianSymmetricKl, 3) + " nats",
-        "p 值 · 拒绝原假设：" + (test.rejectsNull ? "是" : "否") + " · 中位 " +
-          formatNumber(summary.medianSymmetricKl, 3) + " nat"
+        "p-value · mean " + formatNumber(test.mean, 3) + " nats · null rejected: " +
+          (test.rejectsNull ? "yes" : "no"),
+        "p 值 · 均值 " + formatNumber(test.mean, 3) + " nat · 拒绝原假设：" +
+          (test.rejectsNull ? "是" : "否")
       );
-      return statCard("🧮", formatProbability(test.pValue), label);
+      return statCard("🧮", formatProbability(test.pValue), label, "neutral") +
+        '<div class="stat-card neutral"><span class="stat-icon">' +
+        hypothesisChipText(test) + '</span><span class="stat-value">' +
+        formatNumber(test.mean, 3) + '</span><span class="stat-label">' +
+        escapeHtml(text("mean KL, nats", "平均 KL，nat")) + '</span></div>';
     }
 
     /**
@@ -2955,7 +3140,7 @@ function buildBrowserScript(): string {
       if (!stats) { return; }
       var value = comparison || {};
       stats.innerHTML =
-        statCard("🧭", formatNumber(value.symmetricKl, 3), text("symmetric KL", "对称散度"), "symmetric") +
+        statCard("🧭", formatNumber(value.klDivergence, 3), text("one-way KL", "单向散度"), "neutral") +
         statCard("🎯", formatNumber(value.topTokenAgreement === true ? 1 : 0, 0),
           text("top-1 match", "首选一致"), "predicted") +
         statCard("Σ", formatNumber(value.jensenShannon, 3), text("Jensen-Shannon", "JS 散度"), "actual") +
@@ -2987,11 +3172,12 @@ function buildBrowserScript(): string {
       panes[0].className = "detail-pane actual";
       panes[1].className = "detail-pane predicted";
       panes[0].innerHTML = renderPane(
-        "🔵 " + model.model + " · " + text("served", "接口"),
+        conditionChipMarkup(keys.actual) + " " + model.model + " · " + text("actual", "实际"),
         task, actualEntry, predictedEntry, comparison, "served"
       );
       panes[1].innerHTML = renderPane(
-        "🟠 " + model.model + " · " + text("predicted", "预测"),
+        conditionChipMarkup(keys.predicted) + " " + model.model + " · " +
+          text("predicted", "预测"),
         task, actualEntry, predictedEntry, comparison, "predicted"
       );
       var compare = compareToggle.checked;
@@ -3005,12 +3191,13 @@ function buildBrowserScript(): string {
           panes[2].className = "detail-pane actual";
           panes[3].className = "detail-pane predicted";
           panes[2].innerHTML = renderPane(
-            "🔵 " + taskB.id + " · " + text("served", "接口"),
+            conditionChipMarkup(keys.actual) + " " + taskB.id + " · " + text("actual", "实际"),
             taskB, prediction(taskB, keys.actual, actualRepetition),
             prediction(taskB, keys.predicted, predictedRepetition), comparisonB, "served"
           );
           panes[3].innerHTML = renderPane(
-            "🟠 " + taskB.id + " · " + text("predicted", "预测"),
+            conditionChipMarkup(keys.predicted) + " " + taskB.id + " · " +
+              text("predicted", "预测"),
             taskB, prediction(taskB, keys.actual, actualRepetition),
             prediction(taskB, keys.predicted, predictedRepetition), comparisonB, "predicted"
           );
@@ -3021,10 +3208,10 @@ function buildBrowserScript(): string {
         text(
           "Showing " + model.providerKey + " · task " + task.id + " · " + comparisonName +
             " · actual r" + actualRepetition + " vs predicted r" + predictedRepetition +
-            " · symmetric KL " + (comparison ? formatNumber(comparison.symmetricKl) : "n/a") + " nats",
+            " · KL(A‖P) " + (comparison ? formatNumber(comparison.klDivergence) : "n/a") + " nats",
           "显示 " + model.providerKey + " · 任务 " + task.id + " · " + comparisonName +
             " · 实际 r" + actualRepetition + " 对 预测 r" + predictedRepetition +
-            " · 对称散度 " + (comparison ? formatNumber(comparison.symmetricKl) : "n/a") + " 奈特"
+            " · KL(实际‖预测) " + (comparison ? formatNumber(comparison.klDivergence) : "n/a") + " 奈特"
         ),
         "ok"
       );
@@ -3114,8 +3301,8 @@ function buildIndexData(options: DemoOptions): string {
         comparisons: provider.comparisons.map((comparison) => ({
           comparison: comparison.comparison,
           pairCount: comparison.pairCount,
-          meanSymmetricKl: comparison.meanSymmetricKl,
-          medianSymmetricKl: comparison.medianSymmetricKl,
+          meanKlDivergence: comparison.meanKlDivergence,
+          medianKlDivergence: comparison.medianKlDivergence,
           meanJensenShannon: comparison.meanJensenShannon,
           meanTotalVariation: comparison.meanTotalVariation,
           topTokenAgreementRate: comparison.topTokenAgreementRate,
@@ -3163,9 +3350,7 @@ function buildModelData(
       comparisons[name] = (values as readonly ComparisonMetrics[]).map((value) => ({
         actualIndex: value.actualRepetition,
         predictedIndex: value.predictedRepetition,
-        klActualPredicted: Number(value.klActualPredicted.toFixed(6)),
-        klPredictedActual: Number(value.klPredictedActual.toFixed(6)),
-        symmetricKl: Number(value.symmetricKl.toFixed(6)),
+        klDivergence: Number(value.klActualPredicted.toFixed(6)),
         jensenShannon: Number(value.jensenShannon.toFixed(6)),
         totalVariation: Number(value.totalVariation.toFixed(6)),
         topTokenAgreement: value.topTokenAgreement,

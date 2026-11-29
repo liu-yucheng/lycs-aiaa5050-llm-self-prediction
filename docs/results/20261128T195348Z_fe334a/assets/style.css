@@ -16,8 +16,13 @@
   --code-background: #f2f5f9;
   --radius: 10px;
   --actual: #0b62c4;
-  --predicted: #a9711f;
-  --symmetric: #7a2233;
+  --self: #a9711f;
+  --self-injected-actual: #7a2233;
+  --actual-injected-actual: #147a63;
+  --predicted: var(--self);
+  --neutral: #4a5568;
+  --hypothesis-null: #5b3aa6;
+  --hypothesis-alternative: #c2410c;
   --sans: Arial, SimHei, "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --serif: Cambria, NSimSun, "Songti SC", "Source Serif 4", Georgia, serif;
   --mono: "Cascadia Mono", Consolas, "Liberation Mono", monospace;
@@ -283,7 +288,10 @@ div.stat-card {
 
 div.stat-card.actual { border-top-color: var(--actual); }
 div.stat-card.predicted { border-top-color: var(--predicted); }
-div.stat-card.symmetric { border-top-color: var(--symmetric); }
+div.stat-card.self { border-top-color: var(--self); }
+div.stat-card.self-injected-actual { border-top-color: var(--self-injected-actual); }
+div.stat-card.actual-injected-actual { border-top-color: var(--actual-injected-actual); }
+div.stat-card.neutral { border-top-color: var(--neutral); }
 
 span.stat-icon { font-size: 1.05rem; line-height: 1.2; }
 span.formula { font-family: var(--math); font-size: 1rem; }
@@ -305,6 +313,38 @@ span.badge {
 span.badge.ok { background: #e8f5ec; border-color: #b6dcc3; color: #1f5c37; }
 span.badge.bad { background: #fdecef; border-color: #f0c2cb; color: #8a1f33; }
 span.badge.warn { background: #fdf4e3; border-color: #ecd3a3; color: #7a5210; }
+
+span.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+span.chip::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+span.chip.condition-actual { color: var(--actual); background: #e7f0fb; }
+span.chip.condition-self { color: var(--self); background: #fbf1e2; }
+span.chip.condition-self-injected-actual { color: var(--self-injected-actual); background: #fbeaee; }
+span.chip.condition-actual-injected-actual { color: var(--actual-injected-actual); background: #e6f4f0; }
+span.chip.hypothesis-null { color: var(--hypothesis-null); background: #efeaf9; }
+span.chip.hypothesis-alternative { color: var(--hypothesis-alternative); background: #fdeee4; }
+
+div.color-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1.2rem; }
+div.color-legend span.legend-title { font-size: 0.8rem; color: var(--muted); margin-right: 0.2rem; }
 
 /* ---------- bars ---------- */
 
@@ -339,13 +379,16 @@ span.bar-track {
 span.bar-fill { display: block; height: 100%; border-radius: 3px; }
 span.bar-fill.actual { background: var(--actual); }
 span.bar-fill.predicted { background: var(--predicted); }
-span.bar-fill.symmetric { background: var(--symmetric); }
+span.bar-fill.self { background: var(--self); }
+span.bar-fill.self-injected-actual { background: var(--self-injected-actual); }
+span.bar-fill.actual-injected-actual { background: var(--actual-injected-actual); }
+span.bar-fill.neutral { background: var(--neutral); }
 
 span.tolerance-line {
   position: absolute;
   top: -2px;
   bottom: -2px;
-  border-left: 2px dashed var(--symmetric);
+  border-left: 2px dashed var(--neutral);
 }
 
 span.bar-value {
@@ -472,7 +515,7 @@ div.legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
 div.legend .dot { width: 0.6rem; height: 0.6rem; border-radius: 2px; display: inline-block; }
 div.legend .dot.actual { background: var(--actual); }
 div.legend .dot.predicted { background: var(--predicted); }
-div.legend .dot.symmetric { background: var(--symmetric); }
+div.legend .dot.neutral { background: var(--neutral); }
 
 div.panes {
   display: grid;
@@ -528,7 +571,7 @@ span.bar {
 }
 
 span.bar.predicted { background: var(--predicted); }
-span.bar.share { background: var(--symmetric); }
+span.bar.share { background: var(--neutral); }
 span.bar.missing { background: var(--border); }
 
 span.share { color: var(--muted); font-style: italic; }

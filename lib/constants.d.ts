@@ -7,7 +7,7 @@
 /** The package name of the plugin. */
 export declare const PLUGIN_NAME = "lycs-aiaa5050-llm-self-prediction";
 /** The semantic version of the plugin. */
-export declare const PLUGIN_VERSION = "0.12.1";
+export declare const PLUGIN_VERSION = "0.12.2";
 /** The version of the experiment protocol that this plugin implements. */
 export declare const PROTOCOL_VERSION = "2.0.0";
 /** The name of the tool that runs the experiment. */
@@ -26,26 +26,31 @@ export declare const TOOL_HELP = "llm_self_prediction_help";
 export declare const CONDITION_ACTUAL = "actual";
 /** The condition that asks the model to report its own table without any prior table in context. */
 export declare const CONDITION_SELF = "self";
-/** The condition that injects the served table and then asks for the self table. */
-export declare const CONDITION_ACTUAL_INJECTED_SELF = "actual_injected_self";
+/**
+ * The condition that reads the self table after the served table is injected.
+ *
+ * The name spells the reading first and the injected table second.
+ */
+export declare const CONDITION_SELF_INJECTED_ACTUAL = "self_injected_actual";
 /** The condition that reads the served table, keeps it in context, and reads it again. */
 export declare const CONDITION_ACTUAL_INJECTED_ACTUAL = "actual_injected_actual";
 /** The four conditions of the protocol in their canonical order. */
-export declare const CONDITION_NAMES: readonly ["actual", "self", "actual_injected_self", "actual_injected_actual"];
+export declare const CONDITION_NAMES: readonly ["actual", "self", "self_injected_actual", "actual_injected_actual"];
 /** The comparison that pairs the self table with the actual table. */
 export declare const COMPARISON_SELF = "self";
-/** The comparison that pairs the injected self table with the actual table. */
-export declare const COMPARISON_ACTUAL_INJECTED_SELF = "actual_injected_self";
+/** The comparison that pairs the self table of the injected condition with the actual table. */
+export declare const COMPARISON_SELF_INJECTED_ACTUAL = "self_injected_actual";
 /** The comparison that pairs the injected actual table with the actual table. */
 export declare const COMPARISON_ACTUAL_INJECTED_ACTUAL = "actual_injected_actual";
 /** The three comparisons of the protocol in their canonical order. */
-export declare const COMPARISON_NAMES: readonly ["self", "actual_injected_self", "actual_injected_actual"];
+export declare const COMPARISON_NAMES: readonly ["self", "self_injected_actual", "actual_injected_actual"];
 /**
- * The raw file name prefixes of an earlier protocol version.
+ * The raw file name prefixes of an earlier protocol version or of an earlier term.
  *
  * A revise pass reads one of these files when the file of the current protocol version is absent.
  * The plan of the earlier protocol asked the same question in the same words for the two entries,
- * so the recorded table is a valid sample of the new condition.
+ * so the recorded table is a valid sample of the current condition. The prefix `actual_injected_self`
+ * is the earlier term of `self_injected_actual`, and the two names label the same request.
  */
 export declare const LEGACY_CONDITION_NAMES: Readonly<Record<string, string>>;
 /** The prefixes of the raw files that the current protocol reads, in lookup order. */

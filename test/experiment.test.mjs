@@ -102,7 +102,7 @@ test("a dry run writes one raw file for each call of each condition", async () =
   assert.equal(files.filter((name) => name.endsWith(".json")).length, 5);
   assert.ok(files.includes("actual-r1-call1.json"));
   assert.ok(files.includes("self-r1-call1.json"));
-  assert.ok(files.includes("actual_injected_self-r1-call1.json"));
+  assert.ok(files.includes("self_injected_actual-r1-call1.json"));
   assert.ok(files.includes("actual_injected_actual-r1-call1.json"));
   assert.ok(files.includes("actual_injected_actual-r1-call2.json"));
 });
@@ -115,11 +115,11 @@ test("the metrics hold the three comparisons and their verdicts", async () => {
   const provider = result.metrics.providers[0];
   assert.deepEqual(
     provider.comparisons.map((entry) => entry.comparison),
-    ["self", "actual_injected_self", "actual_injected_actual"],
+    ["self", "self_injected_actual", "actual_injected_actual"],
   );
   assert.deepEqual(
     provider.verdicts.map((entry) => entry.comparison),
-    ["self", "actual_injected_self", "actual_injected_actual"],
+    ["self", "self_injected_actual", "actual_injected_actual"],
   );
   assert.equal(provider.comparisons[0].pairCount, 2);
   assert.equal(provider.comparisons[0].hypothesis.testName, "wilcoxon_signed_rank");
@@ -301,9 +301,9 @@ test("a complete reused table set needs no request", () => {
   const fullRecords = (repetitionCount) => ({
     actual: Array.from({ length: repetitionCount }, (unused, index) => makeRecord("actual", index + 1)),
     self: Array.from({ length: repetitionCount }, (unused, index) => makeRecord("self", index + 1)),
-    actual_injected_self: Array.from(
+    self_injected_actual: Array.from(
       { length: repetitionCount },
-      (unused, index) => makeRecord("actual_injected_self", index + 1),
+      (unused, index) => makeRecord("self_injected_actual", index + 1),
     ),
     actual_injected_actual: Array.from(
       { length: repetitionCount },

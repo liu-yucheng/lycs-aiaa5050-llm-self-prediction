@@ -10,7 +10,7 @@
 <body>
 <header class="site-header">
   <div class="inner">
-    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.1</small></div>
+    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.2</small></div>
     <nav class="site-nav" aria-label="Documentation">
       <a href="index.html">Overview</a>
       <a href="design.html">Design</a>
@@ -32,19 +32,30 @@
 <h2>The three comparisons</h2>
   <table>
     <thead>
-      <tr><th>Comparison</th><th>Actual side</th><th>Predicted side</th></tr>
+      <tr><th>Comparison</th><th>Actual side</th><th>Predicted side</th><th>Hypothesis tested</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>self</code></td><td><code>actual</code></td><td><code>self</code></td></tr>
-      <tr><td><code>actual_injected_self</code></td><td><code>actual</code></td><td><code>actual_injected_self</code></td></tr>
-      <tr><td><code>actual_injected_actual</code></td><td><code>actual</code></td><td><code>actual_injected_actual</code></td></tr>
+      <tr><td><span class="chip condition-self">self</span></td><td><code>actual</code></td><td><code>self</code></td><td><span class="chip hypothesis-alternative">H1</span></td></tr>
+      <tr><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td><code>actual</code></td><td><code>self_injected_actual</code></td><td><span class="chip hypothesis-alternative">H1</span></td></tr>
+      <tr><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td><code>actual</code></td><td><code>actual_injected_actual</code></td><td><span class="chip hypothesis-null">H0</span></td></tr>
     </tbody>
   </table>
+  <div class="color-legend">
+    <span class="legend-title">Conditions</span>
+    <span class="chip condition-actual">actual</span>
+    <span class="chip condition-self">self</span>
+    <span class="chip condition-self-injected-actual">self_injected_actual</span>
+    <span class="chip condition-actual-injected-actual">actual_injected_actual</span>
+    <span class="legend-title">Hypotheses</span>
+    <span class="chip hypothesis-null">H0</span>
+    <span class="chip hypothesis-alternative">H1</span>
+  </div>
+  <p>The hypothesis chip names the hypothesis that the comparison tests. The two self-prediction comparisons test the alternative hypothesis that the mean divergence stands above the tolerance. The control comparison tests the null hypothesis that the repeat read returns the same table.</p>
 
 <h2>The hypothesis test</h2>
-<p>The bootstrap interval states the uncertainty of the mean. The hypothesis test states the evidence against the null hypothesis. The plugin runs one one-sided Wilcoxon signed-rank test for each comparison. The sample is the per-task median symmetric KL, the null value is the tolerance of 0.05 nats, and the alternative states that the median stands above the null value.</p>
+<p>The bootstrap interval states the uncertainty of the mean. The hypothesis test states the evidence against the null hypothesis. The plugin runs one one-sided Wilcoxon signed-rank test for each comparison. The sample is the per-task mean one-way KL, the null value is the tolerance of 0.05 nats, and the alternative states that the mean stands above the null value. The run reports no median-based test and no test of a symmetric form.</p>
   <p>The test uses the normal approximation with a tie correction, and it drops every zero difference. A comparison rejects the null hypothesis when its p-value is below alpha, which is 0.05 by default.</p>
-  <p>The session holds the alternative hypothesis only when every comparison rejects the null and every median stands above the tolerance. The session holds the null hypothesis when no comparison rejects the null. A mixed result means that one comparison rejects and another one does not.</p>
+  <p>The session holds the alternative hypothesis only when both self-prediction comparisons reject the null, both means stand above the tolerance, and neither control comparison stands above the tolerance. The session holds the null hypothesis when no self-prediction comparison rejects the null. A mixed result means that one comparison rejects and another one does not, or that the control shows an unstable repeat read. Read the control median with the control mean: a median near zero with a mean above the tolerance means that most pairs agree and a few pairs differ widely.</p>
 
 <h2>The alignment</h2>
 <p>Two tables rarely share one token set. The plugin builds the union of both token sets. A token that one table omits receives the probability floor of 1e-12, and each side is renormalized after the floor. The floor keeps the divergence finite and gives one missing token a large but bounded cost.</p>
@@ -56,9 +67,9 @@
       <tr><th>Measure</th><th>Definition</th></tr>
     </thead>
     <tbody>
-      <tr><td><code>klActualPredicted</code></td><td>The divergence from the actual table to the predicted table, in nats.</td></tr>
-      <tr><td><code>klPredictedActual</code></td><td>The divergence from the predicted table to the actual table, in nats.</td></tr>
-      <tr><td><code>symmetricKl</code></td><td>The mean of the two directed divergences. This measure carries the verdict.</td></tr>
+      <tr><td><code>klActualPredicted</code></td><td>The one-way divergence KL(actual || predicted) in nats. The actual table gives the actual distribution and the other table gives the predictive distribution. This measure carries the verdict and the hypothesis test.</td></tr>
+      <tr><td><code>meanKlDivergence</code></td><td>The mean of the one-way divergence over the pairs of one comparison.</td></tr>
+      <tr><td><code>medianKlDivergence</code></td><td>The median of the one-way divergence over the pairs, which shows the heavy tail.</td></tr>
       <tr><td><code>jensenShannon</code></td><td>The bounded divergence against the mean table, in nats.</td></tr>
       <tr><td><code>totalVariation</code></td><td>One half of the L1 distance between the two tables.</td></tr>
       <tr><td><code>topTokenAgreement</code></td><td>True when both tables name the same most likely token.</td></tr>
@@ -66,7 +77,7 @@
   </table>
 
 <h2>The verdict</h2>
-<p>The plugin computes the mean symmetric divergence of each task, then one bootstrap interval of that mean with 2000 resamples and a fixed seed. The interval states how much the task sample supports.</p>
+<p>The plugin computes the mean one-way divergence of each task, then one bootstrap interval of that mean with 2000 resamples and a fixed seed. The interval states how much the task sample supports. The mean reads every pair, so a heavy tail raises it above the median; the run reports both values in every statistics table.</p>
     <table>
     <thead>
       <tr><th>Interval against the tolerance</th><th>Verdict</th></tr>
@@ -85,7 +96,7 @@
 </main>
 
 <footer>
-  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.1. Released under the GNU AGPL 3.0 License.
+  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.2. Released under the GNU AGPL 3.0 License.
     The plugin records one run per directory and never edits a raw reply.</p>
 </footer>
 </body>

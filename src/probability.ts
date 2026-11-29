@@ -143,7 +143,10 @@ export function alignDistributions(
 }
 
 /**
- * Compute one Kullback-Leibler divergence in nats.
+ * Compute one one-way Kullback-Leibler divergence in nats.
+ *
+ * The protocol reads the divergence of the actual distribution relative to the predictive
+ * distribution, so one call gives the reported value.
  *
  * @param source - the first probability vector.
  * @param target - the second probability vector, with the same length.
@@ -162,20 +165,6 @@ export function klDivergence(
     }
   }
   return total < 0 ? 0 : total;
-}
-
-/**
- * Compute one symmetric Kullback-Leibler divergence.
- *
- * @param source - the first probability vector.
- * @param target - the second probability vector.
- * @returns the mean of both directed divergences.
- */
-export function symmetricKlDivergence(
-  source: readonly number[],
-  target: readonly number[],
-): number {
-  return (klDivergence(source, target) + klDivergence(target, source)) / 2;
 }
 
 /**
