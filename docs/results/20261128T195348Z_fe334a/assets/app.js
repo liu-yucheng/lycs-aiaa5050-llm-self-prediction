@@ -295,7 +295,7 @@
   /**
    * Render one detail pane of the explorer.
    *
-   * @param titleText - the pane title.
+   * @param titleMarkup - the pane title markup.
    * @param task - the task record.
    * @param actualEntry - the served prediction entry.
    * @param predictedEntry - the predicted prediction entry.
@@ -304,7 +304,7 @@
    *
    * @returns the pane markup.
    */
-  function renderPane(titleText, task, actualEntry, predictedEntry, comparison, emphasis) {
+  function renderPane(titleMarkup, task, actualEntry, predictedEntry, comparison, emphasis) {
     var computed = contributions(actualEntry.entries, predictedEntry.entries);
     var maximumShare = computed.items.length > 0 ? computed.items[0].share : 0;
     var ordered = computed.items.slice();
@@ -336,7 +336,7 @@
     var summary = comparison || {};
     var badge = '<span class="badge ' + verdictKind(summary.klDivergence) + '">' +
       formatNumber(summary.klDivergence, 3) + ' nats</span>';
-    return '<h4>' + escapeHtml(titleText) + '</h4>' +
+    return '<h4>' + titleMarkup + '</h4>' +
       '<p class="prefix">' + escapeHtml(task.prefix) +
       '<b>' + escapeHtml(task.referenceToken) + '</b></p>' +
       '<div class="metric-row">' +
@@ -357,7 +357,7 @@
         : text("Rows sorted by the served probability.", "按接口概率排序。")) +
       '</p>' +
       '<table class="zebra"><thead><tr>' +
-      '<th>' + text("Token", "词块") + '</th>' +
+      '<th>' + text("Token", "词元") + '</th>' +
       '<th class="number">' + text("Served", "接口") + '</th>' +
       '<th class="number">' + text("Predicted", "预测") + '</th>' +
       '<th class="number">' + text("Share", "贡献") + '</th>' +
@@ -644,11 +644,12 @@
       panes[0].className = "detail-pane actual";
       panes[1].className = "detail-pane predicted";
       panes[0].innerHTML = renderPane(
-        conditionChipMarkup(keys.actual) + " " + model.model + " · " + text("actual", "实际"),
+        conditionChipMarkup(keys.actual) + " " + escapeHtml(model.model) + " · " +
+          text("actual", "实际"),
         task, actualEntry, predictedEntry, comparison, "served"
       );
       panes[1].innerHTML = renderPane(
-        conditionChipMarkup(keys.predicted) + " " + model.model + " · " +
+        conditionChipMarkup(keys.predicted) + " " + escapeHtml(model.model) + " · " +
           text("predicted", "预测"),
         task, actualEntry, predictedEntry, comparison, "predicted"
       );
@@ -663,7 +664,8 @@
           panes[2].className = "detail-pane actual";
           panes[3].className = "detail-pane predicted";
           panes[2].innerHTML = renderPane(
-            conditionChipMarkup(keys.actual) + " " + taskB.id + " · " + text("actual", "实际"),
+            conditionChipMarkup(keys.actual) + " " + escapeHtml(taskB.id) + " · " +
+              text("actual", "实际"),
             taskB, prediction(taskB, keys.actual, actualRepetition),
             prediction(taskB, keys.predicted, predictedRepetition), comparisonB, "served"
           );

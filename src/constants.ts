@@ -12,7 +12,7 @@
 export const PLUGIN_NAME = "lycs-aiaa5050-llm-self-prediction";
 
 /** The semantic version of the plugin. */
-export const PLUGIN_VERSION = "0.12.4";
+export const PLUGIN_VERSION = "0.12.5";
 
 /** The version of the experiment protocol that this plugin implements. */
 export const PROTOCOL_VERSION = "2.0.0";

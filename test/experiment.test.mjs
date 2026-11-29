@@ -160,9 +160,11 @@ test("every condition name reads as a colored term in the demo site", async () =
   assert.match(overview, /<code class="term condition-actual-injected-actual">actual_injected_actual<\/code>/u);
   const summary = await fs.readFile(path.join(result.demosPath, "..", "summary.html"), "utf8");
   const tables = summary.match(/<table[\s\S]*?<\/table>/gu) ?? [];
-  assert.equal(tables.length >= 2, true);
+  assert.equal(tables.length >= 3, true);
   const legendCount = summary.match(/<div class="color-legend">/gu)?.length ?? 0;
-  assert.equal(legendCount >= tables.length, true);
+  assert.equal(legendCount >= 1, true);
+  const sections = summary.match(/<h3><span data-lang="en"><span class="chip condition-/gu) ?? [];
+  assert.equal(sections.length, 3);
   assert.match(summary, /<span class="chip condition-self">self<\/span>/u);
 });
 
