@@ -375,7 +375,7 @@ const overviewBody = [
   section(
     "The six tools",
     table(
-      ["Tool", "Purpose"],
+      ["🛠️ Tool", "🎯 Purpose"],
       [
         ["<code>llm_self_prediction_run</code>", "Run or revise one folder and write the session files."],
         ["<code>llm_self_prediction_status</code>", "List the recent sessions with their verdicts."],
@@ -423,7 +423,7 @@ const designBody = [
   section(
     "The four conditions",
     table(
-      ["Condition", "Context", "Table origin"],
+      ["🔬 Condition", "📝 Context", "📡 Table origin"],
       [
         [conditionChip("actual"), "The task prompt.", "The provider logprobs of one served token."],
         [conditionChip("self"), "The task prompt.", "The JSON table in the reply body."],
@@ -609,7 +609,7 @@ const measuresBody = [
   section(
     "The three comparisons",
     table(
-      ["Comparison", "Actual side", "Predicted side", "Hypothesis tested"],
+      ["🔬 Comparison", "📐 Actual side", "📐 Predicted side", "🎯 Hypothesis tested"],
       [
         [conditionChip("self"), "<code>actual</code>", "<code>self</code>", hypothesisChip("alternative")],
         [
@@ -712,7 +712,7 @@ const measuresBody = [
           "the median; the run reports both values in every statistics table.",
       ),
       table(
-        ["Interval against the tolerance", "Verdict"],
+        ["📏 Interval against the tolerance", "⚖️ Verdict"],
         [
           ["The upper bound is below the tolerance.", "<code>indistinguishable</code>"],
           ["The lower bound is above the tolerance.", "<code>separated</code>"],

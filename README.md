@@ -349,6 +349,19 @@ row of a statistics table and as a legend above each statistics table, so a read
 condition and a hypothesis without reading the label. A statistics table holds one section for
 each condition, and each paragraph uses the full content width.
 
+A statistics table names each column with an emoji, so a reader finds a column by shape before the
+reader reads the header. A count in a verdict tally reads in the color of the verdict: green for
+`indistinguishable`, red for `separated`, and orange for `inconclusive`. A count in the failure
+table reads in the color of the column: blue for the record count, red for the error count, and
+orange for the warning count.
+
+## The result explorer
+
+The Result Explorer shows four panes. A pane scrolls on its own and resizes in two directions from
+its lower right corner. A pane starts at half of the screen width and at three quarters of the
+screen height, so two panes sit side by side. The panes use a compact line height, so one task and
+its token table fit in one screen.
+
 ## One folder for one run
 
 A run reads one output folder and writes only that folder. A run that names an existing folder

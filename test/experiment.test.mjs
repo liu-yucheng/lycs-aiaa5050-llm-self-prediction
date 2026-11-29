@@ -3,9 +3,11 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import vm from "node:vm";
 
 import { ExperimentService, hasCompleteReuse, hasReusableData } from "../lib/experiment.js";
 
@@ -61,6 +63,189 @@ async function runDry(workspace) {
   const service = createService(workspace);
   return service.run({ id: "test" }, { dryRun: true, taskIds: ["Z001", "E001"], repetitions: 1 });
 }
+
+/**
+ * Create one stub element of the test document.
+ *
+ * @param tagName - the tag name of the element.
+ * @returns the stub element.
+ */
+function createElementStub(tagName) {
+  const listeners = new Map();
+  const element = {
+    tagName: String(tagName).toUpperCase(),
+    id: "",
+    textContent: "",
+    className: "",
+    src: "",
+    type: "",
+    hidden: false,
+    checked: false,
+    disabled: false,
+    style: {},
+    children: [],
+    addEventListener(type, handler) {
+      listeners.set(type, handler);
+    },
+    removeEventListener() {},
+    appendChild(child) {
+      element.children.push(child);
+      return child;
+    },
+    setAttribute() {},
+    getAttribute() {
+      return null;
+    },
+    querySelector() {
+      return null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    dispatch(type, event) {
+      const handler = listeners.get(type);
+      if (handler) {
+        handler(event ?? { target: element });
+      }
+    },
+    /** The stored inner HTML of the element. */
+    html: "",
+  };
+  Object.defineProperty(element, "innerHTML", {
+    get() {
+      return element.html;
+    },
+    set(value) {
+      element.html = String(value);
+      element.children = [];
+    },
+  });
+  let explicitValue = "";
+  Object.defineProperty(element, "value", {
+    get() {
+      if (explicitValue !== "") {
+        return explicitValue;
+      }
+      return element.children.length > 0 ? String(element.children[0].value) : "";
+    },
+    set(value) {
+      explicitValue = String(value);
+    },
+  });
+  return element;
+}
+
+/**
+ * Run the browser script of one demonstration site against a stub document.
+ *
+ * @param demosDirectory - the demo directory of the run.
+ * @returns the stub elements of the page, keyed by id.
+ */
+async function runBrowserScript(demosDirectory) {
+  const elementIds = [
+    "explorer-controls",
+    "select-model",
+    "select-comparison",
+    "select-task",
+    "select-task-b",
+    "select-actual",
+    "select-predicted",
+    "toggle-compare",
+    "label-task-b",
+    "explorer-status",
+    "explorer-stats",
+    "apply-selection",
+    "reset-selection",
+    "pane-a",
+    "pane-b",
+    "pane-c",
+    "pane-d",
+  ];
+  const registry = new Map(elementIds.map((id) => [id, createElementStub("div")]));
+  for (const [id, element] of registry) {
+    element.id = id;
+  }
+  const head = createElementStub("head");
+  const documentStub = {
+    readyState: "complete",
+    documentElement: createElementStub("html"),
+    head,
+    body: createElementStub("body"),
+    getElementById(id) {
+      return registry.get(id) ?? null;
+    },
+    querySelector() {
+      return null;
+    },
+    querySelectorAll() {
+      return [];
+    },
+    addEventListener() {},
+    createElement(tagName) {
+      return createElementStub(tagName);
+    },
+  };
+  const context = vm.createContext({
+    document: documentStub,
+    console,
+    Promise,
+    setTimeout,
+    clearTimeout,
+    JSON,
+    Math,
+    Date,
+    Number,
+    String,
+    Boolean,
+    Object,
+    Array,
+    isFinite,
+    parseInt,
+    parseFloat,
+    encodeURIComponent,
+    decodeURIComponent,
+  });
+  context.window = context;
+  context.localStorage = { getItem: () => null, setItem: () => {} };
+  head.appendChild = (element) => {
+    const file = path.join(demosDirectory, element.src);
+    vm.runInContext(readFileSync(file, "utf8"), context, { filename: file });
+    if (typeof element.onload === "function") {
+      element.onload();
+    }
+    return element;
+  };
+  const script = await fs.readFile(path.join(demosDirectory, "assets", "app.js"), "utf8");
+  vm.runInContext(script, context, { filename: "app.js" });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  return registry;
+}
+
+test("the explorer script fills the panes and the test card without an error", async () => {
+  const workspace = await createWorkspace();
+  const result = await runDry(workspace);
+  const demos = path.dirname(result.demosPath);
+  const registry = await runBrowserScript(demos);
+  const status = registry.get("explorer-status");
+  const stats = registry.get("explorer-stats");
+  assert.equal(status.className.includes("bad"), false, status.textContent);
+  assert.equal(status.textContent.includes("not defined"), false, status.textContent);
+  assert.equal(stats.html.includes("stat-value"), true);
+  assert.equal(stats.html.includes("🧮"), true);
+  const pane = registry.get("pane-a");
+  assert.equal(pane.html.includes("<h4>"), true);
+  assert.equal(pane.html.includes('<span class="chip condition-actual">'), true);
+  const style = await fs.readFile(path.join(demos, "assets", "style.css"), "utf8");
+  assert.equal(style.includes("resize: both;"), true);
+  assert.equal(style.includes("height: 75vh;"), true);
+  assert.equal(style.includes("width: calc(50vw - 1.2rem);"), true);
+  const summary = await fs.readFile(path.join(demos, "summary.html"), "utf8");
+  assert.equal(summary.includes('<td class="number separated">'), true);
+  assert.equal(summary.includes('<td class="number errors">'), true);
+  assert.equal(summary.includes("🔬 Comparison"), true);
+  assert.equal(summary.includes("📉 Mean one-way KL"), true);
+});
 
 test("a dry run writes the intermediate, results, and demos directories", async () => {
   const workspace = await createWorkspace();
