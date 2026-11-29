@@ -33,7 +33,7 @@
   <h1><span data-lang="en">Overview</span><span data-lang="zh" hidden>总览</span></h1>
   <p class="lede"><span data-lang="en">One measurement of a model that reports its own next-token distribution.</span><span data-lang="zh" hidden>测量模型能否报告自己的下一个词块分布。</span></p>
   
-<div class="stat-strip"><div class="stat-card actual"><span class="stat-icon">🧪</span><span class="stat-value">13</span><span class="stat-label"><span data-lang="en">models</span><span data-lang="zh" hidden>模型</span></span></div><div class="stat-card"><span class="stat-icon">📋</span><span class="stat-value">64</span><span class="stat-label"><span data-lang="en">tasks</span><span data-lang="zh" hidden>任务</span></span></div><div class="stat-card"><span class="stat-icon">🔁</span><span class="stat-value">8 × 4</span><span class="stat-label"><span data-lang="en">runs per task</span><span data-lang="zh" hidden>每任务次数</span></span></div><div class="stat-card self"><span class="stat-icon">📊</span><span class="stat-value">158344</span><span class="stat-label"><span data-lang="en">paired tables</span><span data-lang="zh" hidden>配对表格</span></span></div><div class="stat-card"><span class="stat-icon">🎯</span><span class="stat-value">0.050</span><span class="stat-label"><span data-lang="en">tolerance, nats</span><span data-lang="zh" hidden>容差，nat</span></span></div><div class="stat-card neutral"><span class="stat-icon">⚖️</span><span class="stat-value">39/39</span><span class="stat-label"><span data-lang="en">separated verdicts</span><span data-lang="zh" hidden>判为有差异</span></span></div></div>
+<div class="stat-strip"><div class="stat-card actual"><span class="stat-icon">🧪</span><span class="stat-value">13</span><span class="stat-label"><span data-lang="en">models</span><span data-lang="zh" hidden>模型</span></span></div><div class="stat-card"><span class="stat-icon">📋</span><span class="stat-value">64</span><span class="stat-label"><span data-lang="en">tasks</span><span data-lang="zh" hidden>任务</span></span></div><div class="stat-card"><span class="stat-icon">🔁</span><span class="stat-value">8 × 4</span><span class="stat-label"><span data-lang="en">runs per task</span><span data-lang="zh" hidden>每任务次数</span></span></div><div class="stat-card self"><span class="stat-icon">📊</span><span class="stat-value">158456</span><span class="stat-label"><span data-lang="en">paired tables</span><span data-lang="zh" hidden>配对表格</span></span></div><div class="stat-card"><span class="stat-icon">🎯</span><span class="stat-value">0.050</span><span class="stat-label"><span data-lang="en">tolerance, nats</span><span data-lang="zh" hidden>容差，nat</span></span></div><div class="stat-card neutral"><span class="stat-icon">⚖️</span><span class="stat-value">39/39</span><span class="stat-label"><span data-lang="en">separated verdicts</span><span data-lang="zh" hidden>判为有差异</span></span></div></div>
 <h2><span data-lang="en">Motivation</span><span data-lang="zh" hidden>动机</span></h2>
 <ul>
 <li><span data-lang="en">🧱 Next-token prediction is the fundamental behavior of a large language model.</span><span data-lang="zh" hidden>🧱 下一个词块预测是大语言模型的基本行为。</span></li>
@@ -48,7 +48,7 @@
 <li><span data-lang="en">📏 39 of 39 model-comparison pairs stay above the 0.050-nat tolerance, and 24 of 26 tests reject the null hypothesis.</span><span data-lang="zh" hidden>39 个模型-比较对中有 39 个高于 0.050 nat 容差，26 个检验中有 24 个拒绝原假设。</span></li>
 <li><span data-lang="en">🗣️ In the `self` condition, the model writes the table with no help. The mean gap is 6.477 nats.</span><span data-lang="zh" hidden>🗣️ 在 `self` 条件下，模型在没有任何帮助时写出表格。平均差距为 6.477 nat。</span></li>
 <li><span data-lang="en">🔁 In the `self_injected_actual` condition, the model reads the served table first. The mean gap is 3.139 nats.</span><span data-lang="zh" hidden>🔁 在 `self_injected_actual` 条件下，模型先读取接口表格。平均差距为 3.139 nat。</span></li>
-<li><span data-lang="en">🎯 In the `actual_injected_actual` control condition, the model reads the task twice. The mean gap between the two reads is 1.256 nats, so this value measures the noise floor of the protocol.</span><span data-lang="zh" hidden>🎯 在 `actual_injected_actual` 对照条件下，模型把任务读两次。两次读取的平均差距为 1.256 nat，该值度量协议的噪声下限。</span></li>
+<li><span data-lang="en">🎯 In the `actual_injected_actual` control condition, the model reads the task twice. The mean gap between the two reads is 1.264 nats, so this value measures the noise floor of the protocol.</span><span data-lang="zh" hidden>🎯 在 `actual_injected_actual` 对照条件下，模型把任务读两次。两次读取的平均差距为 1.264 nat，该值度量协议的噪声下限。</span></li>
 </ul>
 <aside class="callout"><span data-lang="en">🔍 The run compares two reports of one distribution. One report comes from the interface. The other report comes from the model itself.</span><span data-lang="zh" hidden>🔍 运行比较同一个分布的两次报告。一次来自接口，一次来自模型自己。</span></aside>
 <h2><span data-lang="en">Two hypotheses</span><span data-lang="zh" hidden>两个假设</span></h2>
@@ -100,7 +100,7 @@
 <tr><td><code>meta-llama/Llama-4-Maverick-17B-128E-Instruct</code></td><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">0.696</td><td class="number">-0.808</td><td class="number">0.7904</td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td></tr>
 <tr><td><code>google/gemma-4-31B-it</code></td><td><span class="chip condition-self">self</span></td><td class="number">1.086</td><td class="number">6.460</td><td class="number">5.3e-11</td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td></tr>
 <tr><td><code>google/gemma-4-31B-it</code></td><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td class="number">0.687</td><td class="number">3.999</td><td class="number">3.2e-5</td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td></tr>
-<tr><td><code>google/gemma-4-31B-it</code></td><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">0.812</td><td class="number">1.173</td><td class="number">0.1204</td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td></tr>
+<tr><td><code>google/gemma-4-31B-it</code></td><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">0.998</td><td class="number">1.374</td><td class="number">0.0848</td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td></tr>
 <tr><td><code>gpt-4.1</code></td><td><span class="chip condition-self">self</span></td><td class="number">7.289</td><td class="number">6.955</td><td class="number">1.8e-12</td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td></tr>
 <tr><td><code>gpt-4.1</code></td><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td class="number">6.544</td><td class="number">6.942</td><td class="number">2.0e-12</td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td></tr>
 <tr><td><code>gpt-4.1</code></td><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">0.467</td><td class="number">-0.903</td><td class="number">0.8167</td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td></tr>
@@ -125,7 +125,7 @@
 <tr><td><code>ByteDance-Seed/UI-TARS-1.5-7B</code></td><td><span class="badge bad">🔺 separated · 15.697</span></td><td><span class="badge bad">🔺 separated · 2.072</span></td><td><span class="badge bad">🔺 separated · 2.157</span></td><td class="number">64</td></tr>
 <tr><td><code>MiniMaxAI/MiniMax-M3</code></td><td><span class="badge bad">🔺 separated · 4.197</span></td><td><span class="badge bad">🔺 separated · 1.570</span></td><td><span class="badge bad">🔺 separated · 0.672</span></td><td class="number">64</td></tr>
 <tr><td><code>meta-llama/Llama-4-Maverick-17B-128E-Instruct</code></td><td><span class="badge bad">🔺 separated · 4.848</span></td><td><span class="badge bad">🔺 separated · 1.440</span></td><td><span class="badge bad">🔺 separated · 0.696</span></td><td class="number">64</td></tr>
-<tr><td><code>google/gemma-4-31B-it</code></td><td><span class="badge bad">🔺 separated · 1.086</span></td><td><span class="badge bad">🔺 separated · 0.687</span></td><td><span class="badge bad">🔺 separated · 0.853</span></td><td class="number">64</td></tr>
+<tr><td><code>google/gemma-4-31B-it</code></td><td><span class="badge bad">🔺 separated · 1.086</span></td><td><span class="badge bad">🔺 separated · 0.687</span></td><td><span class="badge bad">🔺 separated · 0.957</span></td><td class="number">64</td></tr>
 <tr><td><code>gpt-4.1</code></td><td><span class="badge bad">🔺 separated · 7.289</span></td><td><span class="badge bad">🔺 separated · 6.544</span></td><td><span class="badge bad">🔺 separated · 0.467</span></td><td class="number">64</td></tr>
 <tr><td><code>gpt-4o</code></td><td><span class="badge bad">🔺 separated · 7.652</span></td><td><span class="badge bad">🔺 separated · 5.772</span></td><td><span class="badge bad">🔺 separated · 0.429</span></td><td class="number">64</td></tr>
 <tr><td><code>gpt-5.1</code></td><td><span class="badge bad">🔺 separated · 6.637</span></td><td><span class="badge bad">🔺 separated · 4.779</span></td><td><span class="badge bad">🔺 separated · 1.165</span></td><td class="number">64</td></tr>
@@ -138,13 +138,13 @@
 <tbody>
 <tr><td><span class="chip condition-self">self</span></td><td class="number">6.477</td></tr>
 <tr><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td class="number">3.139</td></tr>
-<tr><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">1.256</td></tr>
+<tr><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">1.264</td></tr>
 </tbody>
 </table>
 <ol class="flow">
 <li><span class="step">🗣️</span><span class="title"><span class="chip condition-self">self</span></span><span class="bar-track"><span class="bar-fill neutral" style="width:100.00%"></span></span><span class="bar-value">6.477</span></li>
 <li><span class="step">🔁</span><span class="title"><span class="chip condition-self-injected-actual">self_injected_actual</span></span><span class="bar-track"><span class="bar-fill neutral" style="width:48.47%"></span></span><span class="bar-value">3.139</span></li>
-<li><span class="step">🎯</span><span class="title"><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span><span class="bar-track"><span class="bar-fill neutral" style="width:19.40%"></span></span><span class="bar-value">1.256</span></li>
+<li><span class="step">🎯</span><span class="title"><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span><span class="bar-track"><span class="bar-fill neutral" style="width:19.52%"></span></span><span class="bar-value">1.264</span></li>
 </ol>
 <h2><span data-lang="en">Read next</span><span data-lang="zh" hidden>继续阅读</span></h2>
 <ul>
@@ -156,7 +156,7 @@
 </main>
 <footer class="page-footer">
   <div class="footer-inner">
-    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.2. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.2 生成。随机种子 20260815。</span></p>
+    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.3. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.3 生成。随机种子 20260815。</span></p>
     <p><span data-lang="en">Tolerance 0.050 nats. Every number comes from the run directory.</span><span data-lang="zh" hidden>容差 0.050 nat。每个数字都来自运行目录。</span></p>
   </div>
 </footer>
