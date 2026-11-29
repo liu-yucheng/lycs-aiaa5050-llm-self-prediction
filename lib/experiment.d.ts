@@ -248,6 +248,18 @@ export declare class ExperimentService {
     private writeExchanges;
 }
 /**
+ * Report whether the folder holds any reused table of one provider.
+ *
+ * A probe needs a live endpoint. A recorded table does not. The check keeps the tables of a
+ * provider whose endpoint fails the probe, so a later pass keeps the measurements that the
+ * folder already holds and asks only for the tables that are absent.
+ *
+ * @param scan - the reuse scan.
+ * @param providerName - the provider directory name.
+ * @returns true when the folder holds at least one usable table of the provider.
+ */
+export declare function hasReusableData(scan: ReuseScan, providerName: string): boolean;
+/**
  * Report whether one provider holds a complete set of reused tables.
  *
  * The check counts one record for each condition, each selected task, and each repetition. A

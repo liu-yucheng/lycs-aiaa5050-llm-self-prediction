@@ -138,16 +138,20 @@ and `gpt-5.1` and its snapshot serve 5 entries. The list holds `gpt-4.1`, `gpt-4
 `gpt-5.2`, and `gpt-5.4`. A run leaves `gpt-5.2` and `gpt-5.4` out with a warning, because each
 answers the probe with a table of one entry.
 
-The other chat models fail one requirement each. `gpt-5.2` and `gpt-5.4` accept five entries but
-return a table of one to four tokens, so the table holds too few candidates. The `gpt-5`, `o3`, and
+The other chat models fail one requirement each. `gpt-5.2` and `gpt-5.4` deny a count above five
+with `Invalid value for 'top_logprobs': must be less than or equal to 5.`, and a count of five or two
+still returns one entry for each token, so the table holds too few candidates. Refilled credit does
+not change this answer, because the endpoint limits the count, not the account. The `gpt-5`, `o3`, and
 `gpt-5.6` families answer the `logprobs` request with a `403` denial. `gpt-5.5` and every later
 model deny the `logprobs` parameter. `gpt-5-search-api` serves no `logprobs` field, and the `pro`
 endpoints are not chat models.
 
-The published run measures `gpt-4.1` and `gpt-5.1`. The run leaves `gpt-4o` out of the metrics
-because six self-report files of that model are absent, and the account credit limit stopped the
-replacement requests with a `429` answer that names `credit_balance_exhausted`. The raw files stay
-in the folder, so a later pass with credit fills the six tables and reports the model.
+The published run measures `gpt-4.1`, `gpt-4o`, and `gpt-5.1`, and each model gives 4,096 pairs of
+each comparison. An earlier pass could not measure `gpt-4o`, because six self-report files of that
+model were absent and the account credit limit stopped the replacement requests with a `429` answer
+that names `credit_balance_exhausted`. The raw files stayed in the folder, and a later pass with
+refilled credit reused the recorded tables and requested the six absent tables, so the run reports
+the model.
 
 DeepSeek serves the chosen token only. The endpoint fills every other candidate with a
 placeholder value, so the reader keeps the chosen token and the record carries a warning. Use the
@@ -372,17 +376,23 @@ a metric pass.
 A reported run of this machine used Node.js 26.13.0, TypeScript 5.9.3, and Windows 11 x64 with the
 seed 20260815. The folder `outputs/20261128T195348Z_fe334a` holds protocol 2.0.0 with eight
 repetitions of each of the four conditions of the 64 tasks for ten Hugging Face models and three
-OpenAI chat models, `gpt-4.1`, `gpt-4o`, and `gpt-5.1`. The run gives 158,344 paired tables over
+OpenAI chat models, `gpt-4.1`, `gpt-4o`, and `gpt-5.1`. The run gives 158,456 paired tables over
 thirteen models, and one model and one comparison hold 4,096 pairs of the 64 tasks. The folder began
-as `outputs/20261125T065931Z_48d684` under protocol 1.0.0 with three repetitions. Seven revise
+as `outputs/20261125T065931Z_48d684` under protocol 1.0.0 with three repetitions. Eleven revise
 passes brought it to the current state. The Hugging Face passes reused 2,976 and 18,313 tables and
 requested 14,953 and 1,530 tables. The OpenAI pass reused 18,402 tables of the folder and requested
 6,045. The later passes reused every table of the folder and recomputed the metrics. The pass that
 moved the plugin to the one-way divergence reused 26,371 tables and requested 78 tables of three
-OpenAI models, and it took 615 seconds. That pass reports 24 of 26 self-prediction tests above the
-null hypothesis, 39 separated verdicts of 39, and 13 of 13 control means above the tolerance, so the
-session verdict is `mixed`. The control medians of the same comparisons stay near zero, which means
-that most control pairs agree and a few control pairs differ widely.
+OpenAI models, and it took 615 seconds. Four passes with refilled credit followed. They requested 1,
+11, 0, and 2 tables and reused the rest of the folder, and the last of them took 312 seconds. The
+passes recovered 13 of the 174 failed slots of the models. The folder records 161 failed slots of
+26,624: 122 replies hold no logprobs table, 23 self reports hold no JSON value, and 16 calls find no
+served table to inject. A pass keeps a model whose endpoint fails the probe when the folder holds a
+recorded table of the model, so the reuse path never deletes a measurement. The run reports 24 of 26
+self-prediction tests above the null hypothesis, 39 separated verdicts of 39, and 13 of 13 control
+means above the tolerance, so the session verdict is `mixed`. The control medians of the same
+comparisons stay near zero, which means that most control pairs agree and a few control pairs differ
+widely.
 
 ## Tests
 
