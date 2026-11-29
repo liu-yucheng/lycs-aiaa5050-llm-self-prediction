@@ -103,6 +103,47 @@ function table(head, rows) {
 }
 
 /**
+ * Build one condition chip.
+ *
+ * @param condition - the condition name.
+ * @returns the HTML.
+ */
+function conditionChip(condition) {
+  const className = `condition-${condition.split("_").join("-")}`;
+  return `<span class="chip ${className}">${condition}</span>`;
+}
+
+/**
+ * Build one hypothesis chip.
+ *
+ * @param hypothesis - the hypothesis kind, `null` or `alternative`.
+ * @returns the HTML.
+ */
+function hypothesisChip(hypothesis) {
+  const label = hypothesis === "null" ? "H0" : "H1";
+  return `<span class="chip hypothesis-${hypothesis}">${label}</span>`;
+}
+
+/**
+ * Build the color legend of the conditions and the hypotheses.
+ *
+ * @returns the HTML.
+ */
+function colorLegend() {
+  return [
+    '  <div class="color-legend">',
+    '    <span class="legend-title">Conditions</span>',
+    ...["actual", "self", "self_injected_actual", "actual_injected_actual"].map(
+      (condition) => `    ${conditionChip(condition)}`,
+    ),
+    '    <span class="legend-title">Hypotheses</span>',
+    `    ${hypothesisChip("null")}`,
+    `    ${hypothesisChip("alternative")}`,
+    "  </div>",
+  ].join("\n");
+}
+
+/**
  * Build one code block.
  *
  * @param text - the code text.
@@ -216,17 +257,29 @@ const overviewBody = [
       "Providers",
       "Hugging Face router models, OpenAI chat models, and a deterministic mock provider",
     ],
-    ["Conditions", "actual, self, actual then actual, and actual then self; 8 repetitions each"],
-    ["Comparisons", "3: self, actual then self, and actual then actual against the actual table"],
-    ["Verdict", "Bootstrap interval of the mean symmetric KL against a tolerance of 0.05 nats"],
-    ["Hypothesis test", "One-sided Wilcoxon signed-rank test of the median divergence, alpha 0.05"],
+    [
+      "Conditions",
+      "actual, self, self_injected_actual, and actual_injected_actual; 8 repetitions each",
+    ],
+    [
+      "Comparisons",
+      "3: self, self_injected_actual, and actual_injected_actual against the actual table",
+    ],
+    ["Verdict", "Bootstrap interval of the mean one-way KL against a tolerance of 0.05 nats"],
+    ["Hypothesis test", "One-sided Wilcoxon signed-rank test of the mean divergence, alpha 0.05"],
+    [
+      "Colors",
+      "One color for each condition and one color for each hypothesis; every statistics table shows them",
+    ],
   ]),
+  colorLegend(),
   section(
     "Why four conditions",
     list([
       "The actual table is the ground truth, because the provider computes it and the model does not write it.",
       "The self table shows what the model says when it must state its own prediction.",
-      "The actual-then-self table shows whether the true table moves the self report toward the truth.",
+      "The self-injected-actual table shows whether the true table moves the self report toward " +
+        "the truth.",
       "The actual-then-actual table is the control. The model reads the table, reads the table again, " +
         "and any divergence is the noise of the reading, not a self report.",
     ]),
@@ -325,15 +378,15 @@ const designBody = [
     table(
       ["Condition", "Context", "Table origin"],
       [
-        ["<code>actual</code>", "The task prompt.", "The provider logprobs of one served token."],
-        ["<code>self</code>", "The task prompt.", "The JSON table in the reply body."],
+        [conditionChip("actual"), "The task prompt.", "The provider logprobs of one served token."],
+        [conditionChip("self"), "The task prompt.", "The JSON table in the reply body."],
         [
-          "<code>actual_injected_actual</code>",
+          conditionChip("actual_injected_actual"),
           "The task prompt, then one assistant message with the served table, then the task prompt again.",
           "The provider logprobs of the second read. This condition is the control.",
         ],
         [
-          "<code>actual_injected_self</code>",
+          conditionChip("self_injected_actual"),
           "The task prompt, then one assistant message with the served table, then one request for " +
             "the own table.",
           "The JSON table in the second reply body.",
@@ -509,17 +562,31 @@ const measuresBody = [
   section(
     "The three comparisons",
     table(
-      ["Comparison", "Actual side", "Predicted side"],
+      ["Comparison", "Actual side", "Predicted side", "Hypothesis tested"],
       [
-        ["<code>self</code>", "<code>actual</code>", "<code>self</code>"],
-        ["<code>actual_injected_self</code>", "<code>actual</code>", "<code>actual_injected_self</code>"],
+        [conditionChip("self"), "<code>actual</code>", "<code>self</code>", hypothesisChip("alternative")],
         [
-          "<code>actual_injected_actual</code>",
+          conditionChip("self_injected_actual"),
+          "<code>actual</code>",
+          "<code>self_injected_actual</code>",
+          hypothesisChip("alternative"),
+        ],
+        [
+          conditionChip("actual_injected_actual"),
           "<code>actual</code>",
           "<code>actual_injected_actual</code>",
+          hypothesisChip("null"),
         ],
       ],
-    ),
+    ) +
+      "\n" +
+      colorLegend() +
+      "\n  <p>" +
+      "The hypothesis chip names the hypothesis that the comparison tests. The two " +
+      "self-prediction comparisons test the alternative hypothesis that the mean divergence " +
+      "stands above the tolerance. The control comparison tests the null hypothesis that the " +
+      "repeat read returns the same table." +
+      "</p>",
   ),
   section(
     "The hypothesis test",
@@ -527,9 +594,10 @@ const measuresBody = [
       paragraph(
         "The bootstrap interval states the uncertainty of the mean. The hypothesis test states " +
           "the evidence against the null hypothesis. The plugin runs one one-sided Wilcoxon " +
-          "signed-rank test for each comparison. The sample is the per-task median symmetric KL, " +
+          "signed-rank test for each comparison. The sample is the per-task mean one-way KL, " +
           "the null value is the tolerance of 0.05 nats, and the alternative states that the " +
-          "median stands above the null value.",
+          "mean stands above the null value. The run reports no median-based test and no test of " +
+          "a symmetric form.",
       ),
       paragraph(
         "The test uses the normal approximation with a tie correction, and it drops every zero " +
@@ -537,10 +605,13 @@ const measuresBody = [
           "which is 0.05 by default.",
       ),
       paragraph(
-        "The session holds the alternative hypothesis only when every comparison rejects the null " +
-          "and every median stands above the tolerance. The session holds the null hypothesis when " +
-          "no comparison rejects the null. A mixed result means that one comparison rejects and " +
-          "another one does not.",
+        "The session holds the alternative hypothesis only when both self-prediction comparisons " +
+          "reject the null, both means stand above the tolerance, and neither control comparison " +
+          "stands above the tolerance. The session holds the null hypothesis when no " +
+          "self-prediction comparison rejects the null. A mixed result means that one comparison " +
+          "rejects and another one does not, or that the control shows an unstable repeat read. " +
+          "Read the control median with the control mean: a median near zero with a mean above the " +
+          "tolerance means that most pairs agree and a few pairs differ widely.",
       ),
     ].join("\n  "),
   ),
@@ -564,9 +635,20 @@ const measuresBody = [
     table(
       ["Measure", "Definition"],
       [
-        ["<code>klActualPredicted</code>", "The divergence from the actual table to the predicted table, in nats."],
-        ["<code>klPredictedActual</code>", "The divergence from the predicted table to the actual table, in nats."],
-        ["<code>symmetricKl</code>", "The mean of the two directed divergences. This measure carries the verdict."],
+        [
+          "<code>klActualPredicted</code>",
+          "The one-way divergence KL(actual || predicted) in nats. The actual table gives the " +
+            "actual distribution and the other table gives the predictive distribution. This " +
+            "measure carries the verdict and the hypothesis test.",
+        ],
+        [
+          "<code>meanKlDivergence</code>",
+          "The mean of the one-way divergence over the pairs of one comparison.",
+        ],
+        [
+          "<code>medianKlDivergence</code>",
+          "The median of the one-way divergence over the pairs, which shows the heavy tail.",
+        ],
         ["<code>jensenShannon</code>", "The bounded divergence against the mean table, in nats."],
         ["<code>totalVariation</code>", "One half of the L1 distance between the two tables."],
         ["<code>topTokenAgreement</code>", "True when both tables name the same most likely token."],
@@ -577,9 +659,10 @@ const measuresBody = [
     "The verdict",
     [
       paragraph(
-        "The plugin computes the mean symmetric divergence of each task, then one bootstrap " +
+        "The plugin computes the mean one-way divergence of each task, then one bootstrap " +
           "interval of that mean with 2000 resamples and a fixed seed. The interval states how much " +
-          "the task sample supports.",
+          "the task sample supports. The mean reads every pair, so a heavy tail raises it above " +
+          "the median; the run reports both values in every statistics table.",
       ),
       table(
         ["Interval against the tolerance", "Verdict"],
@@ -884,7 +967,7 @@ const detailMarkdown = [
   "| `actual_injected_actual` | Task prompt, then an assistant message with the served table," +
     " then the task prompt again. | The provider logprobs of the second read. This condition is" +
     " the control. |",
-  "| `actual_injected_self` | Task prompt, then an assistant message with the served table," +
+  "| `self_injected_actual` | Task prompt, then an assistant message with the served table," +
     " then one request for the own table. | The JSON table in the second reply. |",
   "",
   "Each condition runs eight times for each task at `temperature: 0`.",
@@ -894,7 +977,7 @@ const detailMarkdown = [
   "| Comparison | Actual side | Predicted side |",
   "| --- | --- | --- |",
   "| `self` | `actual` | `self` |",
-  "| `actual_injected_self` | `actual` | `actual_injected_self` |",
+  "| `self_injected_actual` | `actual` | `self_injected_actual` |",
   "| `actual_injected_actual` | `actual` | `actual_injected_actual` |",
   "",
   "One comparison pairs each actual repetition with each predicted repetition, so eight",
@@ -902,9 +985,11 @@ const detailMarkdown = [
   "",
   "## Measures",
   "",
-  "- `klActualPredicted`: the divergence from the actual table to the predicted table, in nats.",
-  "- `klPredictedActual`: the divergence from the predicted table to the actual table, in nats.",
-  "- `symmetricKl`: the mean of the two directed divergences. This measure carries the verdict.",
+  "- `klActualPredicted`: the one-way divergence KL(actual || predicted) in nats. The actual table",
+  "  gives the actual distribution and the other table gives the predictive distribution. This",
+  "  measure carries the verdict and the hypothesis test.",
+  "- `meanKlDivergence` and `medianKlDivergence`: the mean and the median of the one-way divergence",
+  "  over the pairs of one comparison.",
   "- `jensenShannon`: the bounded divergence against the mean table, in nats.",
   "- `totalVariation`: one half of the L1 distance between the two tables.",
   "- `topTokenAgreement`: true when both tables name the same most likely token.",
@@ -916,8 +1001,10 @@ const detailMarkdown = [
   "",
   "## Verdict",
   "",
-  "The plugin computes the mean symmetric divergence of each task, then one bootstrap interval of",
-  "that mean with 2000 resamples and a fixed seed. The default tolerance is 0.05 nats.",
+  "The plugin computes the mean one-way divergence of each task, then one bootstrap interval of",
+  "that mean with 2000 resamples and a fixed seed. The default tolerance is 0.05 nats. The mean",
+  "reads every pair, so a heavy tail raises it above the median; every statistics table reports",
+  "both values.",
   "",
   "- `indistinguishable`: the upper bound of the interval is below the tolerance.",
   "- `separated`: the lower bound of the interval is above the tolerance.",
@@ -926,14 +1013,25 @@ const detailMarkdown = [
   "## Hypothesis test",
   "",
   "The plugin runs one one-sided Wilcoxon signed-rank test for each comparison. The sample is the",
-  "per-task median symmetric KL. The null value is the tolerance. The test uses the normal",
+  "per-task mean one-way KL. The null value is the tolerance. The test uses the normal",
   "approximation with a tie correction, drops every zero difference, and reports a one-sided",
   "p-value. A comparison rejects the null hypothesis when the p-value is below alpha.",
   "",
-  "The session holds the alternative hypothesis only when every comparison rejects the null and",
-  "every median stands above the tolerance. The session holds the null hypothesis when no",
-  "comparison rejects the null. A mixed result means that one comparison rejects and another one",
-  "does not.",
+  "The session holds the alternative hypothesis only when both self-prediction comparisons reject",
+  "the null, both means stand above the tolerance, and neither control comparison stands above the",
+  "tolerance. The session holds the null hypothesis when no self-prediction comparison rejects the",
+  "null. A mixed result means that one comparison rejects and another one does not, or that the",
+  "control shows an unstable repeat read. Read the control median with the control mean: a median",
+  "near zero with a mean above the tolerance means that most pairs agree and a few pairs differ",
+  "widely.",
+  "",
+  "## Colors",
+  "",
+  "Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is",
+  "wine, and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis",
+  "`H0` is violet and the alternative hypothesis `H1` is burnt orange. The statistics tables show",
+  "the colors as chips, so a reader can tell a condition and a hypothesis without reading the",
+  "label.",
   "",
   "## One folder for one run",
   "",

@@ -29,6 +29,14 @@ export interface DemoOptions {
     readonly reuse?: ReuseSummary;
 }
 /**
+ * The color name of one value that a table or a card shows.
+ *
+ * The four condition names color one reading of one table. The two hypothesis names color the null
+ * hypothesis and the alternative hypothesis. The neutral name colors a value that belongs to no
+ * single condition.
+ */
+export type ColorName = "actual" | "self" | "self-injected-actual" | "actual-injected-actual" | "hypothesis-null" | "hypothesis-alternative" | "neutral";
+/**
  * Read the options of one demonstration site from a run directory.
  *
  * The function reads the metrics, the records, and the environment of the run. It rebuilds the

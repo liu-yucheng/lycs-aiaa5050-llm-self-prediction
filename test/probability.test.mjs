@@ -12,7 +12,6 @@ import {
   jensenShannonDivergence,
   klDivergence,
   normalizeToken,
-  symmetricKlDivergence,
   topTokenAgreement,
   totalVariationDistance,
 } from "../lib/probability.js";
@@ -71,7 +70,6 @@ test("an empty table is rejected", () => {
 test("the divergence is zero for equal distributions", () => {
   const aligned = alignDistributions(first, first);
   assert.equal(klDivergence(aligned.left, aligned.right), 0);
-  assert.equal(symmetricKlDivergence(aligned.left, aligned.right), 0);
   assert.equal(jensenShannonDivergence(aligned.left, aligned.right), 0);
   assert.equal(totalVariationDistance(aligned.left, aligned.right), 0);
 });
@@ -88,10 +86,6 @@ test("the divergence is positive and asymmetric for different distributions", ()
   assert.ok(forward > 0);
   assert.ok(backward > 0);
   assert.ok(Math.abs(forward - backward) > 1e-9);
-  assert.ok(
-    Math.abs(symmetricKlDivergence(aligned.left, aligned.right) - (forward + backward) / 2) <
-      1e-12,
-  );
 });
 
 test("the divergence against a uniform table matches the entropy", () => {

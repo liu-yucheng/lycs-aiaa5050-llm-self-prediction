@@ -11,7 +11,7 @@
 import {
   CONDITION_ACTUAL,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
-  CONDITION_ACTUAL_INJECTED_SELF,
+  CONDITION_SELF_INJECTED_ACTUAL,
   CONDITION_SELF,
   COMPARISON_NAMES,
   DEFAULT_REPETITION_COUNT,
@@ -235,7 +235,7 @@ function renderRunText(result: RunResult): string {
   for (const provider of result.metrics.providers) {
     const cells = COMPARISON_NAMES.map((comparison) => {
       const summary = provider.comparisons.find((entry) => entry.comparison === comparison);
-      return `${comparison}=${summary === undefined ? "n/a" : formatNumber(summary.meanSymmetricKl)}`;
+      return `${comparison}=${summary === undefined ? "n/a" : formatNumber(summary.meanKlDivergence)}`;
     });
     lines.push(`${provider.providerKey}: ${cells.join(" ")}`);
   }
@@ -264,14 +264,16 @@ export function buildHelpText(): string {
     "",
     `1. \`${CONDITION_ACTUAL}\`: the served table of the next-token distribution.`,
     `2. \`${CONDITION_SELF}\`: the model writes the table of its own distribution as text.`,
-    `3. \`${CONDITION_ACTUAL_INJECTED_ACTUAL}\`: the model reads the task, reads the served`,
-    "   table, reads the task again, and returns the served table of the second read.",
-    `4. \`${CONDITION_ACTUAL_INJECTED_SELF}\`: the model reads the task, reads the served table,`,
+    `3. \`${CONDITION_SELF_INJECTED_ACTUAL}\`: the model reads the task, reads the served table,`,
     "   and writes the table of its own distribution as text.",
+    `4. \`${CONDITION_ACTUAL_INJECTED_ACTUAL}\`: the model reads the task, reads the served`,
+    "   table, reads the task again, and returns the served table of the second read.",
     "",
-    "Each condition runs eight times. The run computes the symmetric Kullback-Leibler divergence",
-    `for each pair, with a probability floor of 1e-12 and a tolerance of ${DEFAULT_TOLERANCE_NATS} nats.`,
-    "The run applies a one-sided Wilcoxon signed-rank test at the alpha level of the run.",
+    "Each condition runs eight times. The \`actual\` table gives the actual distribution, and the",
+    "other three tables give the predictive distributions. The run computes one one-way",
+    `Kullback-Leibler divergence for each pair, with a probability floor of 1e-12 and a tolerance of ${DEFAULT_TOLERANCE_NATS} nats.`,
+    "The run applies a one-sided Wilcoxon signed-rank test to the per-task mean divergence at the",
+    "alpha level of the run.",
     "",
     "## Tools",
     "",

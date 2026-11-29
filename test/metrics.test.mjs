@@ -62,7 +62,7 @@ test("the same table gives a zero divergence and a top-1 agreement", () => {
   const value = computeComparisonMetrics(table(identical), table(identical), 1, 2);
   assert.equal(value.actualRepetition, 1);
   assert.equal(value.predictedRepetition, 2);
-  assert.ok(value.symmetricKl < 1e-12);
+  assert.ok(value.klActualPredicted < 1e-12);
   assert.equal(value.topTokenAgreement, true);
   assert.equal(value.coveragePredictedByActual, 1);
   assert.equal(value.unionSupportSize, 2);
@@ -70,9 +70,9 @@ test("the same table gives a zero divergence and a top-1 agreement", () => {
 
 test("a shifted table gives a positive divergence and no agreement", () => {
   const value = computeComparisonMetrics(table(identical), table(shifted), 1, 1);
-  assert.ok(value.symmetricKl > 0.1);
+  assert.ok(value.klActualPredicted > 0.1);
   assert.equal(value.topTokenAgreement, false);
-  assert.ok(Math.abs(value.klActualPredicted - value.klPredictedActual) > 1e-6);
+  assert.ok(value.totalVariation > 0);
 });
 
 test("a task record pairs each actual repetition with each predicted repetition", () => {
@@ -84,13 +84,13 @@ test("a task record pairs each actual repetition with each predicted repetition"
     {
       actual: [prediction("actual", 1, identical), prediction("actual", 2, identical)],
       self: [prediction("self", 1, shifted), prediction("self", 2, identical)],
-      actual_injected_self: [prediction("actual_injected_self", 1, identical)],
+      self_injected_actual: [prediction("self_injected_actual", 1, identical)],
       actual_injected_actual: [],
     },
     [],
   );
   assert.equal(record.comparisons.self.length, 4);
-  assert.equal(record.comparisons.actual_injected_self.length, 2);
+  assert.equal(record.comparisons.self_injected_actual.length, 2);
   assert.equal(record.comparisons.actual_injected_actual.length, 0);
   assert.equal(record.comparisons.self[0].actualRepetition, 1);
   assert.equal(record.comparisons.self[1].predictedRepetition, 2);
@@ -143,7 +143,7 @@ test("the session metrics hold one result for each provider and comparison", () 
       {
         actual: [prediction("actual", 1, identical)],
         self: [prediction("self", 1, identical)],
-        actual_injected_self: [prediction("actual_injected_self", 1, shifted)],
+        self_injected_actual: [prediction("self_injected_actual", 1, shifted)],
         actual_injected_actual: [prediction("actual_injected_actual", 1, identical)],
       },
       [],
@@ -156,7 +156,7 @@ test("the session metrics hold one result for each provider and comparison", () 
       {
         actual: [prediction("actual", 1, identical)],
         self: [prediction("self", 1, shifted)],
-        actual_injected_self: [prediction("actual_injected_self", 1, shifted)],
+        self_injected_actual: [prediction("self_injected_actual", 1, shifted)],
         actual_injected_actual: [prediction("actual_injected_actual", 1, shifted)],
       },
       [],
@@ -191,12 +191,13 @@ test("the session metrics hold one result for each provider and comparison", () 
 });
 
 test("the control comparison gates the session verdict", () => {
-  const makeTest = (comparison, median, rejected) => ({
+  const makeTest = (comparison, mean, rejected) => ({
     testName: "wilcoxon_signed_rank",
     comparison,
     sampleCount: 8,
-    nullValue: 0,
-    median,
+    nullValue: 0.05,
+    mean,
+    median: mean,
     statistic: 30,
     zScore: 2.5,
     pValue: rejected ? 0.001 : 0.5,
@@ -206,7 +207,7 @@ test("the control comparison gates the session verdict", () => {
   const alternative = decideSessionHypothesis(
     [
       makeTest("self", 3.5, true),
-      makeTest("actual_injected_self", 1.5, true),
+      makeTest("self_injected_actual", 1.5, true),
       makeTest("actual_injected_actual", 0.001, true),
     ],
     0.05,
@@ -220,7 +221,7 @@ test("the control comparison gates the session verdict", () => {
   const mixed = decideSessionHypothesis(
     [
       makeTest("self", 3.5, true),
-      makeTest("actual_injected_self", 1.5, true),
+      makeTest("self_injected_actual", 1.5, true),
       makeTest("actual_injected_actual", 4.5, true),
     ],
     0.05,
@@ -232,7 +233,7 @@ test("the control comparison gates the session verdict", () => {
   const nullResult = decideSessionHypothesis(
     [
       makeTest("self", 0.01, false),
-      makeTest("actual_injected_self", 0.02, false),
+      makeTest("self_injected_actual", 0.02, false),
       makeTest("actual_injected_actual", 0.001, false),
     ],
     0.05,

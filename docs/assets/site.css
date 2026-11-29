@@ -287,3 +287,76 @@ footer.site-footer .inner {
     font-size: 1.6rem;
   }
 }
+
+/*
+ * The condition and hypothesis colors. One color marks each condition and each hypothesis, so a
+ * reader can tell a row of a statistics table without reading the label.
+ */
+
+:root {
+  --condition-actual: #0b62c4;
+  --condition-self: #a9711f;
+  --condition-self-injected-actual: #7a2233;
+  --condition-actual-injected-actual: #147a63;
+  --hypothesis-null: #5b3aa6;
+  --hypothesis-alternative: #c2410c;
+}
+
+span.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: var(--surface);
+  font-family: var(--mono, ui-monospace, "Cascadia Mono", monospace);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+span.chip::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+span.chip.condition-actual {
+  color: var(--condition-actual);
+}
+
+span.chip.condition-self {
+  color: var(--condition-self);
+}
+
+span.chip.condition-self-injected-actual {
+  color: var(--condition-self-injected-actual);
+}
+
+span.chip.condition-actual-injected-actual {
+  color: var(--condition-actual-injected-actual);
+}
+
+span.chip.hypothesis-null {
+  color: var(--hypothesis-null);
+}
+
+span.chip.hypothesis-alternative {
+  color: var(--hypothesis-alternative);
+}
+
+div.color-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+div.color-legend span.legend-title {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

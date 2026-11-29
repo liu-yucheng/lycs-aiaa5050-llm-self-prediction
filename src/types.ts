@@ -173,12 +173,8 @@ export interface ComparisonMetrics {
   readonly actualRepetition: number;
   /** The repetition number of the predicted table. */
   readonly predictedRepetition: number;
-  /** The divergence from the actual table to the predicted table, in nats. */
+  /** The one-way divergence of the actual distribution relative to the predicted distribution, in nats. */
   readonly klActualPredicted: number;
-  /** The divergence from the predicted table to the actual table, in nats. */
-  readonly klPredictedActual: number;
-  /** The mean of the two directed divergences, in nats. */
-  readonly symmetricKl: number;
   /** The Jensen-Shannon divergence, in nats. */
   readonly jensenShannon: number;
   /** The total-variation distance, in the range from zero to one. */
@@ -203,6 +199,8 @@ export interface HypothesisTest {
   readonly sampleCount: number;
   /** The value that the null hypothesis names, in nats. */
   readonly nullValue: number;
+  /** The mean of the task values, in nats. */
+  readonly mean: number;
   /** The median of the task values, in nats. */
   readonly median: number;
   /** The sum of the ranks of the positive differences. */
@@ -223,14 +221,10 @@ export interface ComparisonSummary {
   readonly comparison: ComparisonName;
   /** The number of compared pairs. */
   readonly pairCount: number;
-  /** The mean divergence from the actual table to the predicted table. */
-  readonly meanKlActualPredicted: number;
-  /** The mean divergence from the predicted table to the actual table. */
-  readonly meanKlPredictedActual: number;
-  /** The mean symmetric divergence. */
-  readonly meanSymmetricKl: number;
-  /** The median symmetric divergence. */
-  readonly medianSymmetricKl: number;
+  /** The mean one-way divergence of the actual distribution relative to the predicted distribution. */
+  readonly meanKlDivergence: number;
+  /** The median one-way divergence of the actual distribution relative to the predicted distribution. */
+  readonly medianKlDivergence: number;
   /** The mean Jensen-Shannon divergence. */
   readonly meanJensenShannon: number;
   /** The mean total-variation distance. */
@@ -243,9 +237,9 @@ export interface ComparisonSummary {
   readonly meanCoverageActualByPredicted: number;
   /** The mean size of the union support. */
   readonly meanUnionSupportSize: number;
-  /** The bootstrap interval of the mean symmetric divergence over tasks. */
+  /** The bootstrap interval of the mean divergence over tasks. */
   readonly confidenceInterval: ConfidenceInterval;
-  /** The one-sided hypothesis test of the task values against the tolerance. */
+  /** The one-sided hypothesis test of the mean task value against the tolerance. */
   readonly hypothesis: HypothesisTest;
 }
 
