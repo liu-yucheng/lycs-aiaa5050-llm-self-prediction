@@ -7,7 +7,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { ExperimentService } from "../lib/experiment.js";
+import { ExperimentService, hasCompleteReuse } from "../lib/experiment.js";
 
 /** The workspace of the repository. */
 const repository = path.resolve(import.meta.dirname, "..");
@@ -284,6 +284,47 @@ test("a rename moves the folder to a fresh identifier", async () => {
   );
   assert.equal(metrics.xid, renamed.xid);
   assert.equal(first.xid, "old-name");
+});
+
+test("a complete reused table set needs no request", () => {
+  const makeRecord = (condition, repetition) => ({
+    condition,
+    repetition,
+    requestedAt: "2026-01-01T00:00:00.000Z",
+    elapsedMilliseconds: 1,
+    distribution: { entries: [{ token: "a", logProbability: 0 }] },
+    source: "provider_logprobs",
+    rawFileNames: [`${condition}-r${repetition}-call1.json`],
+    endpoint: "https://example.test",
+    requestBody: {},
+  });
+  const fullRecords = (repetitionCount) => ({
+    actual: Array.from({ length: repetitionCount }, (unused, index) => makeRecord("actual", index + 1)),
+    self: Array.from({ length: repetitionCount }, (unused, index) => makeRecord("self", index + 1)),
+    actual_injected_self: Array.from(
+      { length: repetitionCount },
+      (unused, index) => makeRecord("actual_injected_self", index + 1),
+    ),
+    actual_injected_actual: Array.from(
+      { length: repetitionCount },
+      (unused, index) => makeRecord("actual_injected_actual", index + 1),
+    ),
+  });
+  const providerName = "mock-provider";
+  const complete = {
+    tasks: new Map([[providerName, new Map([["Z001", { records: fullRecords(8) }]])]]),
+    droppedFileNames: [],
+    reusedRecordCount: 32,
+  };
+  const partial = {
+    tasks: new Map([[providerName, new Map([["Z001", { records: { actual: fullRecords(8).actual } }]])]]),
+    droppedFileNames: [],
+    reusedRecordCount: 8,
+  };
+  assert.equal(hasCompleteReuse(complete, providerName, 1, 8), true);
+  assert.equal(hasCompleteReuse(partial, providerName, 1, 8), false);
+  assert.equal(hasCompleteReuse(complete, "absent-provider", 1, 8), false);
+  assert.equal(hasCompleteReuse(complete, providerName, 2, 8), false);
 });
 
 test("the dataset summary describes both files", async () => {

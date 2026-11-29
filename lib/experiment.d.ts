@@ -1,3 +1,4 @@
+import type { ReuseScan } from "./reuse.js";
 import type { DatasetSummary, RunResult, SessionStatus } from "./types.js";
 /** The request of one run. */
 export interface RunRequest {
@@ -246,3 +247,17 @@ export declare class ExperimentService {
      */
     private writeExchanges;
 }
+/**
+ * Report whether one provider holds a complete set of reused tables.
+ *
+ * The check counts one record for each condition, each selected task, and each repetition. A
+ * provider that passes the check needs no request, so the run keeps the provider even when the
+ * probe fails.
+ *
+ * @param scan - the reuse scan.
+ * @param providerName - the provider directory name.
+ * @param taskCount - the number of selected tasks.
+ * @param repetitionCount - the repetition count of the run.
+ * @returns true when the folder holds a complete set of tables.
+ */
+export declare function hasCompleteReuse(scan: ReuseScan, providerName: string, taskCount: number, repetitionCount: number): boolean;

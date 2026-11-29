@@ -30,9 +30,10 @@ export declare function wilcoxonSignedRankTest(values: readonly number[], nullVa
  * @param values - the comparisons.
  * @param taskMeans - the mean symmetric divergence of each task, which the hypothesis test reads.
  * @param alpha - the significance level of the hypothesis test.
+ * @param nullValue - the null value of the hypothesis test, which is the practical tolerance.
  * @returns the summary with a zero-width interval.
  */
-export declare function summarizeComparisons(comparison: ComparisonName, values: readonly ComparisonMetrics[], taskMeans?: readonly number[], alpha?: number): ComparisonSummary;
+export declare function summarizeComparisons(comparison: ComparisonName, values: readonly ComparisonMetrics[], taskMeans?: readonly number[], alpha?: number, nullValue?: number): ComparisonSummary;
 /**
  * Build one task record.
  *
