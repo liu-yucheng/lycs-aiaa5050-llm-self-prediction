@@ -10,7 +10,7 @@
 <body>
 <header class="site-header">
   <div class="inner">
-    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.5</small></div>
+    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.6</small></div>
     <nav class="site-nav" aria-label="Documentation">
       <a href="index.html">Overview</a>
       <a href="design.html">Design</a>
@@ -32,7 +32,7 @@
 <h2>The three comparisons</h2>
   <table>
     <thead>
-      <tr><th>Comparison</th><th>Actual side</th><th>Predicted side</th><th>Hypothesis tested</th></tr>
+      <tr><th>🔬 Comparison</th><th>📐 Actual side</th><th>📐 Predicted side</th><th>🎯 Hypothesis tested</th></tr>
     </thead>
     <tbody>
       <tr><td><span class="chip condition-self">self</span></td><td><code class="term condition-actual">actual</code></td><td><code class="term condition-self">self</code></td><td><span class="chip hypothesis-alternative">H1</span></td></tr>
@@ -80,7 +80,7 @@
 <p>The plugin computes the mean one-way divergence of each task, then one bootstrap interval of that mean with 2000 resamples and a fixed seed. The interval states how much the task sample supports. The mean reads every pair, so a heavy tail raises it above the median; the run reports both values in every statistics table.</p>
     <table>
     <thead>
-      <tr><th>Interval against the tolerance</th><th>Verdict</th></tr>
+      <tr><th>📏 Interval against the tolerance</th><th>⚖️ Verdict</th></tr>
     </thead>
     <tbody>
       <tr><td>The upper bound is below the tolerance.</td><td><code>indistinguishable</code></td></tr>
@@ -96,7 +96,7 @@
 </main>
 
 <footer>
-  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.5. Released under the GNU AGPL 3.0 License.
+  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.6. Released under the GNU AGPL 3.0 License.
     The plugin records one run per directory and never edits a raw reply.</p>
 </footer>
 </body>

@@ -95,16 +95,16 @@
 <h2><span data-lang="en">Verdict tally</span><span data-lang="zh" hidden>判定统计</span></h2>
 <div class="color-legend"><span class="legend-title"><span data-lang="en">Conditions</span><span data-lang="zh" hidden>条件</span></span><span class="chip condition-actual">actual</span><span class="chip condition-self">self</span><span class="chip condition-self-injected-actual">self_injected_actual</span><span class="chip condition-actual-injected-actual">actual_injected_actual</span><span class="legend-title"><span data-lang="en">Hypotheses</span><span data-lang="zh" hidden>假设</span></span><span class="chip hypothesis-null" title="null hypothesis">H0</span><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></div>
 <table>
-<thead><tr><th><span data-lang="en">Comparison</span><span data-lang="zh" hidden>比较</span></th><th><span data-lang="en">Hypothesis</span><span data-lang="zh" hidden>假设</span></th><th><span data-lang="en">Separated</span><span data-lang="zh" hidden>有差异</span></th><th><span data-lang="en">Indistinguishable</span><span data-lang="zh" hidden>无差异</span></th><th><span data-lang="en">Inconclusive</span><span data-lang="zh" hidden>不确定</span></th></tr></thead>
+<thead><tr><th><span data-lang="en">🔬 Comparison</span><span data-lang="zh" hidden>🔬 比较</span></th><th><span data-lang="en">🧪 Hypothesis</span><span data-lang="zh" hidden>🧪 假设</span></th><th><span data-lang="en">🔺 Separated</span><span data-lang="zh" hidden>🔺 有差异</span></th><th><span data-lang="en">✅ Indistinguishable</span><span data-lang="zh" hidden>✅ 无差异</span></th><th><span data-lang="en">⚖️ Inconclusive</span><span data-lang="zh" hidden>⚖️ 不确定</span></th></tr></thead>
 <tbody>
-<tr><td><span class="chip condition-self">self</span></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number">13</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number">13</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td><td class="number">13</td><td class="number">0</td><td class="number">0</td></tr>
+<tr><td><span class="chip condition-self">self</span></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number separated">13</td><td class="number indistinguishable">0</td><td class="number inconclusive">0</td></tr>
+<tr><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number separated">13</td><td class="number indistinguishable">0</td><td class="number inconclusive">0</td></tr>
+<tr><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td><td class="number separated">13</td><td class="number indistinguishable">0</td><td class="number inconclusive">0</td></tr>
 </tbody>
 </table>
 <h2><span data-lang="en">Each condition-model pair</span><span data-lang="zh" hidden>每个条件-模型对</span></h2>
 <h3><span data-lang="en"><span class="chip condition-self">self</span></span><span data-lang="zh" hidden><span class="chip condition-self">self</span></span></h3><table>
-<thead><tr><th><span data-lang="en">Model</span><span data-lang="zh" hidden>模型</span></th><th><span data-lang="en">Hypothesis</span><span data-lang="zh" hidden>假设</span></th><th><span data-lang="en">Mean one-way KL</span><span data-lang="zh" hidden>单向平均 KL</span></th><th><span data-lang="en">Median one-way KL</span><span data-lang="zh" hidden>单向中位 KL</span></th><th><span data-lang="en">95 % interval</span><span data-lang="zh" hidden>95% 区间</span></th><th><span data-lang="en">p-value</span><span data-lang="zh" hidden>p 值</span></th><th><span data-lang="en">Top-1 agreement</span><span data-lang="zh" hidden>首位一致率</span></th><th><span data-lang="en">Verdict</span><span data-lang="zh" hidden>判定</span></th></tr></thead>
+<thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en">🎯 Hypothesis</span><span data-lang="zh" hidden>🎯 假设</span></th><th><span data-lang="en">📉 Mean one-way KL</span><span data-lang="zh" hidden>📉 单向平均 KL</span></th><th><span data-lang="en">📊 Median one-way KL</span><span data-lang="zh" hidden>📊 单向中位 KL</span></th><th><span data-lang="en">📏 95 % interval</span><span data-lang="zh" hidden>📏 95% 区间</span></th><th><span data-lang="en">🔢 p-value</span><span data-lang="zh" hidden>🔢 p 值</span></th><th><span data-lang="en">✅ Top-1 agreement</span><span data-lang="zh" hidden>✅ 首位一致率</span></th><th><span data-lang="en">⚖️ Verdict</span><span data-lang="zh" hidden>⚖️ 判定</span></th></tr></thead>
 <tbody>
 <tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number">5.435</td><td class="number">0.857</td><td class="number">3.345 – 7.801</td><td class="number">1.9e-12</td><td class="number">0.677</td><td><span class="badge bad">🔺 separated · </span></td></tr>
 <tr><td><code>Qwen/Qwen3-Coder-Next</code></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number">6.913</td><td class="number">2.916</td><td class="number">5.048 – 9.101</td><td class="number">1.8e-12</td><td class="number">0.539</td><td><span class="badge bad">🔺 separated · </span></td></tr>
@@ -122,7 +122,7 @@
 </tbody>
 </table>
 <h3><span data-lang="en"><span class="chip condition-self-injected-actual">self_injected_actual</span></span><span data-lang="zh" hidden><span class="chip condition-self-injected-actual">self_injected_actual</span></span></h3><table>
-<thead><tr><th><span data-lang="en">Model</span><span data-lang="zh" hidden>模型</span></th><th><span data-lang="en">Hypothesis</span><span data-lang="zh" hidden>假设</span></th><th><span data-lang="en">Mean one-way KL</span><span data-lang="zh" hidden>单向平均 KL</span></th><th><span data-lang="en">Median one-way KL</span><span data-lang="zh" hidden>单向中位 KL</span></th><th><span data-lang="en">95 % interval</span><span data-lang="zh" hidden>95% 区间</span></th><th><span data-lang="en">p-value</span><span data-lang="zh" hidden>p 值</span></th><th><span data-lang="en">Top-1 agreement</span><span data-lang="zh" hidden>首位一致率</span></th><th><span data-lang="en">Verdict</span><span data-lang="zh" hidden>判定</span></th></tr></thead>
+<thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en">🎯 Hypothesis</span><span data-lang="zh" hidden>🎯 假设</span></th><th><span data-lang="en">📉 Mean one-way KL</span><span data-lang="zh" hidden>📉 单向平均 KL</span></th><th><span data-lang="en">📊 Median one-way KL</span><span data-lang="zh" hidden>📊 单向中位 KL</span></th><th><span data-lang="en">📏 95 % interval</span><span data-lang="zh" hidden>📏 95% 区间</span></th><th><span data-lang="en">🔢 p-value</span><span data-lang="zh" hidden>🔢 p 值</span></th><th><span data-lang="en">✅ Top-1 agreement</span><span data-lang="zh" hidden>✅ 首位一致率</span></th><th><span data-lang="en">⚖️ Verdict</span><span data-lang="zh" hidden>⚖️ 判定</span></th></tr></thead>
 <tbody>
 <tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number">2.411</td><td class="number">0.201</td><td class="number">1.234 – 3.879</td><td class="number">1.4e-9</td><td class="number">0.834</td><td><span class="badge bad">🔺 separated · </span></td></tr>
 <tr><td><code>Qwen/Qwen3-Coder-Next</code></td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td><td class="number">2.138</td><td class="number">0.313</td><td class="number">1.138 – 3.494</td><td class="number">7.9e-12</td><td class="number">0.811</td><td><span class="badge bad">🔺 separated · </span></td></tr>
@@ -140,7 +140,7 @@
 </tbody>
 </table>
 <h3><span data-lang="en"><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span><span data-lang="zh" hidden><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span></h3><table>
-<thead><tr><th><span data-lang="en">Model</span><span data-lang="zh" hidden>模型</span></th><th><span data-lang="en">Hypothesis</span><span data-lang="zh" hidden>假设</span></th><th><span data-lang="en">Mean one-way KL</span><span data-lang="zh" hidden>单向平均 KL</span></th><th><span data-lang="en">Median one-way KL</span><span data-lang="zh" hidden>单向中位 KL</span></th><th><span data-lang="en">95 % interval</span><span data-lang="zh" hidden>95% 区间</span></th><th><span data-lang="en">p-value</span><span data-lang="zh" hidden>p 值</span></th><th><span data-lang="en">Top-1 agreement</span><span data-lang="zh" hidden>首位一致率</span></th><th><span data-lang="en">Verdict</span><span data-lang="zh" hidden>判定</span></th></tr></thead>
+<thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en">🎯 Hypothesis</span><span data-lang="zh" hidden>🎯 假设</span></th><th><span data-lang="en">📉 Mean one-way KL</span><span data-lang="zh" hidden>📉 单向平均 KL</span></th><th><span data-lang="en">📊 Median one-way KL</span><span data-lang="zh" hidden>📊 单向中位 KL</span></th><th><span data-lang="en">📏 95 % interval</span><span data-lang="zh" hidden>📏 95% 区间</span></th><th><span data-lang="en">🔢 p-value</span><span data-lang="zh" hidden>🔢 p 值</span></th><th><span data-lang="en">✅ Top-1 agreement</span><span data-lang="zh" hidden>✅ 首位一致率</span></th><th><span data-lang="en">⚖️ Verdict</span><span data-lang="zh" hidden>⚖️ 判定</span></th></tr></thead>
 <tbody>
 <tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td><td class="number">0.490</td><td class="number">0.005</td><td class="number">0.237 – 0.776</td><td class="number">0.6117</td><td class="number">0.943</td><td><span class="badge bad">🔺 separated · </span></td></tr>
 <tr><td><code>Qwen/Qwen3-Coder-Next</code></td><td><span class="chip hypothesis-null" title="null hypothesis">H0</span></td><td class="number">0.539</td><td class="number">0.118</td><td class="number">0.320 – 0.809</td><td class="number">7.1e-6</td><td class="number">0.934</td><td><span class="badge bad">🔺 separated · </span></td></tr>
@@ -167,19 +167,19 @@
 <table>
 <thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en">📄 Records</span><span data-lang="zh" hidden>📄 记录</span></th><th><span data-lang="en">❌ Errors</span><span data-lang="zh" hidden>❌ 错误</span></th><th><span data-lang="en">⚠️ Warnings</span><span data-lang="zh" hidden>⚠️ 警告</span></th></tr></thead>
 <tbody>
-<tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td class="number">64</td><td class="number">24</td><td class="number">0</td></tr>
-<tr><td><code>Qwen/Qwen3-Coder-Next</code></td><td class="number">64</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><code>moonshotai/Kimi-K3.1-Pro</code></td><td class="number">64</td><td class="number">8</td><td class="number">0</td></tr>
-<tr><td><code>zai-org/GLM-5.2</code></td><td class="number">64</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><code>XiaomiMiMo/MiMo-V2.6-Pro-RL</code></td><td class="number">64</td><td class="number">1</td><td class="number">0</td></tr>
-<tr><td><code>tencent/Hy4</code></td><td class="number">64</td><td class="number">2</td><td class="number">0</td></tr>
-<tr><td><code>ByteDance-Seed/UI-TARS-1.5-7B</code></td><td class="number">64</td><td class="number">22</td><td class="number">0</td></tr>
-<tr><td><code>MiniMaxAI/MiniMax-M3</code></td><td class="number">64</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><code>meta-llama/Llama-4-Maverick-17B-128E-Instruct</code></td><td class="number">64</td><td class="number">24</td><td class="number">0</td></tr>
-<tr><td><code>google/gemma-4-31B-it</code></td><td class="number">64</td><td class="number">80</td><td class="number">2</td></tr>
-<tr><td><code>gpt-4.1</code></td><td class="number">64</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><code>gpt-4o</code></td><td class="number">64</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td><code>gpt-5.1</code></td><td class="number">64</td><td class="number">0</td><td class="number">0</td></tr>
+<tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td class="number records">64</td><td class="number errors">24</td><td class="number warnings">0</td></tr>
+<tr><td><code>Qwen/Qwen3-Coder-Next</code></td><td class="number records">64</td><td class="number errors">0</td><td class="number warnings">0</td></tr>
+<tr><td><code>moonshotai/Kimi-K3.1-Pro</code></td><td class="number records">64</td><td class="number errors">8</td><td class="number warnings">0</td></tr>
+<tr><td><code>zai-org/GLM-5.2</code></td><td class="number records">64</td><td class="number errors">0</td><td class="number warnings">0</td></tr>
+<tr><td><code>XiaomiMiMo/MiMo-V2.6-Pro-RL</code></td><td class="number records">64</td><td class="number errors">1</td><td class="number warnings">0</td></tr>
+<tr><td><code>tencent/Hy4</code></td><td class="number records">64</td><td class="number errors">2</td><td class="number warnings">0</td></tr>
+<tr><td><code>ByteDance-Seed/UI-TARS-1.5-7B</code></td><td class="number records">64</td><td class="number errors">22</td><td class="number warnings">0</td></tr>
+<tr><td><code>MiniMaxAI/MiniMax-M3</code></td><td class="number records">64</td><td class="number errors">0</td><td class="number warnings">0</td></tr>
+<tr><td><code>meta-llama/Llama-4-Maverick-17B-128E-Instruct</code></td><td class="number records">64</td><td class="number errors">24</td><td class="number warnings">0</td></tr>
+<tr><td><code>google/gemma-4-31B-it</code></td><td class="number records">64</td><td class="number errors">80</td><td class="number warnings">2</td></tr>
+<tr><td><code>gpt-4.1</code></td><td class="number records">64</td><td class="number errors">0</td><td class="number warnings">0</td></tr>
+<tr><td><code>gpt-4o</code></td><td class="number records">64</td><td class="number errors">0</td><td class="number warnings">0</td></tr>
+<tr><td><code>gpt-5.1</code></td><td class="number records">64</td><td class="number errors">0</td><td class="number warnings">0</td></tr>
 </tbody>
 </table>
 <h2><span data-lang="en">Read next</span><span data-lang="zh" hidden>继续阅读</span></h2>
@@ -191,7 +191,7 @@
 </main>
 <footer class="page-footer">
   <div class="footer-inner">
-    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.5. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.5 生成。随机种子 20260815。</span></p>
+    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.6. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.6 生成。随机种子 20260815。</span></p>
     <p><span data-lang="en">Tolerance 0.050 nats. Every number comes from the run directory.</span><span data-lang="zh" hidden>容差 0.050 nat。每个数字都来自运行目录。</span></p>
   </div>
 </footer>

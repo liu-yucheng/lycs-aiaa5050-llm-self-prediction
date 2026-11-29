@@ -838,13 +838,13 @@ ${testSections
       heading(3, conditionChip(section.comparison), conditionChip(section.comparison)) +
       table(
         [
-          { english: "Model", chinese: "模型" },
-          { english: "Mean, nats", chinese: "均值，nat" },
-          { english: "z", chinese: "z" },
-          { english: "p-value", chinese: "p 值" },
+          { english: "🧪 Model", chinese: "🧪 模型" },
+          { english: "📉 Mean, nats", chinese: "📉 均值，nat" },
+          { english: "📐 z", chinese: "📐 z" },
+          { english: "🔢 p-value", chinese: "🔢 p 值" },
           {
-            english: `Hypothesis ${hypothesisChip("alternative")}`,
-            chinese: `假设 ${hypothesisChip("alternative")}`,
+            english: `🎯 Hypothesis ${hypothesisChip("alternative")}`,
+            chinese: `🎯 假设 ${hypothesisChip("alternative")}`,
           },
         ],
         section.rows,
@@ -854,7 +854,7 @@ ${testSections
 ${heading(2, "The verdict at a glance", "判定一览")}
 ${table(
   [
-    { english: "Model", chinese: "模型" },
+    { english: "🧪 Model", chinese: "🧪 模型" },
     { english: conditionChip("self"), chinese: conditionChip("self") },
     {
       english: conditionChip("self_injected_actual"),
@@ -864,7 +864,7 @@ ${table(
       english: conditionChip("actual_injected_actual"),
       chinese: conditionChip("actual_injected_actual"),
     },
-    { english: "Tasks", chinese: "任务" },
+    { english: "🧮 Tasks", chinese: "🧮 任务" },
   ],
   verdictRows,
 )}
@@ -875,8 +875,8 @@ ${paragraph(
 )}
 ${table(
   [
-    { english: "Verdict", chinese: "判定" },
-    { english: "Rule", chinese: "规则" },
+    { english: "⚖️ Verdict", chinese: "⚖️ 判定" },
+    { english: "📐 Rule", chinese: "📐 规则" },
   ],
   [
     `<tr><td><span class="badge ok">✅ indistinguishable</span></td>` +
@@ -899,8 +899,8 @@ ${table(
 ${heading(2, "Mean divergence", "平均散度")}
 ${table(
   [
-    { english: "Comparison", chinese: "比较" },
-    { english: "Mean one-way KL, nats", chinese: "单向平均 KL，nat" },
+    { english: "🔬 Comparison", chinese: "🔬 比较" },
+    { english: "📉 Mean one-way KL, nats", chinese: "📉 单向平均 KL，nat" },
   ],
   meanRows,
 )}
@@ -1050,16 +1050,16 @@ ${list([
 ])}
 ${table(
   [
-    { english: "Dataset", chinese: "数据集" },
-    { english: "Language", chinese: "语言" },
-    { english: "Tasks", chinese: "任务" },
+    { english: "📚 Dataset", chinese: "📚 数据集" },
+    { english: "🔤 Language", chinese: "🔤 语言" },
+    { english: "🧮 Tasks", chinese: "🧮 任务" },
   ],
   datasetRows,
 )}
 ${table(
   [
-    { english: "Category", chinese: "类别" },
-    { english: "Tasks", chinese: "任务" },
+    { english: "🏷️ Category", chinese: "🏷️ 类别" },
+    { english: "🧮 Tasks", chinese: "🧮 任务" },
   ],
   categoryRows,
 )}
@@ -1158,8 +1158,8 @@ ${list([
 ])}
 ${table(
   [
-    { english: "Verdict", chinese: "判定" },
-    { english: "Rule", chinese: "规则" },
+    { english: "⚖️ Verdict", chinese: "⚖️ 判定" },
+    { english: "📐 Rule", chinese: "📐 规则" },
   ],
   [
     '<tr><td><span class="badge ok">✅ indistinguishable</span></td>' +
@@ -1243,9 +1243,9 @@ function renderSummaryPage(options: DemoOptions): string {
     return (
       `<tr><td>${conditionChip(comparison)}</td>` +
       `<td>${hypothesisChip(testedHypothesis(comparison))}</td>` +
-      `<td class="number">${counts.separated}</td>` +
-      `<td class="number">${counts.indistinguishable}</td>` +
-      `<td class="number">${counts.inconclusive}</td></tr>`
+      `<td class="number separated">${counts.separated}</td>` +
+      `<td class="number indistinguishable">${counts.indistinguishable}</td>` +
+      `<td class="number inconclusive">${counts.inconclusive}</td></tr>`
     );
   });
   const maximum = largest === undefined ? 1 : Math.max(largest, metrics.toleranceNats);
@@ -1274,8 +1274,10 @@ function renderSummaryPage(options: DemoOptions): string {
     const errors = own.reduce((total, record) => total + record.errors.length, 0);
     const warnings = own.reduce((total, record) => total + record.warnings.length, 0);
     return (
-      `<tr><td><code>${provider.model}</code></td><td class="number">${own.length}</td>` +
-      `<td class="number">${errors}</td><td class="number">${warnings}</td></tr>`
+      `<tr><td><code>${provider.model}</code></td>` +
+      `<td class="number records">${own.length}</td>` +
+      `<td class="number errors">${errors}</td>` +
+      `<td class="number warnings">${warnings}</td></tr>`
     );
   });
   const totalErrors = options.records.reduce((total, record) => total + record.errors.length, 0);
@@ -1327,11 +1329,11 @@ ${heading(2, "Verdict tally", "判定统计")}
 ${colorLegend()}
 ${table(
   [
-    { english: "Comparison", chinese: "比较" },
-    { english: "Hypothesis", chinese: "假设" },
-    { english: "Separated", chinese: "有差异" },
-    { english: "Indistinguishable", chinese: "无差异" },
-    { english: "Inconclusive", chinese: "不确定" },
+    { english: "🔬 Comparison", chinese: "🔬 比较" },
+    { english: "🧪 Hypothesis", chinese: "🧪 假设" },
+    { english: "🔺 Separated", chinese: "🔺 有差异" },
+    { english: "✅ Indistinguishable", chinese: "✅ 无差异" },
+    { english: "⚖️ Inconclusive", chinese: "⚖️ 不确定" },
   ],
   tallyRows,
 )}
@@ -1342,14 +1344,14 @@ ${modelSections
       heading(3, conditionChip(section.comparison), conditionChip(section.comparison)) +
       table(
         [
-          { english: "Model", chinese: "模型" },
-          { english: "Hypothesis", chinese: "假设" },
-          { english: "Mean one-way KL", chinese: "单向平均 KL" },
-          { english: "Median one-way KL", chinese: "单向中位 KL" },
-          { english: "95 % interval", chinese: "95% 区间" },
-          { english: "p-value", chinese: "p 值" },
-          { english: "Top-1 agreement", chinese: "首位一致率" },
-          { english: "Verdict", chinese: "判定" },
+          { english: "🧪 Model", chinese: "🧪 模型" },
+          { english: "🎯 Hypothesis", chinese: "🎯 假设" },
+          { english: "📉 Mean one-way KL", chinese: "📉 单向平均 KL" },
+          { english: "📊 Median one-way KL", chinese: "📊 单向中位 KL" },
+          { english: "📏 95 % interval", chinese: "📏 95% 区间" },
+          { english: "🔢 p-value", chinese: "🔢 p 值" },
+          { english: "✅ Top-1 agreement", chinese: "✅ 首位一致率" },
+          { english: "⚖️ Verdict", chinese: "⚖️ 判定" },
         ],
         section.rows,
       ),
@@ -1492,6 +1494,10 @@ ${list([
 ${heading(2, "How to read a pane", "如何阅读栏目")}
 ${list([
   {
+    english: "↔️ Drag the lower right corner of a pane to resize it. Each pane scrolls on its own.",
+    chinese: "↔️ 拖动栏目的右下角可以调整大小。每个栏目独立滚动。",
+  },
+  {
     english: "Σ Token: the word piece that both sides score.",
     chinese: "Σ 词元：双方都给出概率的片段。",
   },
@@ -1595,10 +1601,10 @@ ${paragraph(
 )}
 ${table(
   [
-    { english: "Agent", chinese: "主体" },
-    { english: "Awareness A", chinese: "觉知 A" },
-    { english: "Self S", chinese: "自我 S" },
-    { english: "Stake K", chinese: "利害 K" },
+    { english: "🤖 Agent", chinese: "🤖 主体" },
+    { english: "👁️ Awareness A", chinese: "👁️ 觉知 A" },
+    { english: "🪞 Self S", chinese: "🪞 自我 S" },
+    { english: "🎯 Stake K", chinese: "🎯 利害 K" },
   ],
   [
     "<tr><td>A chat model today</td><td>high</td><td>low</td><td>0</td></tr>",
@@ -1660,8 +1666,8 @@ ${callout(
 ${heading(2, "Course topics", "课程主题")}
 ${table(
   [
-    { english: "Module", chinese: "模块" },
-    { english: "Connection", chinese: "与本实验的关系" },
+    { english: "📘 Module", chinese: "📘 模块" },
+    { english: "🔗 Connection", chinese: "🔗 与本实验的关系" },
   ],
   [
     "<tr><td>08 理解大模型</td>",
@@ -1780,8 +1786,8 @@ ${list([
 ${heading(2, "The six tools", "六个工具")}
 ${table(
   [
-    { english: "Tool", chinese: "工具" },
-    { english: "Purpose", chinese: "用途" },
+    { english: "🛠️ Tool", chinese: "🛠️ 工具" },
+    { english: "🎯 Purpose", chinese: "🎯 用途" },
   ],
   [
     "<tr><td><code>llm_self_prediction_run</code></td><td>Run the four conditions on a set of tasks.</td></tr>",
@@ -1843,8 +1849,8 @@ ${list([
 ${heading(2, "This run", "本次运行")}
 ${table(
   [
-    { english: "Item", chinese: "项目" },
-    { english: "Value", chinese: "值" },
+    { english: "📌 Item", chinese: "📌 项目" },
+    { english: "📊 Value", chinese: "📊 值" },
   ],
   factRows,
 )}
@@ -2597,23 +2603,43 @@ div.legend .dot.predicted { background: var(--predicted); }
 div.legend .dot.neutral { background: var(--neutral); }
 
 div.panes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
-  gap: 0.9rem;
-  margin: 0.8rem 0 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  width: 100vw;
+  max-width: 100vw;
+  margin: 0.7rem 0 1.2rem calc(50% - 50vw);
+  padding: 0 0.5rem;
 }
 
-section.pane {
+section.pane,
+section.detail-pane {
+  flex: 0 0 auto;
+  width: calc(50vw - 1.2rem);
+  height: 75vh;
+  min-width: 15rem;
+  min-height: 11rem;
+  max-width: 98vw;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--background);
-  padding: 0.8rem 0.9rem;
-  overflow-x: auto;
+  padding: 0.45rem 0.55rem;
+  overflow: auto;
+  resize: both;
 }
 
-section.pane h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
-section.pane h4 { margin: 0.2rem 0; font-size: 0.88rem; }
-section.pane .pane-body { color: var(--muted); font-size: 0.88rem; }
+section.pane h3,
+section.detail-pane h3 { margin: 0 0 0.2rem; font-size: 0.9rem; }
+section.pane h4,
+section.detail-pane h4 { margin: 0 0 0.2rem; font-size: 0.84rem; }
+section.pane .pane-body { color: var(--muted); font-size: 0.84rem; }
+section.detail-pane p,
+section.detail-pane div.metric-row { margin: 0.15rem 0; }
+section.detail-pane p.prefix { margin: 0.2rem 0; padding: 0.25rem 0.4rem; }
+section.detail-pane table { font-size: 0.74rem; margin: 0.15rem 0 0; }
+section.detail-pane th,
+section.detail-pane td { padding: 0.14rem 0.28rem; line-height: 1.25; }
+section.detail-pane span.bar { height: 0.45rem; max-width: 1.6rem; }
 
 p.prefix {
   background: var(--surface);
@@ -2658,12 +2684,20 @@ span.share { color: var(--muted); font-style: italic; }
 .number.good { color: #1f5c37; }
 .number.mid { color: #7a5210; }
 .number.bad { color: #8a1f33; }
+.number.records { color: #0b62c4; }
+.number.errors { color: #b3261e; }
+.number.warnings { color: #b26a00; }
+.number.separated { color: #b3261e; font-weight: 700; }
+.number.indistinguishable { color: #1f7a3d; font-weight: 700; }
+.number.inconclusive { color: #b26a00; font-weight: 700; }
 
 @media (max-width: 44rem) {
   nav.nav { margin-left: 0; }
   h1 { font-size: 1.55rem; }
-  div.bar-row { grid-template-columns: 7rem minmax(0, 1fr) 3.4rem; }
-  div.panes { grid-template-columns: 1fr; }
+  div.bar-row { grid-template-columns: 6rem minmax(0, 1fr) 3.4rem; }
+  div.panes { width: auto; margin-left: 0; padding: 0; }
+  section.pane,
+  section.detail-pane { width: 100%; height: 65vh; }
 }
 `;
 }
@@ -2934,27 +2968,6 @@ function buildBrowserScript(): string {
       return '<span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span>';
     }
     return '<span class="chip hypothesis-null" title="null hypothesis">H0</span>';
-  }
-
-  /**
-   * Find the test of the selected model and the selected comparison.
-   *
-   * @returns the comparison summary, or null when the index holds no such summary.
-   */
-  function selectedTest() {
-    if (!state.index || !state.index.metrics) { return null; }
-    var entry = currentEntry();
-    var providerKey = entry ? entry.providerKey : "";
-    var providers = state.index.metrics.providers || [];
-    var comparison = comparisonSelect.value;
-    for (var outer = 0; outer < providers.length; outer += 1) {
-      if (providers[outer].providerKey !== providerKey) { continue; }
-      var list = providers[outer].comparisons || [];
-      for (var inner = 0; inner < list.length; inner += 1) {
-        if (list[inner].comparison === comparison) { return list[inner]; }
-      }
-    }
-    return null;
   }
 
   /**
@@ -3255,6 +3268,27 @@ function buildBrowserScript(): string {
       var predictedReps = (task.runs[keys.predicted] || []).map(function (item) { return item.rep; });
       fillSelect(predictedSelect, predictedReps);
       if (predictedReps.indexOf(keepPredicted) >= 0) { predictedSelect.value = String(keepPredicted); }
+    }
+
+    /**
+     * Find the test of the selected model and the selected comparison.
+     *
+     * @returns the comparison summary, or null when the index holds no such summary.
+     */
+    function selectedTest() {
+      if (!state.index || !state.index.metrics) { return null; }
+      var entry = currentEntry();
+      var providerKey = entry ? entry.providerKey : "";
+      var providers = state.index.metrics.providers || [];
+      var comparison = comparisonSelect.value;
+      for (var outer = 0; outer < providers.length; outer += 1) {
+        if (providers[outer].providerKey !== providerKey) { continue; }
+        var list = providers[outer].comparisons || [];
+        for (var inner = 0; inner < list.length; inner += 1) {
+          if (list[inner].comparison === comparison) { return list[inner]; }
+        }
+      }
+      return null;
     }
 
     /**
