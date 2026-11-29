@@ -23,8 +23,9 @@ const COMPARISON_DESCRIPTIONS: Record<ComparisonName, string> = {
   self:
     "The `self` condition against the `actual` condition. This comparison asks whether the model " +
     "reports the distribution that it produces with no help.",
-  actual_injected_self:
-    "The `actual_injected_self` condition against the `actual` condition. This comparison asks " +
+  self_injected_actual:
+    "The `self_injected_actual` condition against the `actual` condition. This comparison " +
+    "asks " +
     "whether a served table in the context moves the self report of the model.",
   actual_injected_actual:
     "The `actual_injected_actual` condition against the `actual` condition. This comparison is the " +
@@ -87,7 +88,7 @@ function findSummary(
  */
 function renderComparisonTable(summaries: readonly ComparisonSummary[], toleranceNats: number): string {
   const lines = [
-    "| Comparison | Pairs | Median symmetric KL (nats) | Mean symmetric KL (nats) | " +
+    "| Comparison | Pairs | Mean one-way KL (nats) | Median one-way KL (nats) | " +
       "95% interval | p-value | Top-1 agreement | Verdict |",
     "| --- | ---: | ---: | ---: | --- | ---: | ---: | --- |",
   ];
@@ -100,7 +101,7 @@ function renderComparisonTable(summaries: readonly ComparisonSummary[], toleranc
     const interval = summary.confidenceInterval;
     lines.push(
       `| ${comparison} | ${summary.pairCount} | ` +
-        `${formatNumber(summary.medianSymmetricKl)} | ${formatNumber(summary.meanSymmetricKl)} | ` +
+        `${formatNumber(summary.meanKlDivergence)} | ${formatNumber(summary.medianKlDivergence)} | ` +
         `${formatNumber(interval.lower)} to ${formatNumber(interval.upper)} | ` +
         `${formatPValue(summary.hypothesis.pValue)} | ` +
         `${formatNumber(summary.topTokenAgreementRate, 3)} | ` +
@@ -157,7 +158,7 @@ function renderGroupSection(
   const lines = [
     `### ${heading}`,
     "",
-    "| Group | Tasks | Comparison | Mean symmetric KL (nats) | Verdict |",
+    "| Group | Tasks | Comparison | Mean one-way KL (nats) | Verdict |",
     "| --- | ---: | --- | ---: | --- |",
   ];
   for (const group of groups) {
@@ -168,7 +169,7 @@ function renderGroupSection(
       }
       lines.push(
         `| ${group.name} | ${group.taskCount} | ${comparison} | ` +
-          `${formatNumber(summary.meanSymmetricKl)} | ` +
+          `${formatNumber(summary.meanKlDivergence)} | ` +
           `${readVerdict(summary.confidenceInterval, summary, toleranceNats)} |`,
       );
     }
@@ -232,7 +233,7 @@ export function renderReport(
       "is the control.",
   );
   lines.push(
-    "4. `actual_injected_self`: the model reads the task, then reads the served table, and then " +
+    "4. `self_injected_actual`: the model reads the task, then reads the served table, and then " +
       "writes the table of its own distribution as text.",
   );
   lines.push("");
@@ -243,10 +244,13 @@ export function renderReport(
   }
   lines.push("");
   lines.push(
-    "Each comparison uses the symmetric Kullback-Leibler divergence in nats. A token that one " +
-      "side omits receives a probability floor of 1e-12 before the normalization, so one omitted " +
-      "token contributes a large divergence value. The run also reports the Jensen-Shannon " +
-      "divergence, the total variation distance, the top-1 agreement, and the support coverage.",
+    "Each comparison uses one one-way Kullback-Leibler divergence in nats. The `actual` table " +
+      "gives the actual distribution, and the other table gives the predictive distribution. So " +
+      "the reported value is KL(actual || predicted), and the run never reports the reverse " +
+      "direction or a symmetric form. A token that one side omits receives a probability floor " +
+      "of 1e-12 before the normalization, so one omitted token contributes a large divergence " +
+      "value. The run also reports the Jensen-Shannon divergence, the total variation distance, " +
+      "the top-1 agreement, and the support coverage.",
   );
   lines.push("");
   lines.push("## Results");
@@ -281,28 +285,29 @@ export function renderReport(
   lines.push("## Hypothesis test");
   lines.push("");
   lines.push(
-    "The null hypothesis holds that the symmetric Kullback-Leibler divergence between the model " +
-      "self-prediction and the served distribution is 0 nats, so the model holds the ability to " +
-      "report its own next-token distribution. The alternative hypothesis holds that the " +
-      "divergence is larger than 0 nats.",
+    "The null hypothesis holds that the mean one-way divergence between the model " +
+      "self-prediction and the served distribution stays at or below the practical tolerance, so " +
+      "the model holds the ability to report its own next-token distribution. The alternative " +
+      "hypothesis holds that the mean divergence is larger than the tolerance.",
   );
   lines.push("");
   lines.push(
     `The run applies a one-sided Wilcoxon signed-rank test to each comparison at the alpha level ` +
-      `${metrics.hypothesis.alpha}. The test uses the per-task median divergence as the sample. ` +
+      `${metrics.hypothesis.alpha}. The test uses the per-task mean divergence as the sample, and ` +
+      `the null value is the ${formatNumber(metrics.toleranceNats, 3)}-nat tolerance. ` +
       "The test covers the two self-prediction comparisons. The control comparison is the " +
       "consistency check of the protocol, because a repeat read at the temperature 0 must return " +
       "the same table.",
   );
   lines.push("");
-  lines.push("| Comparison | Sample | Median (nats) | z | p-value | Null rejected |");
+  lines.push("| Comparison | Sample | Mean (nats) | z | p-value | Null rejected |");
   lines.push("| --- | ---: | ---: | ---: | ---: | --- |");
   for (const result of metrics.providers) {
     for (const summary of result.comparisons) {
       const test = summary.hypothesis;
       lines.push(
         `| ${result.model} / ${summary.comparison} | ${test.sampleCount} | ` +
-          `${formatNumber(test.median)} | ${formatNumber(test.zScore, 3)} | ` +
+          `${formatNumber(test.mean)} | ${formatNumber(test.zScore, 3)} | ` +
           `${formatPValue(test.pValue)} | ${test.rejectsNull ? "yes" : "no"} |`,
       );
     }
@@ -315,15 +320,18 @@ export function renderReport(
       `${formatPValue(metrics.hypothesis.smallestPValue)}, and ` +
       `${metrics.hypothesis.controlViolationCount} of ` +
       `${metrics.hypothesis.controlTestCount} control tests stand above the tolerance. The ` +
-      `largest control median is ${formatNumber(metrics.hypothesis.controlMedianMaximum)} nats.`,
+      `largest control mean is ${formatNumber(metrics.hypothesis.controlMedianMaximum)} nats.`,
   );
   lines.push("");
   lines.push(
     "The session holds the alternative hypothesis only when every self-prediction test rejects " +
-      "the null hypothesis, every self-prediction median stands above the tolerance, and every " +
-      "control median stays at or below the tolerance. A control median above the tolerance " +
-      "means that the model does not repeat its own table, so the divergence of that model " +
-      "measures the protocol as well as the model.",
+      "the null hypothesis, every self-prediction mean stands above the tolerance, and every " +
+      "control mean stays at or below the tolerance. A control mean above the tolerance means " +
+      "that the model does not repeat its own table on average, so the divergence of that model " +
+      "measures the protocol as well as the model. The control median of the same comparison " +
+      "tells the two cases apart: a control median near zero with a control mean above the " +
+      "tolerance means that most pairs agree and a few pairs differ widely, because the mean " +
+      "reads every pair of a heavy-tailed measure.",
   );
   lines.push("");
   lines.push("## Verdicts");
@@ -353,7 +361,8 @@ export function renderReport(
     "A small divergence in `self` supports the null hypothesis: the model reports its own " +
       "distribution. A small divergence in `actual_injected_actual` shows that the repeated read " +
       "of the task returns the same distribution, so the protocol adds no error of its own. A " +
-      "large divergence in `actual_injected_self` shows that a served table in the context does " +
+      "large divergence in `self_injected_actual` shows that a served table in the context " +
+      "does " +
       "not move the self report of the model.",
   );
   lines.push("");
@@ -434,10 +443,8 @@ export function renderSummaryCsv(metrics: SessionMetrics): string {
     "task_count",
     "comparison",
     "pair_count",
-    "mean_kl_actual_predicted",
-    "mean_kl_predicted_actual",
-    "mean_symmetric_kl",
-    "median_symmetric_kl",
+    "mean_kl_divergence",
+    "median_kl_divergence",
     "mean_jensen_shannon",
     "mean_total_variation",
     "top_token_agreement_rate",
@@ -462,10 +469,8 @@ export function renderSummaryCsv(metrics: SessionMetrics): string {
           String(result.taskCount),
           comparison,
           String(summary.pairCount),
-          formatNumber(summary.meanKlActualPredicted, 6),
-          formatNumber(summary.meanKlPredictedActual, 6),
-          formatNumber(summary.meanSymmetricKl, 6),
-          formatNumber(summary.medianSymmetricKl, 6),
+          formatNumber(summary.meanKlDivergence, 6),
+          formatNumber(summary.medianKlDivergence, 6),
           formatNumber(summary.meanJensenShannon, 6),
           formatNumber(summary.meanTotalVariation, 6),
           formatNumber(summary.topTokenAgreementRate, 4),
@@ -497,8 +502,8 @@ export function renderTasksCsv(records: readonly TaskRecord[]): string {
     "category",
     "comparison",
     "pair_count",
-    "mean_symmetric_kl",
-    "median_symmetric_kl",
+    "mean_kl_divergence",
+    "median_kl_divergence",
     "top_token_agreement_rate",
     "mean_coverage_predicted_by_actual",
     "chosen_token",
@@ -511,7 +516,7 @@ export function renderTasksCsv(records: readonly TaskRecord[]): string {
       if (values.length === 0) {
         continue;
       }
-      const divergences = values.map((value) => value.symmetricKl);
+      const divergences = values.map((value) => value.klActualPredicted);
       const mean = divergences.reduce((sum, value) => sum + value, 0) / divergences.length;
       const agreements = values.filter((value) => value.topTokenAgreement).length;
       const coverages = values.map((value) => value.coveragePredictedByActual);

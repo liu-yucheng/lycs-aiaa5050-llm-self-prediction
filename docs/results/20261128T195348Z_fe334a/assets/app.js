@@ -168,7 +168,7 @@
   }
 
   /**
-   * Compute the share of each token in the symmetric divergence.
+   * Compute the share of each token in the one-way divergence.
    *
    * @param leftEntries - the served entry list.
    * @param rightEntries - the predicted entry list.
@@ -227,6 +227,34 @@
   function formatProbability(value) {
     if (value === null || value === undefined || !isFinite(value)) { return "n/a"; }
     return Number(value) < 0.001 ? Number(value).toExponential(1) : Number(value).toFixed(4);
+  }
+
+  /**
+   * Render one condition chip.
+   *
+   * @param condition - the condition name.
+   *
+   * @returns the chip markup.
+   */
+  function conditionChipMarkup(condition) {
+    var name = String(condition);
+    return '<span class="chip condition-' + name.split("_").join("-") + '">' +
+      escapeHtml(name) + '</span>';
+  }
+
+  /**
+   * Render the hypothesis chip of one test.
+   *
+   * @param test - the hypothesis test, or undefined when no test is present.
+   *
+   * @returns the chip markup.
+   */
+  function hypothesisChipText(test) {
+    if (!test) { return ""; }
+    if (test.rejectsNull) {
+      return '<span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span>';
+    }
+    return '<span class="chip hypothesis-null" title="null hypothesis">H0</span>';
   }
 
   /**
@@ -306,8 +334,8 @@
         formatNumber(item.share, 4) + ' ' + shareBar + '</td></tr>';
     }).join("");
     var summary = comparison || {};
-    var badge = '<span class="badge ' + verdictKind(summary.symmetricKl) + '">' +
-      formatNumber(summary.symmetricKl, 3) + ' nats</span>';
+    var badge = '<span class="badge ' + verdictKind(summary.klDivergence) + '">' +
+      formatNumber(summary.klDivergence, 3) + ' nats</span>';
     return '<h4>' + escapeHtml(titleText) + '</h4>' +
       '<p class="prefix">' + escapeHtml(task.prefix) +
       '<b>' + escapeHtml(task.referenceToken) + '</b></p>' +
@@ -315,10 +343,9 @@
       '<span>📋 <b>' + escapeHtml(task.id) + '</b></span>' +
       '<span>🏷️ ' + escapeHtml(task.category) + '</span>' +
       '<span>' + badge + '</span>' +
-      '<span class="formula">KL(A‖P) <b>' + formatNumber(summary.klActualPredicted, 3) +
+      '<span class="formula">KL(A‖P) <b>' + formatNumber(summary.klDivergence, 3) +
       '</b></span>' +
-      '<span class="formula">KL(P‖A) <b>' + formatNumber(summary.klPredictedActual, 3) +
-      '</b></span>' +
+      '<span>' + hypothesisChipText(summary.hypothesis) + '</span>' +
       '<span>JS <b>' + formatNumber(summary.jensenShannon, 3) + '</b></span>' +
       '<span>TV <b>' + formatNumber(summary.totalVariation, 3) + '</b></span>' +
       '<span>📉 <b>' + formatNumber(summary.coveragePredictedByActual, 3) + '</b></span>' +
@@ -384,8 +411,8 @@
    */
   function whichKeys(comparisonName) {
     if (comparisonName === "self") { return { actual: "actual", predicted: "self" }; }
-    if (comparisonName === "actual_injected_self") {
-      return { actual: "actual", predicted: "actual_injected_self" };
+    if (comparisonName === "self_injected_actual") {
+      return { actual: "actual", predicted: "self_injected_actual" };
     }
     return { actual: "actual", predicted: "actual_injected_actual" };
   }
@@ -410,7 +437,7 @@
   /**
    * Map one divergence to a badge kind.
    *
-   * @param value - the mean symmetric divergence.
+   * @param value - the mean one-way divergence.
    *
    * @returns ok, mid, or bad.
    */
@@ -422,7 +449,7 @@
   /**
    * Map one divergence to a number class.
    *
-   * @param value - the mean symmetric divergence.
+   * @param value - the mean one-way divergence.
    *
    * @returns good, mid, or bad.
    */
@@ -563,12 +590,16 @@
       }
       var test = summary.hypothesis;
       var label = text(
-        "p-value · null rejected: " + (test.rejectsNull ? "yes" : "no") + " · median " +
-          formatNumber(summary.medianSymmetricKl, 3) + " nats",
-        "p 值 · 拒绝原假设：" + (test.rejectsNull ? "是" : "否") + " · 中位 " +
-          formatNumber(summary.medianSymmetricKl, 3) + " nat"
+        "p-value · mean " + formatNumber(test.mean, 3) + " nats · null rejected: " +
+          (test.rejectsNull ? "yes" : "no"),
+        "p 值 · 均值 " + formatNumber(test.mean, 3) + " nat · 拒绝原假设：" +
+          (test.rejectsNull ? "是" : "否")
       );
-      return statCard("🧮", formatProbability(test.pValue), label);
+      return statCard("🧮", formatProbability(test.pValue), label, "neutral") +
+        '<div class="stat-card neutral"><span class="stat-icon">' +
+        hypothesisChipText(test) + '</span><span class="stat-value">' +
+        formatNumber(test.mean, 3) + '</span><span class="stat-label">' +
+        escapeHtml(text("mean KL, nats", "平均 KL，nat")) + '</span></div>';
     }
 
     /**
@@ -581,7 +612,7 @@
       if (!stats) { return; }
       var value = comparison || {};
       stats.innerHTML =
-        statCard("🧭", formatNumber(value.symmetricKl, 3), text("symmetric KL", "对称散度"), "symmetric") +
+        statCard("🧭", formatNumber(value.klDivergence, 3), text("one-way KL", "单向散度"), "neutral") +
         statCard("🎯", formatNumber(value.topTokenAgreement === true ? 1 : 0, 0),
           text("top-1 match", "首选一致"), "predicted") +
         statCard("Σ", formatNumber(value.jensenShannon, 3), text("Jensen-Shannon", "JS 散度"), "actual") +
@@ -613,11 +644,12 @@
       panes[0].className = "detail-pane actual";
       panes[1].className = "detail-pane predicted";
       panes[0].innerHTML = renderPane(
-        "🔵 " + model.model + " · " + text("served", "接口"),
+        conditionChipMarkup(keys.actual) + " " + model.model + " · " + text("actual", "实际"),
         task, actualEntry, predictedEntry, comparison, "served"
       );
       panes[1].innerHTML = renderPane(
-        "🟠 " + model.model + " · " + text("predicted", "预测"),
+        conditionChipMarkup(keys.predicted) + " " + model.model + " · " +
+          text("predicted", "预测"),
         task, actualEntry, predictedEntry, comparison, "predicted"
       );
       var compare = compareToggle.checked;
@@ -631,12 +663,13 @@
           panes[2].className = "detail-pane actual";
           panes[3].className = "detail-pane predicted";
           panes[2].innerHTML = renderPane(
-            "🔵 " + taskB.id + " · " + text("served", "接口"),
+            conditionChipMarkup(keys.actual) + " " + taskB.id + " · " + text("actual", "实际"),
             taskB, prediction(taskB, keys.actual, actualRepetition),
             prediction(taskB, keys.predicted, predictedRepetition), comparisonB, "served"
           );
           panes[3].innerHTML = renderPane(
-            "🟠 " + taskB.id + " · " + text("predicted", "预测"),
+            conditionChipMarkup(keys.predicted) + " " + taskB.id + " · " +
+              text("predicted", "预测"),
             taskB, prediction(taskB, keys.actual, actualRepetition),
             prediction(taskB, keys.predicted, predictedRepetition), comparisonB, "predicted"
           );
@@ -647,10 +680,10 @@
         text(
           "Showing " + model.providerKey + " · task " + task.id + " · " + comparisonName +
             " · actual r" + actualRepetition + " vs predicted r" + predictedRepetition +
-            " · symmetric KL " + (comparison ? formatNumber(comparison.symmetricKl) : "n/a") + " nats",
+            " · KL(A‖P) " + (comparison ? formatNumber(comparison.klDivergence) : "n/a") + " nats",
           "显示 " + model.providerKey + " · 任务 " + task.id + " · " + comparisonName +
             " · 实际 r" + actualRepetition + " 对 预测 r" + predictedRepetition +
-            " · 对称散度 " + (comparison ? formatNumber(comparison.symmetricKl) : "n/a") + " 奈特"
+            " · KL(实际‖预测) " + (comparison ? formatNumber(comparison.klDivergence) : "n/a") + " 奈特"
         ),
         "ok"
       );

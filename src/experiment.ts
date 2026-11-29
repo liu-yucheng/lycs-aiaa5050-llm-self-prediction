@@ -21,7 +21,7 @@ import { randomBytes } from "node:crypto";
 import {
   CONDITION_ACTUAL,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
-  CONDITION_ACTUAL_INJECTED_SELF,
+  CONDITION_SELF_INJECTED_ACTUAL,
   CONDITION_NAMES,
   CONDITION_SELF,
   DATASET_DIRECTORY_NAME,
@@ -981,7 +981,7 @@ export class ExperimentService {
     const predictions: Record<ConditionName, PredictionRecord[]> = {
       actual: [],
       self: [],
-      actual_injected_self: [],
+      self_injected_actual: [],
       actual_injected_actual: [],
     };
     const errors: string[] = [];
@@ -1016,15 +1016,15 @@ export class ExperimentService {
       }
     }
     for (let repetition = 1; repetition <= repetitionCount; repetition += 1) {
-      const recorded = findReusedRecord(reused, CONDITION_ACTUAL_INJECTED_SELF, repetition);
+      const recorded = findReusedRecord(reused, CONDITION_SELF_INJECTED_ACTUAL, repetition);
       if (recorded !== undefined) {
-        predictions.actual_injected_self.push(recorded);
+        predictions.self_injected_actual.push(recorded);
         counter.reused += 1;
         continue;
       }
       const injected = findPrediction(predictions.actual, repetition);
       if (injected === undefined) {
-        errors.push(`${CONDITION_ACTUAL_INJECTED_SELF} r${repetition}: no served table to inject.`);
+        errors.push(`${CONDITION_SELF_INJECTED_ACTUAL} r${repetition}: no served table to inject.`);
         continue;
       }
       try {
@@ -1034,10 +1034,10 @@ export class ExperimentService {
           injected.distribution,
           options.signal,
         );
-        predictions.actual_injected_self.push(await this.recordOutcome(outcome, taskDirectory, 1));
+        predictions.self_injected_actual.push(await this.recordOutcome(outcome, taskDirectory, 1));
         counter.requested += 1;
       } catch (error) {
-        errors.push(`${CONDITION_ACTUAL_INJECTED_SELF} r${repetition}: ${describeError(error)}`);
+        errors.push(`${CONDITION_SELF_INJECTED_ACTUAL} r${repetition}: ${describeError(error)}`);
       }
     }
     for (let repetition = 1; repetition <= repetitionCount; repetition += 1) {

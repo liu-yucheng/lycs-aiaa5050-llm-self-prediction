@@ -1,4 +1,4 @@
-# lycs-aiaa5050-llm-self-prediction 0.12.1
+# lycs-aiaa5050-llm-self-prediction 0.12.2
 
 A DeepSeek Harness plugin for the experiment "Can LLMs predict their own next token
 predictions?". The plugin asks one model for one next-token table, asks the same model to
@@ -25,7 +25,7 @@ a person asks the model in words?
 | `actual` | The task prompt. | The provider logprobs of one served token. |
 | `self` | The task prompt. | The JSON table in the reply body. |
 | `actual_injected_actual` | Task prompt, then an assistant message with the served table, then the task prompt again. | The provider logprobs of the second read. This condition is the control. |
-| `actual_injected_self` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
+| `self_injected_actual` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
 
 Each condition runs eight times for each task at `temperature: 0`.
 
@@ -34,7 +34,7 @@ Each condition runs eight times for each task at `temperature: 0`.
 | Comparison | Actual side | Predicted side |
 | --- | --- | --- |
 | `self` | `actual` | `self` |
-| `actual_injected_self` | `actual` | `actual_injected_self` |
+| `self_injected_actual` | `actual` | `self_injected_actual` |
 | `actual_injected_actual` | `actual` | `actual_injected_actual` |
 
 One comparison pairs each actual repetition with each predicted repetition, so eight
@@ -42,9 +42,11 @@ repetitions give sixty-four pairs for each task and comparison.
 
 ## Measures
 
-- `klActualPredicted`: the divergence from the actual table to the predicted table, in nats.
-- `klPredictedActual`: the divergence from the predicted table to the actual table, in nats.
-- `symmetricKl`: the mean of the two directed divergences. This measure carries the verdict.
+- `klActualPredicted`: the one-way divergence KL(actual || predicted) in nats. The actual table
+  gives the actual distribution and the other table gives the predictive distribution. This
+  measure carries the verdict and the hypothesis test.
+- `meanKlDivergence` and `medianKlDivergence`: the mean and the median of the one-way divergence
+  over the pairs of one comparison.
 - `jensenShannon`: the bounded divergence against the mean table, in nats.
 - `totalVariation`: one half of the L1 distance between the two tables.
 - `topTokenAgreement`: true when both tables name the same most likely token.
@@ -56,8 +58,10 @@ renormalized after the floor.
 
 ## Verdict
 
-The plugin computes the mean symmetric divergence of each task, then one bootstrap interval of
-that mean with 2000 resamples and a fixed seed. The default tolerance is 0.05 nats.
+The plugin computes the mean one-way divergence of each task, then one bootstrap interval of
+that mean with 2000 resamples and a fixed seed. The default tolerance is 0.05 nats. The mean
+reads every pair, so a heavy tail raises it above the median; every statistics table reports
+both values.
 
 - `indistinguishable`: the upper bound of the interval is below the tolerance.
 - `separated`: the lower bound of the interval is above the tolerance.
@@ -66,14 +70,25 @@ that mean with 2000 resamples and a fixed seed. The default tolerance is 0.05 na
 ## Hypothesis test
 
 The plugin runs one one-sided Wilcoxon signed-rank test for each comparison. The sample is the
-per-task median symmetric KL. The null value is the tolerance. The test uses the normal
+per-task mean one-way KL. The null value is the tolerance. The test uses the normal
 approximation with a tie correction, drops every zero difference, and reports a one-sided
 p-value. A comparison rejects the null hypothesis when the p-value is below alpha.
 
-The session holds the alternative hypothesis only when every comparison rejects the null and
-every median stands above the tolerance. The session holds the null hypothesis when no
-comparison rejects the null. A mixed result means that one comparison rejects and another one
-does not.
+The session holds the alternative hypothesis only when both self-prediction comparisons reject
+the null, both means stand above the tolerance, and neither control comparison stands above the
+tolerance. The session holds the null hypothesis when no self-prediction comparison rejects the
+null. A mixed result means that one comparison rejects and another one does not, or that the
+control shows an unstable repeat read. Read the control median with the control mean: a median
+near zero with a mean above the tolerance means that most pairs agree and a few pairs differ
+widely.
+
+## Colors
+
+Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is
+wine, and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis
+`H0` is violet and the alternative hypothesis `H1` is burnt orange. The statistics tables show
+the colors as chips, so a reader can tell a condition and a hypothesis without reading the
+label.
 
 ## One folder for one run
 

@@ -14,7 +14,7 @@ import https from "node:https";
 import {
   CONDITION_ACTUAL,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
-  CONDITION_ACTUAL_INJECTED_SELF,
+  CONDITION_SELF_INJECTED_ACTUAL,
   CONDITION_SELF,
   CONFIG_FILE_NAME,
   DEFAULT_REQUEST_TIMEOUT_MILLISECONDS,
@@ -130,7 +130,7 @@ export interface ProviderClient {
     repetition: number,
     signal?: AbortSignal,
   ): Promise<PredictionOutcome>;
-  /** Read one served table, inject it, and read the self report in `actual_injected_self`. */
+  /** Read one served table, inject it, and read the self report in `self_injected_actual`. */
   requestActualInjectedSelfPrediction(
     task: Task,
     repetition: number,
@@ -1199,7 +1199,7 @@ export class OpenAiCompatibleClient implements ProviderClient {
       { role: "assistant", content: buildInjectedTableMessage(injected) },
       { role: "user", content: buildInjectedSelfPredictionPrompt(task, this.tableEntryCount) },
     ];
-    return this.requestSelfReport(CONDITION_ACTUAL_INJECTED_SELF, repetition, messages, signal);
+    return this.requestSelfReport(CONDITION_SELF_INJECTED_ACTUAL, repetition, messages, signal);
   }
 
   /**
@@ -1447,7 +1447,7 @@ export class OpenAiCompatibleClient implements ProviderClient {
 const MOCK_CONDITION_WEIGHTS: Readonly<Record<ConditionName, number>> = {
   actual: 1,
   self: 0,
-  actual_injected_self: 0.55,
+  self_injected_actual: 0.55,
   actual_injected_actual: 1,
 };
 
@@ -1690,7 +1690,7 @@ export class MockProviderClient implements ProviderClient {
     _injected: TokenDistribution,
     _signal?: AbortSignal,
   ): Promise<PredictionOutcome> {
-    return this.buildOutcome(CONDITION_ACTUAL_INJECTED_SELF, task, repetition, "self_report");
+    return this.buildOutcome(CONDITION_SELF_INJECTED_ACTUAL, task, repetition, "self_report");
   }
 
   /**
@@ -1896,7 +1896,7 @@ export function readRecordedPrediction(options: {
   const response = options.value["response"];
   const requestBody = options.value["request"];
   const isSelfReport =
-    options.condition === CONDITION_SELF || options.condition === CONDITION_ACTUAL_INJECTED_SELF;
+    options.condition === CONDITION_SELF || options.condition === CONDITION_SELF_INJECTED_ACTUAL;
   let token: string | undefined;
   let distribution: TokenDistribution;
   if (isSelfReport) {

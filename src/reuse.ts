@@ -18,7 +18,7 @@ import path from "node:path";
 import {
   CONDITION_ACTUAL,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
-  CONDITION_ACTUAL_INJECTED_SELF,
+  CONDITION_SELF_INJECTED_ACTUAL,
   CONDITION_NAMES,
   CONDITION_SELF,
   OBSOLETE_CONDITION_PREFIXES,
@@ -311,5 +311,5 @@ export function buildFirstCallMarker(options: {
  * @returns the condition names of the current protocol.
  */
 export function listScannedConditions(): readonly ConditionName[] {
-  return [CONDITION_ACTUAL, CONDITION_SELF, CONDITION_ACTUAL_INJECTED_SELF, CONDITION_ACTUAL_INJECTED_ACTUAL];
+  return [CONDITION_ACTUAL, CONDITION_SELF, CONDITION_SELF_INJECTED_ACTUAL, CONDITION_ACTUAL_INJECTED_ACTUAL];
 }

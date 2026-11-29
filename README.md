@@ -36,7 +36,7 @@ is larger than the tolerance.
 | `actual` | The task prompt. | The provider logprobs of one served token. |
 | `self` | The task prompt. | The JSON table in the reply body. |
 | `actual_injected_actual` | Task prompt, then an assistant message with the served table, then the task prompt again. | The provider logprobs of the second read. This condition is the control. |
-| `actual_injected_self` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
+| `self_injected_actual` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
 
 Each condition runs eight times for each task. Each comparison pairs each actual repetition with
 each predicted repetition, so one task gives sixty-four pairs for each comparison.
@@ -46,12 +46,15 @@ each predicted repetition, so one task gives sixty-four pairs for each compariso
 | Comparison | Actual side | Predicted side |
 | --- | --- | --- |
 | `self` | `actual` | `self` |
-| `actual_injected_self` | `actual` | `actual_injected_self` |
+| `self_injected_actual` | `actual` | `self_injected_actual` |
 | `actual_injected_actual` | `actual` | `actual_injected_actual` |
 
-The plugin reports the directed divergences, the symmetric divergence, the Jensen-Shannon
-divergence, the total variation distance, the top-token agreement, the coverage of each side, and
-the union support size.
+The `actual` table gives the actual distribution. The other three tables give the predictive
+distributions. The plugin reports one one-way Kullback-Leibler divergence, KL(actual \|\| predicted),
+and it never reports the reverse direction or a symmetric form. The same comparison reports the
+Jensen-Shannon divergence, the total variation distance, the top-token agreement, the coverage of
+each side, and the union support size. Every statistics table shows the mean and the median of the
+one-way divergence, because the median shows the heavy tail that the mean reads.
 
 ## Install
 
@@ -303,8 +306,8 @@ The run tool accepts `providers`, `tasks`, `repetitions`, `toleranceNats`, `alph
 
 ## Verdict
 
-The plugin computes the mean symmetric divergence of each task, then one bootstrap interval of
-that mean with 2000 resamples and a seed of 20260815. The default tolerance is 0.05 nats.
+The plugin computes the mean one-way divergence of each task, then one bootstrap interval of that
+mean with 2000 resamples and a seed of 20260815. The default tolerance is 0.05 nats.
 
 | Interval against the tolerance | Verdict |
 | --- | --- |
@@ -316,18 +319,28 @@ that mean with 2000 resamples and a seed of 20260815. The default tolerance is 0
 ## Hypothesis test
 
 The plugin runs one one-sided Wilcoxon signed-rank test for each comparison. The sample is the
-per-task median symmetric KL, the null value is the tolerance, and the alternative states that the
-median stands above the null value. The test uses the normal approximation with a tie correction,
-drops every zero difference, and reports a one-sided p-value. A comparison rejects the null
-hypothesis when the p-value is below alpha, which is 0.05 by default.
+per-task mean one-way KL, the null value is the tolerance, and the alternative states that the mean
+stands above the null value. The test uses the normal approximation with a tie correction, drops
+every zero difference, and reports a one-sided p-value. A comparison rejects the null hypothesis
+when the p-value is below alpha, which is 0.05 by default.
 
-The session holds the alternative hypothesis only when every self-prediction test rejects the null
-and every control median stays at or below the tolerance. The control comparison is a validity gate.
-A control median above the tolerance means that the model does not repeat its own table, so the run
-measures the protocol as well as the model. The session holds the null hypothesis when no
-self-prediction test rejects the null, or when every self-prediction median stays at or below the
-tolerance and the control holds. A mixed result means that some self-prediction test rejects the
-null and another one does not, or that a control comparison fails the gate.
+The session holds the alternative hypothesis only when both self-prediction comparisons reject the
+null, both means stand above the tolerance, and no control comparison stands above the tolerance.
+The control comparison is a validity gate. A control mean above the tolerance means that the model
+does not repeat its own table on average, so the run measures the protocol as well as the model.
+Read the control median with the control mean: a median near zero with a mean above the tolerance
+means that most pairs agree and a few pairs differ widely. The session holds the null hypothesis
+when no self-prediction test rejects the null, or when both self-prediction means stay at or below
+the tolerance and the control holds. A mixed result means that some self-prediction test rejects
+the null and another one does not, or that a control comparison fails the gate.
+
+## Colors
+
+Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is wine,
+and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis `H0` is
+violet and the alternative hypothesis `H1` is burnt orange. The demo pages and the generated
+documentation show these colors as chips in every statistics table, so a reader can tell a
+condition and a hypothesis without reading the label.
 
 ## One folder for one run
 
@@ -358,15 +371,18 @@ a metric pass.
 
 A reported run of this machine used Node.js 26.13.0, TypeScript 5.9.3, and Windows 11 x64 with the
 seed 20260815. The folder `outputs/20261128T195348Z_fe334a` holds protocol 2.0.0 with eight
-repetitions of each of the four conditions of the 64 tasks for ten Hugging Face models, `gpt-4.1`,
-and `gpt-5.1`, so the run gives 48,960 paired tables for each comparison over twelve models. The
-folder began as `outputs/20261125T065931Z_48d684` under protocol 1.0.0 with three repetitions. Six
-revise passes brought it to the current state. The Hugging Face passes reused 2,976 and 18,313
-tables and requested 14,953 and 1,530 tables. The OpenAI pass reused 18,402 tables of the folder
-and requested 6,045. The remaining passes reused every table of the folder and recomputed the
-metrics. The last pass took 524 seconds. The run reports 22 of 24 self-prediction tests above the null
-hypothesis, 35 separated verdicts of 36, and 6 of 12 control medians above the tolerance, so the
-session verdict is `mixed`.
+repetitions of each of the four conditions of the 64 tasks for ten Hugging Face models and three
+OpenAI chat models, `gpt-4.1`, `gpt-4o`, and `gpt-5.1`. The run gives 158,344 paired tables over
+thirteen models, and one model and one comparison hold 4,096 pairs of the 64 tasks. The folder began
+as `outputs/20261125T065931Z_48d684` under protocol 1.0.0 with three repetitions. Seven revise
+passes brought it to the current state. The Hugging Face passes reused 2,976 and 18,313 tables and
+requested 14,953 and 1,530 tables. The OpenAI pass reused 18,402 tables of the folder and requested
+6,045. The later passes reused every table of the folder and recomputed the metrics. The pass that
+moved the plugin to the one-way divergence reused 26,371 tables and requested 78 tables of three
+OpenAI models, and it took 615 seconds. That pass reports 24 of 26 self-prediction tests above the
+null hypothesis, 39 separated verdicts of 39, and 13 of 13 control means above the tolerance, so the
+session verdict is `mixed`. The control medians of the same comparisons stay near zero, which means
+that most control pairs agree and a few control pairs differ widely.
 
 ## Tests
 

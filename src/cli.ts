@@ -231,7 +231,7 @@ export async function runCommandLine(argv: readonly string[]): Promise<number> {
         const cells = COMPARISON_NAMES.map((comparison) => {
           const summary = provider.comparisons.find((entry) => entry.comparison === comparison);
           return `${comparison}=${
-            summary === undefined ? "n/a" : formatNumber(summary.meanSymmetricKl)
+            summary === undefined ? "n/a" : formatNumber(summary.meanKlDivergence)
           }`;
         });
         writeLine(`${provider.providerKey} ${provider.model}: ${cells.join(" ")}`);
