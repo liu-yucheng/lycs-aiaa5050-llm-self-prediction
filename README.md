@@ -346,7 +346,8 @@ violet and the alternative hypothesis `H1` is burnt orange. A condition name in 
 in the monospace font and in the color of the condition, so one name looks the same in prose and
 in a table. The demo pages and the generated documentation show these colors as a chip in every
 row of a statistics table and as a legend above each statistics table, so a reader can tell a
-condition and a hypothesis without reading the label.
+condition and a hypothesis without reading the label. A statistics table holds one section for
+each condition, and each paragraph uses the full content width.
 
 ## One folder for one run
 
