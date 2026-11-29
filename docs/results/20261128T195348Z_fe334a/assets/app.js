@@ -258,27 +258,6 @@
   }
 
   /**
-   * Find the test of the selected model and the selected comparison.
-   *
-   * @returns the comparison summary, or null when the index holds no such summary.
-   */
-  function selectedTest() {
-    if (!state.index || !state.index.metrics) { return null; }
-    var entry = currentEntry();
-    var providerKey = entry ? entry.providerKey : "";
-    var providers = state.index.metrics.providers || [];
-    var comparison = comparisonSelect.value;
-    for (var outer = 0; outer < providers.length; outer += 1) {
-      if (providers[outer].providerKey !== providerKey) { continue; }
-      var list = providers[outer].comparisons || [];
-      for (var inner = 0; inner < list.length; inner += 1) {
-        if (list[inner].comparison === comparison) { return list[inner]; }
-      }
-    }
-    return null;
-  }
-
-  /**
    * Render one bar span for a value on a scale.
    *
    * @param value - the value.
@@ -576,6 +555,27 @@
       var predictedReps = (task.runs[keys.predicted] || []).map(function (item) { return item.rep; });
       fillSelect(predictedSelect, predictedReps);
       if (predictedReps.indexOf(keepPredicted) >= 0) { predictedSelect.value = String(keepPredicted); }
+    }
+
+    /**
+     * Find the test of the selected model and the selected comparison.
+     *
+     * @returns the comparison summary, or null when the index holds no such summary.
+     */
+    function selectedTest() {
+      if (!state.index || !state.index.metrics) { return null; }
+      var entry = currentEntry();
+      var providerKey = entry ? entry.providerKey : "";
+      var providers = state.index.metrics.providers || [];
+      var comparison = comparisonSelect.value;
+      for (var outer = 0; outer < providers.length; outer += 1) {
+        if (providers[outer].providerKey !== providerKey) { continue; }
+        var list = providers[outer].comparisons || [];
+        for (var inner = 0; inner < list.length; inner += 1) {
+          if (list[inner].comparison === comparison) { return list[inner]; }
+        }
+      }
+      return null;
     }
 
     /**
