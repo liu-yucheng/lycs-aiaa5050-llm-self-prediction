@@ -28,8 +28,10 @@ import {
 } from "./constants.js";
 import {
   ensureDirectory,
+  listChildFiles,
   pathExists,
   readJsonFile,
+  removeFile,
   safeFileSegment,
   writeJsonFile,
   writeTextFile,
@@ -3277,6 +3279,16 @@ export async function renderDemos(options: DemoOptions): Promise<string> {
   await writeTextFile(path.join(assets, "style.css"), buildStyleSheet());
   await writeTextFile(path.join(assets, "app.js"), buildBrowserScript());
   await writeTextFile(path.join(assets, "data-index.js"), buildIndexData(options));
+  const providerFileNames = new Set([
+    "data-index.js",
+    ...metrics.providers.map((provider) => `data-${safeFileSegment(provider.providerKey)}.js`),
+  ]);
+  for (const existing of await listChildFiles(assets)) {
+    const fileName = path.basename(existing);
+    if (fileName.startsWith("data-") && fileName.endsWith(".js") && !providerFileNames.has(fileName)) {
+      await removeFile(existing);
+    }
+  }
   for (const provider of metrics.providers) {
     const own = records.filter((record) => record.providerKey === provider.providerKey);
     await writeTextFile(

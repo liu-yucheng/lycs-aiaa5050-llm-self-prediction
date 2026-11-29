@@ -183,6 +183,7 @@ test("the session metrics hold one result for each provider and comparison", () 
   assert.equal(provider.verdicts.length, 3);
   assert.equal(metrics.verdicts.length, 1);
   assert.equal(provider.comparisons[0].hypothesis.testName, "wilcoxon_signed_rank");
+  assert.equal(provider.comparisons[0].hypothesis.nullValue, 0.05);
   assert.equal(metrics.hypothesis.alpha, 0.05);
   assert.equal(["alternative", "null", "mixed"].includes(metrics.hypothesis.verdict), true);
   assert.equal(provider.categories.length, 1);

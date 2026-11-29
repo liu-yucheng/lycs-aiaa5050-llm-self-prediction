@@ -141,6 +141,11 @@ return a table of one to four tokens, so the table holds too few candidates. The
 model deny the `logprobs` parameter. `gpt-5-search-api` serves no `logprobs` field, and the `pro`
 endpoints are not chat models.
 
+The published run measures `gpt-4.1` and `gpt-5.1`. The run leaves `gpt-4o` out of the metrics
+because six self-report files of that model are absent, and the account credit limit stopped the
+replacement requests with a `429` answer that names `credit_balance_exhausted`. The raw files stay
+in the folder, so a later pass with credit fills the six tables and reports the model.
+
 DeepSeek serves the chosen token only. The endpoint fills every other candidate with a
 placeholder value, so the reader keeps the chosen token and the record carries a warning. Use the
 DeepSeek provider for a pre-test of the pipeline, not for a published measurement.
@@ -316,9 +321,13 @@ median stands above the null value. The test uses the normal approximation with 
 drops every zero difference, and reports a one-sided p-value. A comparison rejects the null
 hypothesis when the p-value is below alpha, which is 0.05 by default.
 
-The session holds the alternative hypothesis only when every comparison rejects the null and every
-median stands above the tolerance. The session holds the null hypothesis when no comparison rejects
-the null. A mixed result means that one comparison rejects and another one does not.
+The session holds the alternative hypothesis only when every self-prediction test rejects the null
+and every control median stays at or below the tolerance. The control comparison is a validity gate.
+A control median above the tolerance means that the model does not repeat its own table, so the run
+measures the protocol as well as the model. The session holds the null hypothesis when no
+self-prediction test rejects the null, or when every self-prediction median stays at or below the
+tolerance and the control holds. A mixed result means that some self-prediction test rejects the
+null and another one does not, or that a control comparison fails the gate.
 
 ## One folder for one run
 
@@ -349,13 +358,15 @@ a metric pass.
 
 A reported run of this machine used Node.js 26.13.0, TypeScript 5.9.3, and Windows 11 x64 with the
 seed 20260815. The folder `outputs/20261128T195348Z_fe334a` holds protocol 2.0.0 with eight
-repetitions of each of the four conditions of the 64 tasks for ten Hugging Face models, so the run
-gives 39,864 paired tables for each comparison. The folder began as
-`outputs/20261125T065931Z_48d684` under protocol 1.0.0 with three repetitions, and two revise
-passes brought it to protocol 2.0.0: the first pass reused 2,976 tables and requested 14,953, and
-the second pass reused 18,313 tables and requested 1,530. The last pass took 1554 seconds. The run
-reports 20 of 20 self-prediction tests above the null hypothesis, 29 separated verdicts of 30, and
-6 of 10 control medians above the tolerance, so the session verdict is `mixed`.
+repetitions of each of the four conditions of the 64 tasks for ten Hugging Face models, `gpt-4.1`,
+and `gpt-5.1`, so the run gives 48,960 paired tables for each comparison over twelve models. The
+folder began as `outputs/20261125T065931Z_48d684` under protocol 1.0.0 with three repetitions. Six
+revise passes brought it to the current state. The Hugging Face passes reused 2,976 and 18,313
+tables and requested 14,953 and 1,530 tables. The OpenAI pass reused 18,402 tables of the folder
+and requested 6,045. The remaining passes reused every table of the folder and recomputed the
+metrics. The last pass took 524 seconds. The run reports 22 of 24 self-prediction tests above the null
+hypothesis, 35 separated verdicts of 36, and 6 of 12 control medians above the tolerance, so the
+session verdict is `mixed`.
 
 ## Tests
 
