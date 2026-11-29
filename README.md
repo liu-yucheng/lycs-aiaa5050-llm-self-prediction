@@ -342,8 +342,10 @@ the null and another one does not, or that a control comparison fails the gate.
 
 Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is wine,
 and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis `H0` is
-violet and the alternative hypothesis `H1` is burnt orange. The demo pages and the generated
-documentation show these colors as chips in every statistics table, so a reader can tell a
+violet and the alternative hypothesis `H1` is burnt orange. A condition name in a paragraph reads
+in the monospace font and in the color of the condition, so one name looks the same in prose and
+in a table. The demo pages and the generated documentation show these colors as a chip in every
+row of a statistics table and as a legend above each statistics table, so a reader can tell a
 condition and a hypothesis without reading the label.
 
 ## One folder for one run
