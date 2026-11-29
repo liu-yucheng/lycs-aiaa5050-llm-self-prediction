@@ -49,6 +49,18 @@ import type {
   TaskRecord,
 } from "./types.js";
 
+/** The icon of each dataset category. */
+const CATEGORY_ICONS: Readonly<Record<string, string>> = {
+  daily: "☀️",
+  food: "🍜",
+  idiom: "🗣️",
+  news: "📰",
+  poetry: "🪶",
+  story: "📖",
+  technology: "💻",
+  weather: "🌦️",
+};
+
 /** One page of the site. */
 const PAGES = [
   { file: "index.html", english: "Overview", chinese: "总览" },
@@ -495,7 +507,7 @@ function renderShell(options: {
       <span class="brand-mark">AIAA5050</span>
       <span class="brand-text">${bilingual(
         "Next-token self-prediction",
-        "下一个词块自我预测",
+        "下一个词元自我预测",
       )}</span>
     </div>
     <nav class="nav" aria-label="Chapters">
@@ -583,19 +595,23 @@ function renderOverviewPage(options: DemoOptions): string {
       `<td class="number">${provider.taskCount}</td></tr>`
     );
   });
-  const testRows = metrics.providers.flatMap((provider) =>
-    provider.comparisons.map((entry) => {
+  const testSections = COMPARISON_NAMES.map((comparison) => ({
+    comparison,
+    rows: metrics.providers.flatMap((provider) => {
+      const entry = provider.comparisons.find((item) => item.comparison === comparison);
+      if (entry === undefined) {
+        return [];
+      }
       const test = entry.hypothesis;
-      return (
+      return [
         `<tr><td><code>${provider.model}</code></td>` +
-        `<td>${conditionChip(entry.comparison)}</td>` +
-        `<td class="number">${formatNumber(test.mean, 3)}</td>` +
-        `<td class="number">${formatNumber(test.zScore, 3)}</td>` +
-        `<td class="number">${formatProbabilityValue(test.pValue)}</td>` +
-        `<td>${test.rejectsNull ? hypothesisChip("alternative") : hypothesisChip("null")}</td></tr>`
-      );
+          `<td class="number">${formatNumber(test.mean, 3)}</td>` +
+          `<td class="number">${formatNumber(test.zScore, 3)}</td>` +
+          `<td class="number">${formatProbabilityValue(test.pValue)}</td>` +
+          `<td>${test.rejectsNull ? hypothesisChip("alternative") : hypothesisChip("null")}</td></tr>`,
+      ];
     }),
-  );
+  }));
   const meanOf = (comparison: ComparisonName): number | undefined =>
     means.find((entry) => entry.comparison === comparison)?.mean;
   const hypothesis = metrics.hypothesis;
@@ -621,11 +637,11 @@ function renderOverviewPage(options: DemoOptions): string {
           `tolerance means that most pairs agree and a few pairs differ widely.`;
   const hypothesisChinese =
     hypothesis.verdict === "alternative"
-      ? `本运行拒绝原假设。模型报不出自己的下一个词块分布：散度高于 ${toleranceText} nat 容差，` +
+      ? `本运行拒绝原假设。模型报不出自己的下一个词元分布：散度高于 ${toleranceText} nat 容差，` +
         `单侧 Wilcoxon 符号秩检验在 ${hypothesis.testCount} 个比较中有 ` +
         `${hypothesis.rejectedCount} 个拒绝原假设。`
       : hypothesis.verdict === "null"
-        ? `本运行保留原假设。模型在自己的下一个词块分布上落在 ${toleranceText} nat 容差内，` +
+        ? `本运行保留原假设。模型在自己的下一个词元分布上落在 ${toleranceText} nat 容差内，` +
           "没有任何检验拒绝原假设。"
         : `本运行得到混合证据。${hypothesis.testCount} 个自我预测比较中有 ` +
           `${hypothesis.rejectedCount} 个拒绝原假设，另有 ` +
@@ -659,7 +675,7 @@ ${heading(2, "Motivation", "动机")}
 ${list([
   {
     english: "🧱 Next-token prediction is the fundamental behavior of a large language model.",
-    chinese: "🧱 下一个词块预测是大语言模型的基本行为。",
+    chinese: "🧱 下一个词元预测是大语言模型的基本行为。",
   },
   {
     english:
@@ -669,13 +685,13 @@ ${list([
   },
   {
     english: "✨ Many of those abilities emerge from an educated guess of the next token.",
-    chinese: "✨ 这些能力很多来自对下一个词块的有根据的猜测。",
+    chinese: "✨ 这些能力很多来自对下一个词元的有根据的猜测。",
   },
   {
     english:
       "🪞 That raises the bootstrap question: can a model predict its own next-token " +
       "prediction?",
-    chinese: "🪞 于是出现自举问题：模型能否预测自己的下一个词块预测？",
+    chinese: "🪞 于是出现自举问题：模型能否预测自己的下一个词元预测？",
   },
   {
     english:
@@ -768,22 +784,22 @@ ${colorLegend()}
 ${cards([
   {
     icon: "1️⃣📡",
-    titleEnglish: `${conditionChip("actual")} actual`,
-    titleChinese: `${conditionChip("actual")} 实际`,
+    titleEnglish: conditionTerm("actual"),
+    titleChinese: conditionTerm("actual"),
     textEnglish: "Read the served table. This table gives the actual distribution.",
     textChinese: "读取接口表格。该表格给出实际分布。",
   },
   {
     icon: "2️⃣🗣️",
-    titleEnglish: `${conditionChip("self")} self`,
-    titleChinese: `${conditionChip("self")} 自我`,
+    titleEnglish: conditionTerm("self"),
+    titleChinese: conditionTerm("self"),
     textEnglish: "Ask the model to write its own table as text. This table is a predictive distribution.",
     textChinese: "要求模型用文字写出自己的表格。该表格是预测分布。",
   },
   {
     icon: "3️⃣🔁",
-    titleEnglish: `${conditionChip("self_injected_actual")} self_injected_actual`,
-    titleChinese: `${conditionChip("self_injected_actual")} 自我读，实际注入`,
+    titleEnglish: conditionTerm("self_injected_actual"),
+    titleChinese: conditionTerm("self_injected_actual"),
     textEnglish:
       "Read the task, read the served table, and then write the own table as text. The served " +
       "table stays in the context. This table is a predictive distribution.",
@@ -793,8 +809,8 @@ ${cards([
   },
   {
     icon: "4️⃣🎯",
-    titleEnglish: `${conditionChip("actual_injected_actual")} actual_injected_actual`,
-    titleChinese: `${conditionChip("actual_injected_actual")} 实际读，实际注入`,
+    titleEnglish: conditionTerm("actual_injected_actual"),
+    titleChinese: conditionTerm("actual_injected_actual"),
     textEnglish:
       "Read the task, read the served table, read the task again, and read the served table " +
       "again. This table is a predictive distribution and the control of the protocol.",
@@ -816,17 +832,25 @@ ${paragraph(
     `${hypothesisChip("null")} 原假设认为平均散度不高于 ${toleranceText} nat 容差。` +
     `${hypothesisChip("alternative")} 备择假设认为平均散度高于容差。`,
 )}
-${table(
-  [
-    { english: "Model", chinese: "模型" },
-    { english: "Comparison", chinese: "比较" },
-    { english: "Mean, nats", chinese: "均值，nat" },
-    { english: "z", chinese: "z" },
-    { english: "p-value", chinese: "p 值" },
-    { english: `Hypothesis ${hypothesisChip("alternative")}`, chinese: `假设 ${hypothesisChip("alternative")}` },
-  ],
-  testRows,
-)}
+${testSections
+  .map(
+    (section) =>
+      heading(3, conditionChip(section.comparison), conditionChip(section.comparison)) +
+      table(
+        [
+          { english: "Model", chinese: "模型" },
+          { english: "Mean, nats", chinese: "均值，nat" },
+          { english: "z", chinese: "z" },
+          { english: "p-value", chinese: "p 值" },
+          {
+            english: `Hypothesis ${hypothesisChip("alternative")}`,
+            chinese: `假设 ${hypothesisChip("alternative")}`,
+          },
+        ],
+        section.rows,
+      ),
+  )
+  .join("\n")}
 ${heading(2, "The verdict at a glance", "判定一览")}
 ${table(
   [
@@ -849,6 +873,29 @@ ${paragraph(
     " Red means a clear difference.",
   "徽章显示单向平均散度与判定。绿色表示无差异。红色表示明显差异。",
 )}
+${table(
+  [
+    { english: "Verdict", chinese: "判定" },
+    { english: "Rule", chinese: "规则" },
+  ],
+  [
+    `<tr><td><span class="badge ok">✅ indistinguishable</span></td>` +
+      `<td>${bilingual(
+        "The mean one-way divergence and both interval ends stay within the tolerance.",
+        "单向平均散度与区间两端都落在容差内。",
+      )}</td></tr>`,
+    `<tr><td><span class="badge bad">🔺 separated</span></td>` +
+      `<td>${bilingual(
+        "Both interval ends stay above the tolerance.",
+        "区间两端都高于容差。",
+      )}</td></tr>`,
+    `<tr><td><span class="badge warn">⚖️ inconclusive</span></td>` +
+      `<td>${bilingual(
+        "The interval straddles the tolerance, so the run does not decide.",
+        "区间跨过容差，因此运行不做判定。",
+      )}</td></tr>`,
+  ],
+)}
 ${heading(2, "Mean divergence", "平均散度")}
 ${table(
   [
@@ -869,7 +916,9 @@ ${means
           : "🎯") +
       `</span>` +
       `<span class="title">${conditionChip(entry.comparison)}</span>` +
-      `<span class="bar-track"><span class="bar-fill neutral" style="width:${Math.min(
+      `<span class="bar-track"><span class="bar-fill ${entry.comparison
+        .split("_")
+        .join("-")}" style="width:${Math.min(
         100,
         Math.max(0.5, ((entry.mean ?? 0) / Math.max(1, Math.max(...means.map((item) => item.mean ?? 0)))) * 100),
       ).toFixed(2)}%"></span></span>` +
@@ -889,7 +938,7 @@ ${list([
   },
   {
     english: "🔬 Result Explorer: one task, one pair, and the share of every token.",
-    chinese: "🔬 结果浏览器：一个任务、一对表格，以及每个词块的贡献。",
+    chinese: "🔬 结果浏览器：一个任务、一对表格，以及每个词元的贡献。",
   },
 ])}
 `;
@@ -898,7 +947,7 @@ ${list([
     titleEnglish: "Overview",
     titleChinese: "总览",
     ledeEnglish: "One measurement of a model that reports its own next-token distribution.",
-    ledeChinese: "测量模型能否报告自己的下一个词块分布。",
+    ledeChinese: "测量模型能否报告自己的下一个词元分布。",
     body,
     metrics: options.metrics,
   });
@@ -938,7 +987,9 @@ function renderMethodPage(options: DemoOptions): string {
       `<td class="number">${countTasksOfDataset(options.records, id)}</td></tr>`,
   );
   const categoryRows = dataset.categories.map(
-    (entry) => `<tr><td>${entry.name}</td><td class="number">${entry.count}</td></tr>`,
+    (entry) =>
+      `<tr><td>${CATEGORY_ICONS[entry.name] ?? "🏷️"} ${entry.name}</td>` +
+      `<td class="number">${entry.count}</td></tr>`,
   );
   const body = `
 ${flowStrip([
@@ -947,7 +998,7 @@ ${flowStrip([
     titleEnglish: "Pick a task",
     titleChinese: "选择任务",
     detailEnglish: "One prefix. One expected token.",
-    detailChinese: "一个前缀。一个预期词块。",
+    detailChinese: "一个前缀。一个预期词元。",
   },
   {
     icon: "📡",
@@ -990,11 +1041,11 @@ ${list([
   },
   {
     english: "🔤 Each task gives a prefix and one expected token.",
-    chinese: "🔤 每个任务给出一个前缀和一个预期词块。",
+    chinese: "🔤 每个任务给出一个前缀和一个预期词元。",
   },
   {
     english: "🚫 No metric uses the expected token.",
-    chinese: "🚫 任何指标都不使用预期词块。",
+    chinese: "🚫 任何指标都不使用预期词元。",
   },
 ])}
 ${table(
@@ -1070,7 +1121,7 @@ D_sym        = D_KL(P || Q) + D_KL(Q || P)`,
 ${list([
   {
     english: "🧱 A token that one side does not report takes the floor 1e-12.",
-    chinese: "🧱 一侧未报告的词块取地板值 1e-12。",
+    chinese: "🧱 一侧未报告的词元取地板值 1e-12。",
   },
   {
     english: "⚖️ Both sides renormalize after the floor, so each side sums to 1.",
@@ -1153,23 +1204,27 @@ function renderSummaryPage(options: DemoOptions): string {
       ).length,
     0,
   );
-  const modelRows = metrics.providers.flatMap((provider) =>
-    provider.comparisons.map((entry) => {
+  const modelSections = COMPARISON_NAMES.map((comparison) => ({
+    comparison,
+    rows: metrics.providers.flatMap((provider) => {
+      const entry = provider.comparisons.find((item) => item.comparison === comparison);
+      if (entry === undefined) {
+        return [];
+      }
       const verdict = verdictOf(entry, metrics.toleranceNats);
-      return (
+      return [
         `<tr><td><code>${provider.model}</code></td>` +
-        `<td>${conditionChip(entry.comparison)}</td>` +
-        `<td>${hypothesisChip(testedHypothesis(entry.comparison))}</td>` +
-        `<td class="number">${formatNumber(entry.meanKlDivergence, 3)}</td>` +
-        `<td class="number">${formatNumber(entry.medianKlDivergence, 3)}</td>` +
-        `<td class="number">${formatNumber(entry.confidenceInterval.lower, 3)} – ` +
-        `${formatNumber(entry.confidenceInterval.upper, 3)}</td>` +
-        `<td class="number">${formatProbabilityValue(entry.hypothesis.pValue)}</td>` +
-        `<td class="number">${formatNumber(entry.topTokenAgreementRate, 3)}</td>` +
-        `<td>${verdictBadge(verdict, "")}</td></tr>`
-      );
+          `<td>${hypothesisChip(testedHypothesis(comparison))}</td>` +
+          `<td class="number">${formatNumber(entry.meanKlDivergence, 3)}</td>` +
+          `<td class="number">${formatNumber(entry.medianKlDivergence, 3)}</td>` +
+          `<td class="number">${formatNumber(entry.confidenceInterval.lower, 3)} – ` +
+          `${formatNumber(entry.confidenceInterval.upper, 3)}</td>` +
+          `<td class="number">${formatProbabilityValue(entry.hypothesis.pValue)}</td>` +
+          `<td class="number">${formatNumber(entry.topTokenAgreementRate, 3)}</td>` +
+          `<td>${verdictBadge(verdict, "")}</td></tr>`,
+      ];
     }),
-  );
+  }));
   const tallyRows = COMPARISON_NAMES.map((comparison) => {
     const entries = metrics.providers
       .map((provider) => provider.comparisons.find((item) => item.comparison === comparison))
@@ -1255,7 +1310,7 @@ ${callout(
       "their own next-token table. A cheat sheet in the context does not remove the gap."
     : "⚖️ Some comparisons stay near the tolerance. Read the badges below before you state a conclusion.",
   separated === flat.length && flat.length > 0
-    ? "🔺 每个比较都高于容差。当前开源模型报不出自己的下一个词块表格。上下文中的小抄不能消除差距。"
+    ? "🔺 每个比较都高于容差。当前开源模型报不出自己的下一个词元表格。上下文中的小抄不能消除差距。"
     : "⚖️ 部分比较接近容差。给出结论前请先看下方徽章。",
 )}
 ${heading(2, "Every model on one scale", "所有模型同一标尺")}
@@ -1280,21 +1335,26 @@ ${table(
   ],
   tallyRows,
 )}
-${heading(2, "Each model", "每个模型")}
-${table(
-  [
-    { english: "Model", chinese: "模型" },
-    { english: "Comparison", chinese: "比较" },
-    { english: "Hypothesis", chinese: "假设" },
-    { english: "Mean one-way KL", chinese: "单向平均 KL" },
-    { english: "Median one-way KL", chinese: "单向中位 KL" },
-    { english: "95 % interval", chinese: "95% 区间" },
-    { english: "p-value", chinese: "p 值" },
-    { english: "Top-1 agreement", chinese: "首位一致率" },
-    { english: "Verdict", chinese: "判定" },
-  ],
-  modelRows,
-)}
+${heading(2, "Each condition-model pair", "每个条件-模型对")}
+${modelSections
+  .map(
+    (section) =>
+      heading(3, conditionChip(section.comparison), conditionChip(section.comparison)) +
+      table(
+        [
+          { english: "Model", chinese: "模型" },
+          { english: "Hypothesis", chinese: "假设" },
+          { english: "Mean one-way KL", chinese: "单向平均 KL" },
+          { english: "Median one-way KL", chinese: "单向中位 KL" },
+          { english: "95 % interval", chinese: "95% 区间" },
+          { english: "p-value", chinese: "p 值" },
+          { english: "Top-1 agreement", chinese: "首位一致率" },
+          { english: "Verdict", chinese: "判定" },
+        ],
+        section.rows,
+      ),
+  )
+  .join("\n")}
 ${heading(2, "Failures and warnings", "失败与警告")}
 ${list([
   {
@@ -1313,10 +1373,10 @@ ${list([
 ${colorLegend()}
 ${table(
   [
-    { english: "Model", chinese: "模型" },
-    { english: "Records", chinese: "记录" },
-    { english: "Errors", chinese: "错误" },
-    { english: "Warnings", chinese: "警告" },
+    { english: "🧪 Model", chinese: "🧪 模型" },
+    { english: "📄 Records", chinese: "📄 记录" },
+    { english: "❌ Errors", chinese: "❌ 错误" },
+    { english: "⚠️ Warnings", chinese: "⚠️ 警告" },
   ],
   failureRows,
 )}
@@ -1324,7 +1384,7 @@ ${heading(2, "Read next", "继续阅读")}
 ${list([
   {
     english: "🔬 Result Explorer: one task and the share of every token.",
-    chinese: "🔬 结果浏览器：一个任务与每个词块的贡献。",
+    chinese: "🔬 结果浏览器：一个任务与每个词元的贡献。",
   },
   {
     english: "🧠 Meaning and Limits: what these numbers do not say.",
@@ -1372,7 +1432,7 @@ ${list([
   },
   {
     english: "3️⃣ Read the two panes. A row gives one token and its share of the divergence.",
-    chinese: "3️⃣ 阅读左右两栏。每行给出一个词块及其在散度中的份额。",
+    chinese: "3️⃣ 阅读左右两栏。每行给出一个词元及其在散度中的份额。",
   },
 ])}
 <div class="explorer-bar">
@@ -1433,7 +1493,7 @@ ${heading(2, "How to read a pane", "如何阅读栏目")}
 ${list([
   {
     english: "Σ Token: the word piece that both sides score.",
-    chinese: "Σ 词块：双方都给出概率的片段。",
+    chinese: "Σ 词元：双方都给出概率的片段。",
   },
   {
     english: "🎯 Probability: the normalized value of that side.",
@@ -1441,11 +1501,11 @@ ${list([
   },
   {
     english: "📊 Share: the part of the divergence that this token adds.",
-    chinese: "📊 份额：该词块贡献的散度部分。",
+    chinese: "📊 份额：该词元贡献的散度部分。",
   },
   {
     english: "📉 Missing: the token is absent on one side and takes the floor.",
-    chinese: "📉 缺失：该词块在一侧缺失，取地板值。",
+    chinese: "📉 缺失：该词元在一侧缺失，取地板值。",
   },
   {
     english: `✅ A green badge stays below ${formatNumber(metrics.toleranceNats, 3)} nats.`,
@@ -1458,7 +1518,7 @@ ${list([
     titleEnglish: "Result Explorer",
     titleChinese: "结果浏览器",
     ledeEnglish: "Two panes, one task, and the share of every token.",
-    ledeChinese: "两栏、一个任务，以及每个词块的份额。",
+    ledeChinese: "两栏、一个任务，以及每个词元的份额。",
     body,
     metrics,
     mode: "explorer",
@@ -1502,8 +1562,8 @@ ${paragraph(
   "A model learns one operation: guess the next token. The operation is simple. The result is " +
     "strong. A model writes code, retrieves knowledge, and deduces logic better than an average " +
     "person can. Many of those abilities come from one educated guess of the next token.",
-  "模型只学一个操作：猜下一个词块。操作简单，结果强大。模型写代码、检索知识、做逻辑推理，" +
-    "强于普通人。这些能力很多来自对下一个词块的一次有根据的猜测。",
+  "模型只学一个操作：猜下一个词元。操作简单，结果强大。模型写代码、检索知识、做逻辑推理，" +
+    "强于普通人。这些能力很多来自对下一个词元的一次有根据的猜测。",
 )}
 ${list([
   {
@@ -1516,7 +1576,7 @@ ${list([
     english:
       "📡 This run supplies the ground truth: the provider serves the top next-token table as " +
       "log probabilities.",
-    chinese: "📡 本运行提供基准：提供方以对数概率给出靠前的下一个词块表格。",
+    chinese: "📡 本运行提供基准：提供方以对数概率给出靠前的下一个词元表格。",
   },
   {
     english:
@@ -1777,7 +1837,7 @@ ${list([
   },
   {
     english: "🔁 A model that reports one token only is marked and warned.",
-    chinese: "🔁 只报告一个词块的模型会被标记并警告。",
+    chinese: "🔁 只报告一个词元的模型会被标记并警告。",
   },
 ])}
 ${heading(2, "This run", "本次运行")}
@@ -1921,7 +1981,7 @@ ${list([
   },
   {
     english: "✂️ A token can be a piece, not a word. The parser accepts a hedge, and the hedge adds noise.",
-    chinese: "✂️ 词块可能是片段而非整词。解析器接受这种折中，折中带来噪声。",
+    chinese: "✂️ 词元可能是片段而非整词。解析器接受这种折中，折中带来噪声。",
   },
   {
     english: "❌ A reply without a table removes one pair.",
@@ -2170,7 +2230,7 @@ h2 {
 h3 { font-size: 1.02rem; margin: 1.5rem 0 0.4rem; }
 h4 { font-size: 0.95rem; margin: 1rem 0 0.35rem; }
 
-p { margin: 0.55rem 0; max-width: 72ch; }
+p { margin: 0.55rem 0; max-width: none; }
 
 p.lede { color: var(--muted); font-size: 1.05rem; margin: 0 0 0.8rem; }
 
@@ -2315,6 +2375,7 @@ span.chip {
   background: #ffffff;
   font-family: var(--mono);
   font-size: 0.72rem;
+  font-weight: 700;
   line-height: 1.55;
   white-space: nowrap;
 }
@@ -2337,6 +2398,7 @@ span.chip.hypothesis-alternative { color: var(--hypothesis-alternative); backgro
 code.term {
   font-family: var(--mono);
   font-size: 0.88em;
+  font-weight: 700;
   background: none;
   border: none;
   padding: 0;
@@ -2912,7 +2974,7 @@ function buildBrowserScript(): string {
   /**
    * Render one detail pane of the explorer.
    *
-   * @param titleText - the pane title.
+   * @param titleMarkup - the pane title markup.
    * @param task - the task record.
    * @param actualEntry - the served prediction entry.
    * @param predictedEntry - the predicted prediction entry.
@@ -2921,7 +2983,7 @@ function buildBrowserScript(): string {
    *
    * @returns the pane markup.
    */
-  function renderPane(titleText, task, actualEntry, predictedEntry, comparison, emphasis) {
+  function renderPane(titleMarkup, task, actualEntry, predictedEntry, comparison, emphasis) {
     var computed = contributions(actualEntry.entries, predictedEntry.entries);
     var maximumShare = computed.items.length > 0 ? computed.items[0].share : 0;
     var ordered = computed.items.slice();
@@ -2953,7 +3015,7 @@ function buildBrowserScript(): string {
     var summary = comparison || {};
     var badge = '<span class="badge ' + verdictKind(summary.klDivergence) + '">' +
       formatNumber(summary.klDivergence, 3) + ' nats</span>';
-    return '<h4>' + escapeHtml(titleText) + '</h4>' +
+    return '<h4>' + titleMarkup + '</h4>' +
       '<p class="prefix">' + escapeHtml(task.prefix) +
       '<b>' + escapeHtml(task.referenceToken) + '</b></p>' +
       '<div class="metric-row">' +
@@ -2974,7 +3036,7 @@ function buildBrowserScript(): string {
         : text("Rows sorted by the served probability.", "按接口概率排序。")) +
       '</p>' +
       '<table class="zebra"><thead><tr>' +
-      '<th>' + text("Token", "词块") + '</th>' +
+      '<th>' + text("Token", "词元") + '</th>' +
       '<th class="number">' + text("Served", "接口") + '</th>' +
       '<th class="number">' + text("Predicted", "预测") + '</th>' +
       '<th class="number">' + text("Share", "贡献") + '</th>' +
@@ -3261,11 +3323,12 @@ function buildBrowserScript(): string {
       panes[0].className = "detail-pane actual";
       panes[1].className = "detail-pane predicted";
       panes[0].innerHTML = renderPane(
-        conditionChipMarkup(keys.actual) + " " + model.model + " · " + text("actual", "实际"),
+        conditionChipMarkup(keys.actual) + " " + escapeHtml(model.model) + " · " +
+          text("actual", "实际"),
         task, actualEntry, predictedEntry, comparison, "served"
       );
       panes[1].innerHTML = renderPane(
-        conditionChipMarkup(keys.predicted) + " " + model.model + " · " +
+        conditionChipMarkup(keys.predicted) + " " + escapeHtml(model.model) + " · " +
           text("predicted", "预测"),
         task, actualEntry, predictedEntry, comparison, "predicted"
       );
@@ -3280,7 +3343,8 @@ function buildBrowserScript(): string {
           panes[2].className = "detail-pane actual";
           panes[3].className = "detail-pane predicted";
           panes[2].innerHTML = renderPane(
-            conditionChipMarkup(keys.actual) + " " + taskB.id + " · " + text("actual", "实际"),
+            conditionChipMarkup(keys.actual) + " " + escapeHtml(taskB.id) + " · " +
+              text("actual", "实际"),
             taskB, prediction(taskB, keys.actual, actualRepetition),
             prediction(taskB, keys.predicted, predictedRepetition), comparisonB, "served"
           );
