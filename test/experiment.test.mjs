@@ -7,7 +7,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { ExperimentService, hasCompleteReuse } from "../lib/experiment.js";
+import { ExperimentService, hasCompleteReuse, hasReusableData } from "../lib/experiment.js";
 
 /** The workspace of the repository. */
 const repository = path.resolve(import.meta.dirname, "..");
@@ -325,6 +325,28 @@ test("a complete reused table set needs no request", () => {
   assert.equal(hasCompleteReuse(partial, providerName, 1, 8), false);
   assert.equal(hasCompleteReuse(complete, "absent-provider", 1, 8), false);
   assert.equal(hasCompleteReuse(complete, providerName, 2, 8), false);
+});
+
+test("a partial reused table set keeps the tables of a model that fails the probe", () => {
+  const record = {
+    condition: "actual",
+    repetition: 1,
+    requestedAt: "2026-01-01T00:00:00.000Z",
+    elapsedMilliseconds: 1,
+    distribution: { entries: [{ token: "a", logProbability: 0 }] },
+    source: "provider_logprobs",
+    rawFileNames: ["actual-r1-call1.json"],
+    endpoint: "https://example.test",
+    requestBody: {},
+  };
+  const providerName = "mock-provider";
+  const partial = {
+    tasks: new Map([[providerName, new Map([["Z001", { records: { actual: [record] } }]])]]),
+    droppedFileNames: [],
+    reusedRecordCount: 1,
+  };
+  assert.equal(hasReusableData(partial, providerName), true);
+  assert.equal(hasReusableData(partial, "absent-provider"), false);
 });
 
 test("the dataset summary describes both files", async () => {
