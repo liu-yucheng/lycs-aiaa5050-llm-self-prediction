@@ -360,3 +360,33 @@ div.color-legend span.legend-title {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+/*
+ * A condition term. The term sets a condition name in the monospace font and in the condition
+ * color, so a reader ties the name in a paragraph to the row of a statistics table.
+ */
+
+code.term {
+  font-family: var(--mono, ui-monospace, "Cascadia Mono", monospace);
+  font-size: 0.9em;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+code.term.condition-actual {
+  color: var(--condition-actual);
+}
+
+code.term.condition-self {
+  color: var(--condition-self);
+}
+
+code.term.condition-self-injected-actual {
+  color: var(--condition-self-injected-actual);
+}
+
+code.term.condition-actual-injected-actual {
+  color: var(--condition-actual-injected-actual);
+}
