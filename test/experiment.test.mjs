@@ -147,6 +147,25 @@ test("the report and the demo site exist after a dry run", async () => {
   }
 });
 
+test("every condition name reads as a colored term in the demo site", async () => {
+  const workspace = await createWorkspace();
+  const result = await runDry(workspace);
+  const pages = ["index.html", "method.html", "summary.html", "meaning.html", "implementation.html"];
+  for (const name of pages) {
+    const html = await fs.readFile(path.join(result.demosPath, "..", name), "utf8");
+    assert.equal(html.includes("`"), false, `a literal backtick in ${name}`);
+  }
+  const overview = await fs.readFile(result.demosPath, "utf8");
+  assert.match(overview, /<code class="term condition-self-injected-actual">self_injected_actual<\/code>/u);
+  assert.match(overview, /<code class="term condition-actual-injected-actual">actual_injected_actual<\/code>/u);
+  const summary = await fs.readFile(path.join(result.demosPath, "..", "summary.html"), "utf8");
+  const tables = summary.match(/<table[\s\S]*?<\/table>/gu) ?? [];
+  assert.equal(tables.length >= 2, true);
+  const legendCount = summary.match(/<div class="color-legend">/gu)?.length ?? 0;
+  assert.equal(legendCount >= tables.length, true);
+  assert.match(summary, /<span class="chip condition-self">self<\/span>/u);
+});
+
 test("the run manifest records the protocol and turns complete", async () => {
   const workspace = await createWorkspace();
   const result = await runDry(workspace);

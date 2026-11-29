@@ -103,6 +103,52 @@ function table(head, rows) {
 }
 
 /**
+ * Build one condition term in the monospace font.
+ *
+ * The term takes the color of the condition, so a name reads the same way in prose, in a table,
+ * and in a legend.
+ *
+ * @param {string} condition - the condition name.
+ * @returns {string} the HTML.
+ */
+function conditionTerm(condition) {
+  return `<code class="term condition-${condition.split("_").join("-")}">${condition}</code>`;
+}
+
+/**
+ * Mark each long condition name in one HTML block as a term.
+ *
+ * The function keeps a code block, a term, a chip, a script, and a style block in place, so a name
+ * never gains two wrappers. A short name, `self` or `actual`, stays plain in prose.
+ *
+ * @param {string} html - the HTML block.
+ * @returns {string} the HTML block with terms marked.
+ */
+function applyConditionTerms(html) {
+  const plain = html.replace(
+    /<code>(actual|self|self_injected_actual|actual_injected_actual)<\/code>/gu,
+    (match, condition) => conditionTerm(condition),
+  );
+  const kept = [];
+  const keep = (value) => {
+    kept.push(value);
+    return "\u0000" + String(kept.length - 1) + "\u0000";
+  };
+  let result = plain.replace(
+    /<(script|style|pre|code|option)\b[\s\S]*?<\/\1>|<span class="chip[^"]*">[^<]*<\/span>/gu,
+    keep,
+  );
+  for (const name of ["actual_injected_actual", "self_injected_actual"]) {
+    result = result.replace(
+      new RegExp("(?<![\\w-])" + name + "(?![\\w-])", "gu"),
+      conditionTerm(name),
+    );
+  }
+  result = result.replace(/\u0000(\d+)\u0000/gu, (match, index) => kept[Number(index)] ?? "");
+  return result;
+}
+
+/**
  * Build one condition chip.
  *
  * @param condition - the condition name.
@@ -204,7 +250,7 @@ function renderPage(options) {
     const current = href === options.name ? ' aria-current="page"' : "";
     return `      <a href="${href}"${current}>${label}</a>`;
   }).join("\n");
-  return [
+  const document = [
     "<!DOCTYPE html>",
     '<html lang="en">',
     "<head>",
@@ -237,6 +283,7 @@ function renderPage(options) {
     "</html>",
     "",
   ].join("\n");
+  return applyConditionTerms(document);
 }
 
 /** The body of the overview page. */
