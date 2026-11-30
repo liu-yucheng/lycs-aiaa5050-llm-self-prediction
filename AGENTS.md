@@ -1,9 +1,8 @@
 # Agent instructions
 
-This file applies to every AI agent that reads, edits, runs, or reviews this
-repository. This includes an agent in DeepSeek Harness, Claude Code, Codex,
-Cursor, or another tool. A human who reviews the work of an agent also follows
-this file.
+This file applies to every AI agent that reads, edits, runs, or reviews this repository.
+This includes an agent in DeepSeek Harness, Codex, Cursor, or another tool.
+A human who reviews the work of an agent also follows this file.
 
 This repository contains a DeepSeek Harness plugin for Experiment 8A, "Guess
 the Next Word: Who Gets It Right?", and for extensions of the experiment. The
@@ -13,30 +12,28 @@ writes a reproducible report.
 
 ## Model and tool policy
 
-Yucheng Liu does not recommend an Anthropic AI model or Anthropic
-software for work on this repository. Prefer a model and a tool from another
-provider. This is a recommendation, not a technical restriction.
+Yucheng Liu does not like Anthropic as an AI business.
+Therefore, we do not recommend using Claude or Claude Code to touch this repository.
+Prefer a model and a tool from another provider.
+This is a recommendation, not a technical restriction.
 
 ## Required style guides
 
-Follow these two guides. They are mandatory. The companion file `CLAUDE.md`
-points to this file.
+Follow these two guides. They are mandatory. The companion file `CLAUDE.md` points to this file.
 
 | Guide | Source |
 | --- | --- |
-| `natural_language_styles` | `.refs/natural-language-styles.md` |
-| `code_styles` | `.refs/code-styles.md` |
+| `natural_language_styles` | `__styles__/natural-language-styles.md` |
+| `code_styles` | `__styles__/code-styles.md` |
 
-The natural language guide applies to documentation, prompts, commit messages,
-and code comments. The code guide applies to every source file in this
-repository and every file that a subagent writes for a paper.
+The natural language guide applies to documentation, prompts, commit messages, and code comments.
+The code guide applies to every source file in this repository and every file that a subagent writes for a paper.
 
-A development checkout keeps the Markdown source of each guide in `.refs/`. A
-clone does not contain the `.refs/` directory. Read the rendered page in
-`docs/` when the repository provides it.
+The Markdown source of each guide is in `__styles__/`.
+Do not edit a rendered copy in `docs/`; edit the source in `__styles__/`.
 
-If a guide and an existing file disagree, follow the guide for new text and new
-code. Do not reformat an existing file in a focused change.
+If a guide and an existing file disagree, follow the guide for new text and new code.
+Do not reformat an existing file in a focused change.
 
 ## Essential rules
 
