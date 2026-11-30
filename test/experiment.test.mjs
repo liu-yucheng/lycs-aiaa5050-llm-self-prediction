@@ -222,6 +222,37 @@ async function runBrowserScript(demosDirectory) {
   return registry;
 }
 
+test("each demo page reads as short bullets with emphasized key terms", async () => {
+  const workspace = await createWorkspace();
+  const result = await runDry(workspace);
+  const pages = [
+    "index.html",
+    "method.html",
+    "summary.html",
+    "explorer.html",
+    "context.html",
+    "implementation.html",
+    "meaning.html",
+  ];
+  const paragraphed = [];
+  for (const name of pages) {
+    const html = await fs.readFile(path.join(result.demosPath, "..", name), "utf8");
+    const body = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    const paragraphCount = body.match(/<p[ >]/gu)?.length ?? 0;
+    if (paragraphCount > 4) {
+      paragraphed.push(`${name}:${paragraphCount}`);
+    }
+    assert.equal(body.includes("<strong>"), true, `no strong text in ${name}`);
+    assert.equal(body.includes("<ul>"), true, `no list in ${name}`);
+  }
+  assert.deepEqual(paragraphed, []);
+  const overview = await fs.readFile(result.demosPath, "utf8");
+  assert.equal(overview.includes("<mark>") || overview.includes('<span class="key'), true);
+  const style = await fs.readFile(path.join(result.demosPath, "..", "assets", "style.css"), "utf8");
+  assert.equal(style.includes("mark {"), true);
+  assert.equal(style.includes("span.key"), true);
+});
+
 test("the explorer script fills the panes and the test card without an error", async () => {
   const workspace = await createWorkspace();
   const result = await runDry(workspace);

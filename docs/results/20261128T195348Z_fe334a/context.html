@@ -35,21 +35,22 @@
   
 <h2><span data-lang="en">Why I built this</span><span data-lang="zh" hidden>我为什么做这个实验</span></h2>
 <ul>
-<li><span data-lang="en">❓ The course asks a hard question: does a large language model have a self?</span><span data-lang="zh" hidden>❓ 课程提出一个难题：大模型有没有自我？</span></li>
-<li><span data-lang="en">📏 I do not answer that question with a definition. I measure one narrow part of it.</span><span data-lang="zh" hidden>📏 我不用定义回答这个问题。我只测量其中狭窄的一部分。</span></li>
-<li><span data-lang="en">Σ If a model can report its own distribution, it carries a usable model of its own step.</span><span data-lang="zh" hidden>Σ 如果模型能报告自己的分布，它就带有自己步骤的可用的模型。</span></li>
-<li><span data-lang="en">🔬 If it cannot, the phrase knows itself needs a narrower meaning.</span><span data-lang="zh" hidden>🔬 如果做不到，“认识自己”这个说法就需要更窄的含义。</span></li>
+<li><span data-lang="en">❓ <strong>Question</strong> · does a large language model have a self?</span><span data-lang="zh" hidden>❓ <strong>问题</strong> · 大语言模型有自我吗？</span></li>
+<li><span data-lang="en">📏 <strong>Answer</strong> · <u>not with a definition</u> · with one narrow measurement</span><span data-lang="zh" hidden>📏 <strong>回答</strong> · <u>不给定义</u> · 只给一个窄的测量</span></li>
+<li><span data-lang="en">Σ <strong>If</strong> a model reports its own distribution · it carries a usable model of its own step</span><span data-lang="zh" hidden>Σ <strong>若</strong>模型能报出自己的分布 · 它就带有自己这一步的可用模型</span></li>
+<li><span data-lang="en">🔬 <strong>If not</strong> · the phrase <em>knows itself</em> needs a narrower meaning</span><span data-lang="zh" hidden>🔬 <strong>若不能</strong> · <em>知道自己</em>这一说法需要更窄的含义</span></li>
 </ul>
-<aside class="callout"><span data-lang="en">🎯 One experiment, one number, one interval. The run does not measure introspection. It measures one input to a larger debate.</span><span data-lang="zh" hidden>🎯 一个实验、一个数字、一个区间。本运行不测量内省。它只测量更大辩论所需的一个输入。</span></aside>
 <h2><span data-lang="en">The bootstrap problem</span><span data-lang="zh" hidden>自举问题</span></h2>
-<p><span data-lang="en">A model learns one operation: guess the next token. The operation is simple. The result is strong. A model writes code, retrieves knowledge, and deduces logic better than an average person can. Many of those abilities come from one educated guess of the next token.</span><span data-lang="zh" hidden>模型只学一个操作：猜下一个词元。操作简单，结果强大。模型写代码、检索知识、做逻辑推理，强于普通人。这些能力很多来自对下一个词元的一次有根据的猜测。</span></p>
 <ul>
-<li><span data-lang="en">🪞 If a model predicts its own guess, it holds a usable model of its own step. The step becomes observable from the inside.</span><span data-lang="zh" hidden>🪞 如果模型能预测自己的猜测，它就带有自己步骤的可用的模型。该步骤可从内部观察。</span></li>
-<li><span data-lang="en">📡 This run supplies the ground truth: the provider serves the top next-token table as log probabilities.</span><span data-lang="zh" hidden>📡 本运行提供基准：提供方以对数概率给出靠前的下一个词元表格。</span></li>
-<li><span data-lang="en">🗣️ The run then asks the model to state the same table as text, and compares the two tables.</span><span data-lang="zh" hidden>🗣️ 随后运行要求模型用文字说出同一表格，并比较两张表格。</span></li>
+<li><span data-lang="en">🏗️ A model learns from human text · a claim about <strong>itself</strong> rests on that text</span><span data-lang="zh" hidden>🏗️ 模型从人类文本学习 · 关于<strong>自己</strong>的判断依赖该文本</span></li>
+<li><span data-lang="en">🔁 <strong>Bootstrap</strong> · a report of the own step is an output of the own step</span><span data-lang="zh" hidden>🔁 <strong>自举</strong> · 对自身步骤的报告本身就是该步骤的输出</span></li>
+<li><span data-lang="en">📐 <strong>Therefore</strong> · measure the report against the <u>served table</u> · <span class="key neutral">not against a feeling</span></span><span data-lang="zh" hidden>📐 <strong>因此</strong> · 把报告与<u>接口表格</u>比较 · <span class="key neutral">不与感觉比较</span></span></li>
 </ul>
+<aside class="callout"><span data-lang="en">🧭 <strong>Frame</strong> · one question · one protocol · one number. <em>No claim about inner life.</em></span><span data-lang="zh" hidden>🧭 <strong>框架</strong> · 一个问题 · 一个协议 · 一个数。<em>不涉及内在生命。</em></span></aside>
 <h2><span data-lang="en">Consciousness in three dimensions</span><span data-lang="zh" hidden>意识的三维定义</span></h2>
-<p><span data-lang="en">The course AIAA5050 teaches a definition of consciousness with three dimensions: awareness (A), self (S), and stake (K). Prof. YUE Yutao states the definition. The definition gives the bootstrap question a place in a larger frame.</span><span data-lang="zh" hidden>课程 AIAA5050 讲授三维意识定义：觉知（A）、自我（S）、利害（K）。该定义由岳玉涛教授提出。该定义把自举问题放进更大的框架。</span></p>
+<ul>
+<li><span data-lang="en">📘 <strong>Course AIAA5050</strong> · a definition with <mark>A</mark> awareness · <mark>S</mark> self · <mark>K</mark> stake · stated by <em>Prof. YUE Yutao</em></span><span data-lang="zh" hidden>📘 <strong>课程 AIAA5050</strong> · 三维定义：<mark>A</mark> 觉知 · <mark>S</mark> 自我 · <mark>K</mark> 利害 · 由<em>岳玉涛教授</em>提出</span></li>
+</ul>
 <table>
 <thead><tr><th><span data-lang="en">🤖 Agent</span><span data-lang="zh" hidden>🤖 主体</span></th><th><span data-lang="en">👁️ Awareness A</span><span data-lang="zh" hidden>👁️ 觉知 A</span></th><th><span data-lang="en">🪞 Self S</span><span data-lang="zh" hidden>🪞 自我 S</span></th><th><span data-lang="en">🎯 Stake K</span><span data-lang="zh" hidden>🎯 利害 K</span></th></tr></thead>
 <tbody>
@@ -59,18 +60,17 @@
 </tbody>
 </table>
 <ul>
-<li><span data-lang="en">📊 A chat model today reads the conversation well. It states little about its own step. It holds no stake. So A is high, S is low, and K is 0.</span><span data-lang="zh" hidden>📊 今天的对话模型善于读取对话。它很少陈述自己的步骤。它没有利害。因此 A 高、S 低、K 为 0。</span></li>
-<li><span data-lang="en">🧠 A model that passes the self-prediction test would state its own step. Then A is high, S is high, and K is 0.</span><span data-lang="zh" hidden>🧠 通过自我预测检验的模型能陈述自己的步骤。于是 A 高、S 高、K 为 0。</span></li>
-<li><span data-lang="en">🌅 That point is closer to an awake adult, who holds A high, S high, and K high. The distance that remains is the stake.</span><span data-lang="zh" hidden>🌅 这一点更接近清醒的成人：A 高、S 高、K 高。剩下的距离是利害。</span></li>
+<li><span data-lang="en">📊 <strong>Today</strong> · reads the dialog well · states little about its own step · no stake → <u>A high · S low · K 0</u></span><span data-lang="zh" hidden>📊 <strong>今天</strong> · 善于读对话 · 很少陈述自身步骤 · 无利害 → <u>A 高 · S 低 · K 0</u></span></li>
+<li><span data-lang="en">🧠 <strong>If the test passes</strong> · the model states its own step → <u>A high · S high · K 0</u></span><span data-lang="zh" hidden>🧠 <strong>若检验通过</strong> · 模型能陈述自身步骤 → <u>A 高 · S 高 · K 0</u></span></li>
+<li><span data-lang="en">🌅 <strong>Distance left</strong> · the stake <em>K</em> · <s>which this run does not measure</s></span><span data-lang="zh" hidden>🌅 <strong>剩余距离</strong> · 利害 <em>K</em> · <s>本运行不测量它</s></span></li>
 </ul>
 <h2><span data-lang="en">From self-report to self-programming</span><span data-lang="zh" hidden>从自我报告到自我编程</span></h2>
 <ul>
-<li><span data-lang="en">🧾 A self-predicting model is also self-explainable. It states the distribution that it acts on.</span><span data-lang="zh" hidden>🧾 能自我预测的模型也可自我解释。它说出自己所依据的分布。</span></li>
-<li><span data-lang="en">🛠️ With logical deduction, the architecture can become self-programmable. The model writes its own weight space to fit the information that it observes, internal and external.</span><span data-lang="zh" hidden>🛠️ 结合逻辑推理能力，架构可以变为可自我编程。模型改写自己的权重空间，以适配它观察到的内部与外部信息。</span></li>
-<li><span data-lang="en">♻️ Then self-evolution is native. The model needs no rule-based external harness and no external tool.</span><span data-lang="zh" hidden>♻️ 于是自我演化是原生的。模型不需要基于规则的外部框架，也不需要外部工具。</span></li>
-<li><span data-lang="en">🧰 The model is its own harness and its own tool.</span><span data-lang="zh" hidden>🧰 模型就是自己的框架，也是自己的工具。</span></li>
+<li><span data-lang="en">🗣️ <strong>Step 1</strong> · the model <u>reports</u> its own table · <code class="term condition-self">self</code></span><span data-lang="zh" hidden>🗣️ <strong>第 1 步</strong> · 模型<u>报告</u>自身表格 · <code class="term condition-self">self</code></span></li>
+<li><span data-lang="en">🛠️ <strong>Step 2</strong> · the model <u>writes</u> the harness that shapes its next step</span><span data-lang="zh" hidden>🛠️ <strong>第 2 步</strong> · 模型<u>编写</u>塑造自身下一步的框架</span></li>
+<li><span data-lang="en">🧰 <strong>End state</strong> · the model is its own harness and its own tool</span><span data-lang="zh" hidden>🧰 <strong>终态</strong> · 模型既是自己的框架，也是自己的工具</span></li>
+<li><span data-lang="en">📏 <strong>This run</strong> · <mark>step 1 only</mark> · the gap between report and table</span><span data-lang="zh" hidden>📏 <strong>本运行</strong> · <mark>只做第 1 步</mark> · 报告与表格的差距</span></li>
 </ul>
-<aside class="callout"><span data-lang="en">🌱 This page states a research direction. The run measures the first step only: the distance between the self-report and the served table.</span><span data-lang="zh" hidden>🌱 本页说明一个研究方向。本运行只测量第一步：自我报告与接口表格之间的距离。</span></aside>
 <h2><span data-lang="en">Course topics</span><span data-lang="zh" hidden>课程主题</span></h2>
 <table>
 <thead><tr><th><span data-lang="en">📘 Module</span><span data-lang="zh" hidden>📘 模块</span></th><th><span data-lang="en">🔗 Connection</span><span data-lang="zh" hidden>🔗 与本实验的关系</span></th></tr></thead>
@@ -88,25 +88,24 @@
 <td>A claim about a machine needs an operational test. A test measures the test.</td></tr>
 </tbody>
 </table>
-<aside class="callout"><span data-lang="en">🧭 This page states the position of the run, not the position of the course.</span><span data-lang="zh" hidden>🧭 本页说明运行的立场，不说明课程的立场。</span></aside>
 <h2><span data-lang="en">Debate topics</span><span data-lang="zh" hidden>辩论主题</span></h2>
 <ul>
-<li><span data-lang="en">🗣️ Motion: a model that reports its own distribution understands itself. The run supplies the first half only.</span><span data-lang="zh" hidden>🗣️ 辩题：能报告自己分布的模型理解自己。本运行只提供前半部分。</span></li>
-<li><span data-lang="en">🧠 Motion: self-report is evidence of inner life. The run shows that self-report can be measured and can be wrong.</span><span data-lang="zh" hidden>🧠 辩题：自我报告是内在生命的证据。本运行表明自我报告可测量，也可能出错。</span></li>
-<li><span data-lang="en">⚖️ Motion: we should trust a model about its own computation more than its output. The divergence is the quantity that the motion needs.</span><span data-lang="zh" hidden>⚖️ 辩题：关于自己的计算，应更相信模型的说明而非其输出。两者散度正是该辩题需要的量。</span></li>
+<li><span data-lang="en">🗣️ <strong>Motion 1</strong> · a model that reports its own distribution understands itself · <em>the run supplies <u>half</u></em></span><span data-lang="zh" hidden>🗣️ <strong>辩题 1</strong> · 能报告自身分布的模型理解自己 · <em>本运行只提供<u>一半</u></em></span></li>
+<li><span data-lang="en">🧠 <strong>Motion 2</strong> · self-report is evidence of inner life · <u>it can be measured and can be wrong</u></span><span data-lang="zh" hidden>🧠 <strong>辩题 2</strong> · 自我报告是内在生命的证据 · <u>它可测量，也可能出错</u></span></li>
+<li><span data-lang="en">⚖️ <strong>Motion 3</strong> · trust a model about its own computation more than its output · <em>the divergence is the quantity</em></span><span data-lang="zh" hidden>⚖️ <strong>辩题 3</strong> · 关于自身计算应更相信模型而非输出 · <em>散度正是该量</em></span></li>
 </ul>
 <h2><span data-lang="en">Final requirements</span><span data-lang="zh" hidden>期末要求</span></h2>
 <ul>
-<li><span data-lang="en">📄 A paper that is complete, deep, and new.</span><span data-lang="zh" hidden>📄 一篇记得全、想得深、做得新的论文。</span></li>
-<li><span data-lang="en">🎤 A four-minute talk that states one finding.</span><span data-lang="zh" hidden>🎤 一个四分钟报告，说明一个发现。</span></li>
-<li><span data-lang="en">📊 The Summary page gives the finding. The Method page gives the procedure.</span><span data-lang="zh" hidden>📊 结果页给出发现。方法页给出流程。</span></li>
-<li><span data-lang="en">🔬 The Result Explorer gives the evidence for one case at the finest detail.</span><span data-lang="zh" hidden>🔬 结果浏览器给出单个案例的最细证据。</span></li>
+<li><span data-lang="en">📄 <strong>Paper</strong> · complete · deep · new</span><span data-lang="zh" hidden>📄 <strong>论文</strong> · 记得全 · 想得深 · 做得新</span></li>
+<li><span data-lang="en">🎤 <strong>Talk</strong> · four minutes · one finding</span><span data-lang="zh" hidden>🎤 <strong>演讲</strong> · 四分钟 · 一个发现</span></li>
+<li><span data-lang="en">📊 <strong>Summary page</strong> · the finding · 📏 <strong>Method page</strong> · the procedure</span><span data-lang="zh" hidden>📊 <strong>结果页</strong> · 发现 · 📏 <strong>方法页</strong> · 流程</span></li>
+<li><span data-lang="en">🔬 <strong>Result Explorer</strong> · the evidence of one case at the finest detail</span><span data-lang="zh" hidden>🔬 <strong>结果浏览器</strong> · 单个案例的最细证据</span></li>
 </ul>
 
 </main>
 <footer class="page-footer">
   <div class="footer-inner">
-    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.6. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.6 生成。随机种子 20260815。</span></p>
+    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.7. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.7 生成。随机种子 20260815。</span></p>
     <p><span data-lang="en">Tolerance 0.050 nats. Every number comes from the run directory.</span><span data-lang="zh" hidden>容差 0.050 nat。每个数字都来自运行目录。</span></p>
   </div>
 </footer>

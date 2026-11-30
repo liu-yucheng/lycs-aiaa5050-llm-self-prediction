@@ -390,3 +390,15 @@ code.term.condition-self-injected-actual {
 code.term.condition-actual-injected-actual {
   color: var(--condition-actual-injected-actual);
 }
+
+strong { color: #101a24; font-weight: 700; }
+em { font-style: italic; color: #2f3c49; }
+u { text-decoration: underline; text-decoration-color: #0b62c4; text-underline-offset: 0.14em; }
+s { color: #6b7785; }
+mark { background: #fff3c4; color: #101a24; padding: 0 0.18em; border-radius: 3px; }
+span.key {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.86em;
+  color: #4a5568;
+}

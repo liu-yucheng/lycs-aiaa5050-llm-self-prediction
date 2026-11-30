@@ -10,7 +10,7 @@
 <body>
 <header class="site-header">
   <div class="inner">
-    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.6</small></div>
+    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.7</small></div>
     <nav class="site-nav" aria-label="Documentation">
       <a href="index.html" aria-current="page">Overview</a>
       <a href="design.html">Design</a>
@@ -30,7 +30,7 @@
     language model stands from the table that the same model reports about itself.</p>
 
   <div class="callout">
-    <p><strong>The question.</strong> A model reads a sentence prefix. The provider reports the top 20 next-token choices. Does the model know that table? The plugin asks the model to write the table, compares the two tables, and repeats the comparison under two injections.</p>
+    <p>🧭 <strong>The question.</strong> Prefix in → provider reports the top 20 next-token choices. <u>Does the model know that table?</u> <em>The plugin asks the model to write the table, compares the two tables, and repeats the comparison under two injections.</em></p>
   </div>
 
   <dl class="facts">
@@ -56,26 +56,26 @@
 
 <h2>Why four conditions</h2>
 <ul>
-    <li>The actual table is the ground truth, because the provider computes it and the model does not write it.</li>
-    <li>The self table shows what the model says when it must state its own prediction.</li>
-    <li>The self-injected-actual table shows whether the true table moves the self report toward the truth.</li>
-    <li>The actual-then-actual table is the control. The model reads the table, reads the table again, and any divergence is the noise of the reading, not a self report.</li>
+    <li>📡 <code class="term condition-actual">actual</code> · <strong>ground truth</strong> · the provider computes it · the model never writes it</li>
+    <li>🗣️ <code class="term condition-self">self</code> · what the model <u>says</u> about its own step</li>
+    <li>🔁 <code class="term condition-self-injected-actual">self_injected_actual</code> · does the true table move the self report toward the truth?</li>
+    <li>🎯 <code class="term condition-actual-injected-actual">actual_injected_actual</code> · <strong>control</strong> · read · read again · the rest is <em>reading noise</em></li>
   </ul>
 
 <h2>What one run writes</h2>
 <ul>
-    <li><code>outputs/&lt;xid&gt;/intermediate/</code> holds every raw exchange, one file for each call.</li>
-    <li><code>outputs/&lt;xid&gt;/results/</code> holds the metrics, the records, the report, and the tables.</li>
-    <li><code>outputs/&lt;xid&gt;/demos/</code> holds the static bilingual demonstration website.</li>
-    <li><code>outputs/&lt;xid&gt;/revision.json</code> holds one entry for each revise pass of the folder.</li>
-    <li><code>node lib/cli.js demos [&lt;xid&gt;]</code> writes that website again from the current templates.</li>
+    <li>📥 <code>intermediate/</code> · every raw exchange · one file per call</li>
+    <li>📊 <code>results/</code> · metrics · records · report · tables</li>
+    <li>🌐 <code>demos/</code> · the bilingual demonstration website</li>
+    <li>♻️ <code>revision.json</code> · one entry per revise pass</li>
+    <li>🔁 <code>node lib/cli.js demos [&lt;xid&gt;]</code> · write the website again from the current templates</li>
   </ul>
 
 <h2>One folder for one run</h2>
 <ul>
-    <li>A run reads one output folder and writes only that folder.</li>
-    <li>A run that names an existing folder revises it. The pass keeps every raw table that the current protocol reads, requests the absent tables, and removes each raw file that the current protocol does not read.</li>
-    <li><code>node lib/cli.js rename --session=&lt;xid&gt;</code> moves the folder to a fresh identifier, and the manifest keeps the old identifier.</li>
+    <li>📁 <strong>One folder</strong> · a run reads one output folder and writes <u>only</u> that folder</li>
+    <li>♻️ <strong>Revise</strong> · an existing folder keeps every raw table of the current protocol · requests the absent ones · removes the unread ones</li>
+    <li>🏷️ <code>node lib/cli.js rename --session=&lt;xid&gt;</code> · a fresh identifier · the manifest keeps the old identifier</li>
   </ul>
 
 <h2>Install and first run</h2>
@@ -138,7 +138,7 @@ node lib/cli.js rename --session=&lt;name&gt;</code></pre>
 </main>
 
 <footer>
-  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.6. Released under the GNU AGPL 3.0 License.
+  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.7. Released under the GNU AGPL 3.0 License.
     The plugin records one run per directory and never edits a raw reply.</p>
 </footer>
 </body>

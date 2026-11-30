@@ -103,6 +103,16 @@ function table(head, rows) {
 }
 
 /**
+ * Build one short emphasized key term.
+ *
+ * @param {string} label - the text of the term.
+ * @returns {string} the HTML.
+ */
+function keyTerm(label) {
+  return `<span class="key">${label}</span>`;
+}
+
+/**
  * Build one condition term in the monospace font.
  *
  * The term takes the color of the condition, so a name reads the same way in prose, in a table,
@@ -291,9 +301,10 @@ const overviewBody = [
   '  <p class="lede">A DeepSeek Harness plugin that measures how far the next-token table of a',
   "    language model stands from the table that the same model reports about itself.</p>",
   callout(
-    "<strong>The question.</strong> A model reads a sentence prefix. The provider reports the top " +
-      "20 next-token choices. Does the model know that table? The plugin asks the model to write " +
-      "the table, compares the two tables, and repeats the comparison under two injections.",
+    "🧭 <strong>The question.</strong> Prefix in → provider reports the top 20 next-token choices. " +
+      "<u>Does the model know that table?</u> " +
+      "<em>The plugin asks the model to write the table, compares the two tables, and repeats " +
+      "the comparison under two injections.</em>",
   ),
   facts([
     [
@@ -323,33 +334,28 @@ const overviewBody = [
   section(
     "Why four conditions",
     list([
-      "The actual table is the ground truth, because the provider computes it and the model does not write it.",
-      "The self table shows what the model says when it must state its own prediction.",
-      "The self-injected-actual table shows whether the true table moves the self report toward " +
-        "the truth.",
-      "The actual-then-actual table is the control. The model reads the table, reads the table again, " +
-        "and any divergence is the noise of the reading, not a self report.",
+      `📡 ${conditionTerm("actual")} · <strong>ground truth</strong> · the provider computes it · the model never writes it`,
+      `🗣️ ${conditionTerm("self")} · what the model <u>says</u> about its own step`,
+      `🔁 ${conditionTerm("self_injected_actual")} · does the true table move the self report toward the truth?`,
+      `🎯 ${conditionTerm("actual_injected_actual")} · <strong>control</strong> · read · read again · the rest is <em>reading noise</em>`,
     ]),
   ),
   section(
     "What one run writes",
     list([
-      "<code>outputs/&lt;xid&gt;/intermediate/</code> holds every raw exchange, one file for each call.",
-      "<code>outputs/&lt;xid&gt;/results/</code> holds the metrics, the records, the report, and the tables.",
-      "<code>outputs/&lt;xid&gt;/demos/</code> holds the static bilingual demonstration website.",
-      "<code>outputs/&lt;xid&gt;/revision.json</code> holds one entry for each revise pass of the folder.",
-      "<code>node lib/cli.js demos [&lt;xid&gt;]</code> writes that website again from the current templates.",
+      "📥 <code>intermediate/</code> · every raw exchange · one file per call",
+      "📊 <code>results/</code> · metrics · records · report · tables",
+      "🌐 <code>demos/</code> · the bilingual demonstration website",
+      "♻️ <code>revision.json</code> · one entry per revise pass",
+      "🔁 <code>node lib/cli.js demos [&lt;xid&gt;]</code> · write the website again from the current templates",
     ]),
   ),
   section(
     "One folder for one run",
     list([
-      "A run reads one output folder and writes only that folder.",
-      "A run that names an existing folder revises it. The pass keeps every raw table that the " +
-        "current protocol reads, requests the absent tables, and removes each raw file that the " +
-        "current protocol does not read.",
-      "<code>node lib/cli.js rename --session=&lt;xid&gt;</code> moves the folder to a fresh " +
-        "identifier, and the manifest keeps the old identifier.",
+      "📁 <strong>One folder</strong> · a run reads one output folder and writes <u>only</u> that folder",
+      "♻️ <strong>Revise</strong> · an existing folder keeps every raw table of the current protocol · requests the absent ones · removes the unread ones",
+      "🏷️ <code>node lib/cli.js rename --session=&lt;xid&gt;</code> · a fresh identifier · the manifest keeps the old identifier",
     ]),
   ),
   section(
@@ -406,18 +412,15 @@ const designBody = [
   section(
     "The hypotheses",
     [
-      paragraph(
-        "<strong>The null hypothesis.</strong> The self report agrees with the served table. The " +
-          "divergence is near zero, and self-prediction is an emergent property of next-token training.",
-      ),
-      paragraph(
-        "<strong>The alternative hypothesis.</strong> The divergence is significantly larger than " +
-          "zero. The model predicts text well and its own table badly.",
-      ),
-      paragraph(
-        "A verdict never proves either hypothesis. It states whether the observed sample supports " +
-          "a difference that is larger than the tolerance.",
-      ),
+      list([
+      `<strong>H0 ${hypothesisChip("null")}</strong> · self report = served table · divergence ≈ <mark>0</mark> · <em>self-prediction is emergent</em>.`,
+      ]),
+      list([
+      `<strong>H1 ${hypothesisChip("alternative")}</strong> · divergence ≥ tolerance · the model predicts text well and <u>its own table badly</u>.`,
+      ]),
+      list([
+      "<em>No verdict proves either hypothesis.</em> A verdict states whether the sample supports a difference above the tolerance.",
+      ]),
     ].join("\n  "),
   ),
   section(
@@ -444,33 +447,27 @@ const designBody = [
   section(
     "The repetitions",
     [
-      paragraph(
-        "Each condition runs eight times for each task. The temperature is zero, so the served " +
-          "table of one model changes little across repetitions, while a self report can change a " +
-          "lot. Both kinds of repetition appear in the comparison.",
-      ),
-      paragraph(
-        "One comparison pairs each actual repetition with each predicted repetition. Eight " +
-          "repetitions give sixty-four pairs for each task and each comparison.",
-      ),
+      list([
+      "🔁 <strong>8 repetitions</strong> per condition per task · <code>temperature: 0</code>.",
+      "📡 Served table · changes little across repetitions · 🗣️ self report · can change a lot · <u>both kinds enter the comparison</u>.",
+      ]),
+      list([
+      "🔗 One pair = one actual repetition × one predicted repetition → <mark>8 × 8 = 64</mark> pairs per task per comparison.",
+      ]),
     ].join("\n  "),
   ),
   section(
     "The dataset",
     [
-      paragraph(
-        "The dataset holds two files in <code>inputs/testing-dataset/</code>. One file holds 32 " +
-          "Simplified Chinese tasks. The other file holds 32 US English tasks. Each file spreads " +
-          "its tasks over eight categories: poetry, idiom, daily, food, weather, technology, news, " +
-          "and story.",
-      ),
-      paragraph(
-        "A task holds an identifier, a category, a language, a sentence prefix, and a reference " +
-          "token. The reference token is the token that a human writer would choose next. The " +
-          "plugin validates the dataset and rejects a prefix that already ends with its reference " +
-          "token. No metric reads the reference token, so a wrong completion cannot flatter or " +
-          "spoil a divergence.",
-      ),
+      list([
+      "📚 Two files in <code>inputs/testing-dataset/</code> · 32 Simplified Chinese tasks · 32 US English tasks.",
+      "🏷️ Eight categories per file · poetry · idiom · daily · food · weather · technology · news · story.",
+      ]),
+      list([
+      "📌 A task holds id · category · language · prefix · <strong>reference token</strong>.",
+      "🔤 The reference token is the choice of a human writer · <em>no metric reads it</em>.",
+      "🛡️ The validator rejects a prefix that already ends with its reference token.",
+      ]),
     ].join("\n  "),
   ),
   section(
@@ -505,15 +502,10 @@ const protocolBody = [
   section(
     "The actual request",
     [
-      paragraph(
-        "The plugin sends one system message and one user message, with <code>temperature: 0</code>, " +
-          "<code>max_tokens: 1</code>, <code>logprobs: true</code>, and " +
-          "<code>top_logprobs: 20</code>. The provider returns the top 20 entries of the first " +
-          "generated token. An endpoint that denies a field changes the body. The OpenAI provider " +
-          "omits the temperature, names the budget with <code>max_completion_tokens</code>, raises " +
-          "the budget to 16 tokens, and lowers <code>top_logprobs</code> to 5 when the endpoint " +
-          "denies 20.",
-      ),
+      list([
+      "📡 Body · <code>temperature: 0</code> · <code>max_tokens: 1</code> · <code>logprobs: true</code> · <code>top_logprobs: 20</code> · one system message + one user message.",
+      "🔁 A denial changes the body · OpenAI · omits the temperature · uses <code>max_completion_tokens</code> at 16 tokens · lowers <code>top_logprobs</code> to 5.",
+      ]),
       code(
         [
           "POST <base_url>/chat/completions",
@@ -533,47 +525,40 @@ const protocolBody = [
   section(
     "The self request",
     [
-      paragraph(
-        "The self request asks the model to write the table itself. The request sets " +
-          "<code>max_tokens: 2048</code> and no <code>logprobs</code> field. The reply must hold one " +
-          "JSON object with an entry list, where each entry gives a token and a log probability.",
-      ),
+      list([
+      "🗣️ Body · <code>max_tokens: 2048</code> · <u>no</u> <code>logprobs</code> field.",
+      "📦 Reply · one JSON object with an entry list · each entry = token + log probability.",
+      ]),
       code(
         [
           '{"entries":[{"token":"霜","logProbability":-0.42},',
           '            {"token":"光","logProbability":-1.05}]}',
         ].join("\n"),
       ),
-      paragraph(
-        "The prompt describes the tokenize cut. A tokenizer can split one word into several " +
-          "tokens. The prompt asks the model to list the leading pieces as separate entries and to " +
-          "give the rest of the mass to the whole word.",
-      ),
+      list([
+      "✂️ The prompt states the tokenizer cut · one word can become several tokens.",
+      "📋 It asks for the leading pieces as separate entries · the rest of the mass goes to the whole word.",
+      ]),
     ].join("\n  "),
   ),
   section(
     "The two injected conditions",
     [
-      paragraph(
-        "<strong>Actual then self.</strong> The plugin sends the task prompt, then one assistant " +
-          "message that holds the served table of the same repetition, then one user message that " +
-          "asks for the own table. The second table is the measurement.",
-      ),
-      paragraph(
-        "<strong>Actual then actual.</strong> The plugin sends the task prompt, then one assistant " +
-          "message that holds the served table of the same repetition, then the task prompt again. " +
-          "The served table of the second read is the measurement. The first read of the pair is " +
-          "the <code>actual</code> table of the same repetition, so the folder needs no extra call.",
-      ),
-      paragraph(
-        "The condition that reads the table twice is the control. It shows how far one reading " +
-          "stands from another reading of the same model and the same prefix. A divergence that " +
-          "stays near that level is not evidence of a self report.",
-      ),
-      paragraph(
-        "The plugin writes a marker file for the reused first read, so a reader can tell a reused " +
-          "table from a fresh call. The marker holds no table.",
-      ),
+      list([
+      `<strong>🔁 ${conditionTerm("self_injected_actual")}</strong> · task prompt → assistant message with the served table of the same repetition → request for the own table.`,
+      "📏 The <u>second</u> table is the measurement.",
+      ]),
+      list([
+      `<strong>🎯 ${conditionTerm("actual_injected_actual")}</strong> · task prompt → assistant message with the served table → <u>the task prompt again</u>.`,
+      `📏 The table of the second read is the measurement · the first read reuses the ${conditionTerm("actual")} table of the same repetition · <em>no extra call</em>.`,
+      ]),
+      list([
+      "🎯 <strong>Control</strong> · one reading against another reading · same model · same prefix.",
+      "📉 A divergence near that level is <s>not</s> evidence of a self report.",
+      ]),
+      list([
+      "📄 A marker file records the reused first read · <em>the marker holds no table</em>.",
+      ]),
     ].join("\n  "),
   ),
   section(
@@ -628,53 +613,41 @@ const measuresBody = [
     ) +
       "\n" +
       colorLegend() +
-      "\n  <p>" +
-      "The hypothesis chip names the hypothesis that the comparison tests. The two " +
-      "self-prediction comparisons test the alternative hypothesis that the mean divergence " +
-      "stands above the tolerance. The control comparison tests the null hypothesis that the " +
-      "repeat read returns the same table." +
-      "</p>",
+      "\n  <ul><li>🎯 <strong>Chip</strong> · the hypothesis that the comparison tests · " +
+      `${hypothesisChip("alternative")} for the two self comparisons · ` +
+      `  ${hypothesisChip("null")} for the control · the mean divergence against the tolerance</li></ul>`,
   ),
   section(
     "The hypothesis test",
     [
-      paragraph(
-        "The bootstrap interval states the uncertainty of the mean. The hypothesis test states " +
-          "the evidence against the null hypothesis. The plugin runs one one-sided Wilcoxon " +
-          "signed-rank test for each comparison. The sample is the per-task mean one-way KL, " +
-          "the null value is the tolerance of 0.05 nats, and the alternative states that the " +
-          "mean stands above the null value. The run reports no median-based test and no test of " +
-          "a symmetric form.",
-      ),
-      paragraph(
-        "The test uses the normal approximation with a tie correction, and it drops every zero " +
-          "difference. A comparison rejects the null hypothesis when its p-value is below alpha, " +
-          "which is 0.05 by default.",
-      ),
-      paragraph(
-        "The session holds the alternative hypothesis only when both self-prediction comparisons " +
-          "reject the null, both means stand above the tolerance, and neither control comparison " +
-          "stands above the tolerance. The session holds the null hypothesis when no " +
-          "self-prediction comparison rejects the null. A mixed result means that one comparison " +
-          "rejects and another one does not, or that the control shows an unstable repeat read. " +
-          "Read the control median with the control mean: a median near zero with a mean above the " +
-          "tolerance means that most pairs agree and a few pairs differ widely.",
-      ),
+      list([
+      `📏 <strong>Bootstrap interval</strong> · uncertainty of the mean · 🎯 <strong>test</strong> · evidence against ${hypothesisChip("null")}.`,
+      `🧪 One one-sided Wilcoxon signed-rank test per comparison · sample = <u>per-task mean</u> one-way KL · null value = ${keyTerm("0.05 nats")} · α = 0.05.`,
+      "🚫 No median-based test · no test of a symmetric form.",
+      ]),
+      list([
+      "📐 Normal approximation · tie correction · <em>zero differences dropped</em>.",
+      `⚖️ Reject ${hypothesisChip("null")} when p &lt; α.`,
+      ]),
+      list([
+      `🔺 <strong>Alternative</strong> · both self comparisons reject ${hypothesisChip("null")} · both means above the tolerance · neither control above the tolerance.`,
+      "0️⃣ <strong>Null</strong> · no self comparison rejects.",
+      "⚖️ <strong>Mixed</strong> · one rejects and another does not · or a control repeat read is unstable.",
+      "📊 Read the control median with the control mean · median near 0 with a mean above the tolerance = <u>most pairs agree, a few differ widely</u>.",
+      ]),
     ].join("\n  "),
   ),
   section(
     "The alignment",
     [
-      paragraph(
-        "Two tables rarely share one token set. The plugin builds the union of both token sets. A " +
-          "token that one table omits receives the probability floor of 1e-12, and each side is " +
-          "renormalized after the floor. The floor keeps the divergence finite and gives one " +
-          "missing token a large but bounded cost.",
-      ),
-      paragraph(
-        "The alignment reports the union size and the coverage of each side, so a reader can tell " +
-          "a real disagreement from a narrow table.",
-      ),
+      list([
+      "🧮 <strong>Union support</strong> · both token sets merged.",
+      `🔢 A token that one table omits gets the ${keyTerm("1e-12")} floor · each side is renormalized.`,
+      "📉 The floor keeps the divergence finite · one missing token costs a large but bounded amount.",
+      ]),
+      list([
+      "📏 The alignment reports the union size and the coverage of each side → <em>a real disagreement reads differently from a narrow table</em>.",
+      ]),
     ].join("\n  "),
   ),
   section(
@@ -705,12 +678,10 @@ const measuresBody = [
   section(
     "The verdict",
     [
-      paragraph(
-        "The plugin computes the mean one-way divergence of each task, then one bootstrap " +
-          "interval of that mean with 2000 resamples and a fixed seed. The interval states how much " +
-          "the task sample supports. The mean reads every pair, so a heavy tail raises it above " +
-          "the median; the run reports both values in every statistics table.",
-      ),
+      list([
+      "📉 <strong>Per task</strong> · mean one-way divergence · 🎲 <strong>interval</strong> · bootstrap · <mark>2000</mark> resamples · fixed seed.",
+      "📊 The mean reads every pair · a heavy tail raises it above the median · <u>both values appear in every statistics table</u>.",
+      ]),
       table(
         ["📏 Interval against the tolerance", "⚖️ Verdict"],
         [
@@ -720,21 +691,17 @@ const measuresBody = [
           ["The comparison holds no pair.", "<code>inconclusive</code>"],
         ],
       ),
-      paragraph(
-        "The default tolerance is 0.05 nats. One nat is a factor of e in probability, so the " +
-          "tolerance asks whether the two tables differ by more than about five percent in the " +
-          "exponential sense.",
-      ),
+      list([
+      `🎯 Default tolerance ${keyTerm("0.05 nats")} · one nat = a factor of <em>e</em> in probability.`,
+      ]),
     ].join("\n  "),
   ),
   section(
     "The warning about repetition noise",
-    paragraph(
-      "A self report varies across repetitions, and a served table can also vary at temperature " +
-        "zero. The interval covers the task sample, not the provider noise. A reader must compare " +
-        "the interval with the spread of the repetitions before the reader calls a small " +
-        "divergence a real one.",
-    ),
+    list([
+    "🔁 A self report varies across repetitions · a served table can also vary at <code>temperature: 0</code>.",
+    "📏 The interval covers the task sample · <s>not the provider noise</s> · compare the interval with the spread of the repetitions first.",
+    ]),
   ),
 ].join("\n\n");
 
@@ -794,14 +761,11 @@ const referenceBody = [
   ),
   section(
     "The environment keys",
-    paragraph(
-      "The private file <code>.env</code> holds only <code>repo_url</code>, <code>base_url</code>, " +
-        "and <code>api_key</code>. The public file <code>.env.example</code> lists the same keys. " +
-        "The public file <code>configs.env</code> holds every other setting, such as the model " +
-        "list and the switches. A placeholder in angle brackets counts as an absent key. The " +
-        "reader reports a key outside the private set in <code>.env</code> and applies only the " +
-        "<code>configs.env</code> value.",
-    ),
+    list([
+    "🔒 <code>.env</code> · <code>repo_url</code> · <code>base_url</code> · <code>api_key</code> only.",
+    "📄 <code>.env.example</code> · the same keys · <code>configs.env</code> · every other setting.",
+    "🚫 A placeholder in angle brackets counts as an absent key · a key outside the private set is reported and only the <code>configs.env</code> value applies.",
+    ]),
     table(
       ["Private key", "Meaning"],
       [
@@ -873,53 +837,46 @@ const reproducibilityBody = [
   "    known limits.</p>",
   section(
     "The recorded versions",
-    paragraph(
-      "Each run writes <code>results/environment.json</code> and repeats the record in " +
-        "<code>run.json</code>. The record holds the plugin name, the plugin version, the Node.js " +
-        "version, the platform, the random seed, the start time, the end time, and the elapsed " +
-        "time. A reader can rebuild the run only when the reader knows these values.",
-    ),
+    list([
+    "🧾 <code>results/environment.json</code> · repeated in <code>run.json</code>.",
+    "📌 Plugin name · plugin version · Node.js version · platform · seed · start · end · elapsed.",
+    "🔁 A reader can rebuild the run only with these values.",
+    ]),
   ),
   section(
     "The seed rule",
-    paragraph(
-      "The default random seed is 20260815. The seed drives the bootstrap resampling only. The " +
-        "requests use <code>temperature: 0</code>, and the plugin never samples a reply itself, so " +
-        "the provider decides every remaining variation.",
-    ),
+    list([
+    "🎲 Default seed <code>20260815</code> · drives the bootstrap only.",
+    "🌡️ Requests use <code>temperature: 0</code> · the plugin samples nothing itself · <em>the provider decides the rest</em>.",
+    ]),
   ),
   section(
     "The integrity rules",
     list([
-      "The plugin writes each raw exchange before the plugin parses the reply.",
-      "The plugin keeps the raw reply and the parse result in separate files.",
-      "The plugin never rewrites a raw file.",
-      "The plugin never changes a task, a prompt, or a parsing rule to make a metric pass.",
-      "The plugin records a failure in the task record and continues the run.",
-      "The plugin repeats a request after HTTP 429, HTTP 5xx, or a temporary network fault, at most "
-        + "four attempts with a growing delay. A model that fails all attempts adds one error line.",
-
-      "A report states only what the output files support.",
+      "📥 <strong>Raw first</strong> · the plugin writes each raw exchange before it parses the reply.",
+      "🧾 <strong>Two files</strong> · the raw reply and the parse result stay apart.",
+      "🔒 <strong>No rewrite</strong> · a raw file never changes.",
+      "🚫 <strong>No tuning</strong> · no task, prompt, or parsing rule changes to make a metric pass.",
+      "⚠️ <strong>Continue</strong> · a failure goes into the task record and the run continues.",
+      "🔁 <strong>Retry</strong> · HTTP 429, HTTP 5xx, or a temporary network fault → at most <mark>4</mark> attempts with a growing delay · a last failure adds one error line.",
+      "📄 <strong>Honest report</strong> · a report states only what the output files support.",
     ]),
   ),
   section(
     "The tests",
-    paragraph(
-      "The test suite runs with <code>npm test</code>. It covers the dataset validation, the " +
-        "probability normalizer, the divergence measures, the pairing, the bootstrap, the verdict " +
-        "rule, the prompt builders, the reply parser, the request bodies against a local HTTP " +
-        "server, the run directory layout, the tool definitions, the environment file, and the " +
-        "plugin entry point.",
-    ),
+    list([
+    "🧪 <code>npm test</code> · dataset validation · normalizer · divergences · pairing · bootstrap · verdict rule.",
+    "🔌 Prompt builders · reply parser · request bodies against a local HTTP server · run layout · tool definitions · environment file · entry point.",
+    ]),
   ),
   section(
     "The known limits",
     list([
-      "The self report is text, so a model can break the JSON rule or write a table that does not sum to one.",
-      "A provider can return fewer entries than the request asks for, and the plugin cannot add an entry.",
-      "The divergence of two tables with different supports depends on the probability floor.",
-      "One run measures one model version at one time. A provider update can move the numbers.",
-      "The interview of one model does not show the behavior of another model.",
+      "🗣️ <strong>Text</strong> · a self report can break the JSON rule or give a table that does not sum to one.",
+      "📉 <strong>Short table</strong> · a provider can return fewer entries than the request asks for · the plugin adds none.",
+      "🔢 <strong>Floor</strong> · two different supports make the divergence depend on the <code>1e-12</code> floor.",
+      "🕒 <strong>One version at one time</strong> · a provider update can move the numbers.",
+      "🔬 <strong>One model</strong> · the interview of one model <s>does not show</s> the behavior of another model.",
     ]),
   ),
   section(
@@ -1079,6 +1036,17 @@ const detailMarkdown = [
   "`H0` is violet and the alternative hypothesis `H1` is burnt orange. The statistics tables show",
   "the colors as chips, so a reader can tell a condition and a hypothesis without reading the",
   "label.",
+  "",
+  "## Editorial rules",
+  "",
+  "- One line per idea, and a bullet replaces a paragraph when a bullet reads faster.",
+  "- An emoji prefix marks the subject of a line.",
+  "- A bold word marks the key term, an underline marks the claim, and an italic word marks a",
+  "  caveat or a rule.",
+  "- `mark` highlights a number that a reader must remember.",
+  "- A color marks one condition and one hypothesis, a chip carries it into each statistics table,",
+  "  and a legend repeats the mapping.",
+  "- A struck word marks the reading that the run does not support.",
   "",
   "## One folder for one run",
   "",
