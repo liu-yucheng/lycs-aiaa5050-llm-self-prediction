@@ -10,7 +10,7 @@
 <body>
 <header class="site-header">
   <div class="inner">
-    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.6</small></div>
+    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.12.7</small></div>
     <nav class="site-nav" aria-label="Documentation">
       <a href="index.html">Overview</a>
       <a href="design.html" aria-current="page">Design</a>
@@ -30,9 +30,15 @@
     that keep the comparison honest.</p>
 
 <h2>The hypotheses</h2>
-<p><strong>The null hypothesis.</strong> The self report agrees with the served table. The divergence is near zero, and self-prediction is an emergent property of next-token training.</p>
-  <p><strong>The alternative hypothesis.</strong> The divergence is significantly larger than zero. The model predicts text well and its own table badly.</p>
-  <p>A verdict never proves either hypothesis. It states whether the observed sample supports a difference that is larger than the tolerance.</p>
+<ul>
+    <li><strong>H0 <span class="chip hypothesis-null">H0</span></strong> · self report = served table · divergence ≈ <mark>0</mark> · <em>self-prediction is emergent</em>.</li>
+  </ul>
+  <ul>
+    <li><strong>H1 <span class="chip hypothesis-alternative">H1</span></strong> · divergence ≥ tolerance · the model predicts text well and <u>its own table badly</u>.</li>
+  </ul>
+  <ul>
+    <li><em>No verdict proves either hypothesis.</em> A verdict states whether the sample supports a difference above the tolerance.</li>
+  </ul>
 
 <h2>The four conditions</h2>
   <table>
@@ -48,12 +54,24 @@
   </table>
 
 <h2>The repetitions</h2>
-<p>Each condition runs eight times for each task. The temperature is zero, so the served table of one model changes little across repetitions, while a self report can change a lot. Both kinds of repetition appear in the comparison.</p>
-  <p>One comparison pairs each actual repetition with each predicted repetition. Eight repetitions give sixty-four pairs for each task and each comparison.</p>
+<ul>
+    <li>🔁 <strong>8 repetitions</strong> per condition per task · <code>temperature: 0</code>.</li>
+    <li>📡 Served table · changes little across repetitions · 🗣️ self report · can change a lot · <u>both kinds enter the comparison</u>.</li>
+  </ul>
+  <ul>
+    <li>🔗 One pair = one actual repetition × one predicted repetition → <mark>8 × 8 = 64</mark> pairs per task per comparison.</li>
+  </ul>
 
 <h2>The dataset</h2>
-<p>The dataset holds two files in <code>inputs/testing-dataset/</code>. One file holds 32 Simplified Chinese tasks. The other file holds 32 US English tasks. Each file spreads its tasks over eight categories: poetry, idiom, daily, food, weather, technology, news, and story.</p>
-  <p>A task holds an identifier, a category, a language, a sentence prefix, and a reference token. The reference token is the token that a human writer would choose next. The plugin validates the dataset and rejects a prefix that already ends with its reference token. No metric reads the reference token, so a wrong completion cannot flatter or spoil a divergence.</p>
+<ul>
+    <li>📚 Two files in <code>inputs/testing-dataset/</code> · 32 Simplified Chinese tasks · 32 US English tasks.</li>
+    <li>🏷️ Eight categories per file · poetry · idiom · daily · food · weather · technology · news · story.</li>
+  </ul>
+  <ul>
+    <li>📌 A task holds id · category · language · prefix · <strong>reference token</strong>.</li>
+    <li>🔤 The reference token is the choice of a human writer · <em>no metric reads it</em>.</li>
+    <li>🛡️ The validator rejects a prefix that already ends with its reference token.</li>
+  </ul>
 
 <h2>The run flow</h2>
 <ul>
@@ -78,7 +96,7 @@
 </main>
 
 <footer>
-  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.6. Released under the GNU AGPL 3.0 License.
+  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.12.7. Released under the GNU AGPL 3.0 License.
     The plugin records one run per directory and never edits a raw reply.</p>
 </footer>
 </body>

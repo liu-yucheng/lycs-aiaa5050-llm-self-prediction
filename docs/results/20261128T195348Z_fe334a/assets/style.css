@@ -624,6 +624,22 @@ span.bar.missing { background: var(--border); }
 
 span.share { color: var(--muted); font-style: italic; }
 
+strong { color: #101a24; font-weight: 700; }
+em { font-style: italic; color: #2f3c49; }
+u { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.14em; }
+s { color: var(--muted); }
+mark { background: #fff3c4; color: #101a24; padding: 0 0.18em; border-radius: 3px; }
+span.key {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.86em;
+  color: var(--neutral);
+}
+span.key.actual { color: var(--actual); }
+span.key.self { color: var(--self); }
+span.key.self-injected-actual { color: var(--self-injected-actual); }
+span.key.actual-injected-actual { color: var(--actual-injected-actual); }
+
 .number.good { color: #1f5c37; }
 .number.mid { color: #7a5210; }
 .number.bad { color: #8a1f33; }

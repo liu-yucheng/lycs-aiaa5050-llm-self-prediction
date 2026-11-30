@@ -1,4 +1,4 @@
-# lycs-aiaa5050-llm-self-prediction 0.12.6
+# lycs-aiaa5050-llm-self-prediction 0.12.7
 
 A DeepSeek Harness plugin for the experiment "Can LLMs predict their own next token
 predictions?". The plugin asks one model for one next-token table, asks the same model to
@@ -89,6 +89,17 @@ wine, and `actual_injected_actual` is teal. Each hypothesis has one color: the n
 `H0` is violet and the alternative hypothesis `H1` is burnt orange. The statistics tables show
 the colors as chips, so a reader can tell a condition and a hypothesis without reading the
 label.
+
+## Editorial rules
+
+- One line per idea, and a bullet replaces a paragraph when a bullet reads faster.
+- An emoji prefix marks the subject of a line.
+- A bold word marks the key term, an underline marks the claim, and an italic word marks a
+  caveat or a rule.
+- `mark` highlights a number that a reader must remember.
+- A color marks one condition and one hypothesis, a chip carries it into each statistics table,
+  and a legend repeats the mapping.
+- A struck word marks the reading that the run does not support.
 
 ## One folder for one run
 

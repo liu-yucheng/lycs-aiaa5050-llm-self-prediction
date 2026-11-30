@@ -35,10 +35,9 @@
   
 <h2><span data-lang="en">The platform</span><span data-lang="zh" hidden>平台</span></h2>
 <ul>
-<li><span data-lang="en">🧰 DeepSeek Harness hosts tools and agent presets.</span><span data-lang="zh" hidden>🧰 DeepSeek Harness 承载工具与智能体预设。</span></li>
-<li><span data-lang="en">🔌 The plugin registers six tools and one command line.</span><span data-lang="zh" hidden>🔌 插件注册六个工具和一套命令行。</span></li>
-<li><span data-lang="en">📦 One run works on exactly one folder. The folder holds every input and every output of that run.</span><span data-lang="zh" hidden>📦 一次运行只使用一个目录。该目录保存本次运行的每个输入和每个输出。</span></li>
-<li><span data-lang="en">♻️ A revise pass reads the tables of the folder and requests only the tables that the folder lacks.</span><span data-lang="zh" hidden>♻️ 修订运行读取目录中的表格，只请求目录缺少的表格。</span></li>
+<li><span data-lang="en">🧰 <strong>DeepSeek Harness</strong> · hosts tools and agent presets</span><span data-lang="zh" hidden>🧰 <strong>DeepSeek Harness</strong> · 承载工具与智能体预设</span></li>
+<li><span data-lang="en">🔌 <strong>Plugin</strong> · six tools + one command line · <mark>lycs-aiaa5050-llm-self-prediction 0.12.7</mark></span><span data-lang="zh" hidden>🔌 <strong>插件</strong> · 六工具 + 一个命令行 · <mark>lycs-aiaa5050-llm-self-prediction 0.12.7</mark></span></li>
+<li><span data-lang="en">♻️ <strong>One folder</strong> · a run reads one folder · an existing folder is <u>revised</u></span><span data-lang="zh" hidden>♻️ <strong>一个目录</strong> · 一次运行只用一个目录 · 已有目录会被<u>修订</u></span></li>
 </ul>
 <h2><span data-lang="en">The six tools</span><span data-lang="zh" hidden>六个工具</span></h2>
 <table>
@@ -54,23 +53,25 @@
 </table>
 <h2><span data-lang="en">Agent roles</span><span data-lang="zh" hidden>智能体角色</span></h2>
 <div class="cards">
-<div class="card"><span class="card-icon">🧭</span><strong><span data-lang="en">Planner</span><span data-lang="zh" hidden>规划者</span></strong><span><span data-lang="en">Reads the design. Writes the task list.</span><span data-lang="zh" hidden>读设计。写任务清单。</span></span></div>
-<div class="card"><span class="card-icon">🛠️</span><strong><span data-lang="en">Operator</span><span data-lang="zh" hidden>操作者</span></strong><span><span data-lang="en">Runs the conditions. Keeps each raw reply.</span><span data-lang="zh" hidden>运行各条件。保存每次原始回复。</span></span></div>
-<div class="card"><span class="card-icon">🔍</span><strong><span data-lang="en">Reviewer</span><span data-lang="zh" hidden>审阅者</span></strong><span><span data-lang="en">Checks the report against the records. States the defects.</span><span data-lang="zh" hidden>把报告与记录对照。指出缺陷。</span></span></div>
+<div class="card"><span class="card-icon">🧭</span><strong><span data-lang="en">Planner</span><span data-lang="zh" hidden>规划者</span></strong><span><span data-lang="en">Reads the design · writes the task list</span><span data-lang="zh" hidden>读设计 · 写任务清单</span></span></div>
+<div class="card"><span class="card-icon">🛠️</span><strong><span data-lang="en">Operator</span><span data-lang="zh" hidden>操作者</span></strong><span><span data-lang="en">Runs the conditions · keeps each raw reply</span><span data-lang="zh" hidden>运行各条件 · 保存每次原始回复</span></span></div>
+<div class="card"><span class="card-icon">🔍</span><strong><span data-lang="en">Reviewer</span><span data-lang="zh" hidden>审阅者</span></strong><span><span data-lang="en">Checks the report against the records · states the defects</span><span data-lang="zh" hidden>把报告与记录对照 · 指出缺陷</span></span></div>
 </div>
-<p><span data-lang="en">Each role has one preset. A preset holds a system prompt, a tool allow list, and an output contract. The preset is data, so the run records its version.</span><span data-lang="zh" hidden>每个角色一个预设。预设包含系统提示词、工具白名单和输出契约。预设是数据，因此运行会记录其版本。</span></p>
+<ul>
+<li><span data-lang="en">📦 <strong>Preset</strong> · system prompt + tool allow list + output contract · <em>data, so the run records its version</em></span><span data-lang="zh" hidden>📦 <strong>预设</strong> · 系统提示词 + 工具白名单 + 输出契约 · <em>它只是数据，运行会记录版本</em></span></li>
+</ul>
 <h2><span data-lang="en">Providers</span><span data-lang="zh" hidden>提供方</span></h2>
 <ul>
-<li><span data-lang="en">🌐 Each model answers through an OpenAI-compatible chat endpoint.</span><span data-lang="zh" hidden>🌐 每个模型通过兼容 OpenAI 的对话接口作答。</span></li>
-<li><span data-lang="en">📡 The <code class="term condition-actual">actual</code> condition sets logprobs and top_logprobs.</span><span data-lang="zh" hidden>📡 <code class="term condition-actual">actual</code> 条件设置 logprobs 与 top_logprobs。</span></li>
-<li><span data-lang="en">🚫 The <code class="term condition-self">self</code> conditions send no log-probability parameter.</span><span data-lang="zh" hidden>🚫 <code class="term condition-self">self</code> 条件不发送任何对数概率参数。</span></li>
-<li><span data-lang="en">🔁 A model that reports one token only is marked and warned.</span><span data-lang="zh" hidden>🔁 只报告一个词元的模型会被标记并警告。</span></li>
+<li><span data-lang="en">🌐 <strong>Endpoint</strong> · OpenAI-compatible chat route</span><span data-lang="zh" hidden>🌐 <strong>接口</strong> · 兼容 OpenAI 的对话路由</span></li>
+<li><span data-lang="en">📡 <code class="term condition-actual">actual</code> · sets <code>logprobs</code> + <code>top_logprobs</code></span><span data-lang="zh" hidden>📡 <code class="term condition-actual">actual</code> · 设置 <code>logprobs</code> + <code>top_logprobs</code></span></li>
+<li><span data-lang="en">🚫 <code class="term condition-self">self</code> · sends <u>no</u> log-probability parameter</span><span data-lang="zh" hidden>🚫 <code class="term condition-self">self</code> · <u>不发送</u>任何对数概率参数</span></li>
+<li><span data-lang="en">🔁 <strong>One entry</strong> · a model that reports one token only is marked and warned</span><span data-lang="zh" hidden>🔁 <strong>单条</strong> · 只报一个词元的模型被标记并警告</span></li>
 </ul>
 <h2><span data-lang="en">This run</span><span data-lang="zh" hidden>本次运行</span></h2>
 <table>
 <thead><tr><th><span data-lang="en">📌 Item</span><span data-lang="zh" hidden>📌 项目</span></th><th><span data-lang="en">📊 Value</span><span data-lang="zh" hidden>📊 值</span></th></tr></thead>
 <tbody>
-<tr><td>Plugin</td><td><code>lycs-aiaa5050-llm-self-prediction 0.12.6</code></td></tr>
+<tr><td>Plugin</td><td><code>lycs-aiaa5050-llm-self-prediction 0.12.7</code></td></tr>
 <tr><td>Node.js</td><td><code>v26.13.0</code> on <code>win32 x64</code></td></tr>
 <tr><td>Started</td><td><code>2026-11-29T06:58:32.887Z</code></td></tr>
 <tr><td>Finished</td><td><code>2026-11-29T07:03:45.044Z</code></td></tr>
@@ -91,16 +92,16 @@
   demos/              this website</code></pre>
 <h2><span data-lang="en">Commands</span><span data-lang="zh" hidden>命令</span></h2>
 <pre><code>node lib/cli.js env
-node lib/cli.js run --providers=huggingface --repetitions=8
-node lib/cli.js run --providers=huggingface --folder=20261128T195348Z_fe334a
-node lib/cli.js rename --session=20261128T195348Z_fe334a
-node lib/cli.js report --session=20261128T195348Z_fe334a
-npm run publish</code></pre>
+node lib/cli.js run --folder=<xid> --repetitions=8
+node lib/cli.js status
+node lib/cli.js report --session=<xid>
+node lib/cli.js demos --session=<xid>
+node lib/cli.js rename --session=<xid></code></pre>
 
 </main>
 <footer class="page-footer">
   <div class="footer-inner">
-    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.6. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.6 生成。随机种子 20260815。</span></p>
+    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.12.7. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.12.7 生成。随机种子 20260815。</span></p>
     <p><span data-lang="en">Tolerance 0.050 nats. Every number comes from the run directory.</span><span data-lang="zh" hidden>容差 0.050 nat。每个数字都来自运行目录。</span></p>
   </div>
 </footer>
