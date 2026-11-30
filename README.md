@@ -282,6 +282,22 @@ The prose follows ASD-STE100 non-strict mode with an academic US English fallbac
 Simplified Technical Chinese non-strict mode with a 白话文 fallback. Each page states one point in
 one short sentence, and a list replaces a paragraph where a list reads faster.
 
+### Editorial rules
+
+The website serves two readers at the same time. A human reader has a weak technical background
+and little time. An agent reader inspects every technical detail. The rules below keep both
+readers inside one page.
+
+- One line per idea. A bullet replaces a paragraph whenever a bullet reads faster.
+- An emoji prefix marks the subject of a line, so a reader scans the left edge only.
+- A bold word marks the key term, an underline marks the claim, and an italic word marks the
+  caveat or the rule that turns the claim.
+- `mark` highlights a number that the reader must remember.
+- A color marks one condition and one hypothesis. A chip carries that color into every statistics
+  table, and a legend repeats the mapping above each table.
+- A struck word marks the reading that the run does not support.
+- A table carries every number. A sentence carries no number that a table already holds.
+
 A page change reaches a completed run. The command `node lib/cli.js demos <xid>` reads the
 recorded metrics, records, and environment of the run, and it writes the seven pages again from
 the current templates.

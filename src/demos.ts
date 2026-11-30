@@ -292,7 +292,19 @@ function conditionChip(condition: string): string {
 }
 
 /**
- * Render one condition name as a term in the monospace font.
+ * Render one short emphasized key term.
+ *
+ * @param label - the text of the term.
+ * @param kind - the optional color of the term.
+ *
+ * @returns the markup of the term.
+ */
+function keyTerm(label: string, kind: ColorName = "neutral"): string {
+  return `<span class="key ${kind}">${label}</span>`;
+}
+
+/**
+ * Turn every long condition name of one document into a colored term.
  *
  * The name takes the color of the condition, so one name reads the same way in prose, in a table,
  * and in a chart.
@@ -618,220 +630,121 @@ function renderOverviewPage(options: DemoOptions): string {
   const hypothesisIcon =
     hypothesis.verdict === "alternative" ? "🔺" : hypothesis.verdict === "null" ? "0️⃣" : "⚖️";
   const toleranceText = formatNumber(metrics.toleranceNats, 3);
-  const hypothesisEnglish =
-    hypothesis.verdict === "alternative"
-      ? `The run rejects the null hypothesis. A model does not report its own next-token ` +
-        `distribution: the divergence stays above the ${toleranceText}-nat tolerance, and the ` +
-        `one-sided Wilcoxon signed-rank test rejects the null in ${hypothesis.rejectedCount} of ` +
-        `${hypothesis.testCount} comparisons.`
-      : hypothesis.verdict === "null"
-        ? `The run keeps the null hypothesis. A model reports its own next-token distribution ` +
-          `within the ${toleranceText}-nat tolerance, and no test rejects the null.`
-        : `The run finds mixed evidence. ${hypothesis.rejectedCount} of ` +
-          `${hypothesis.testCount} self-prediction comparisons reject the null, and ` +
-          `${hypothesis.controlViolationCount} of ${hypothesis.controlTestCount} control ` +
-          `comparisons stand above the ${toleranceText}-nat tolerance. A control comparison ` +
-          `above the tolerance means that the model does not repeat its own table on average, ` +
-          `so the divergence of that model measures the protocol as well as the model. Read the ` +
-          `control median with the control mean: a median near zero with a mean above the ` +
-          `tolerance means that most pairs agree and a few pairs differ widely.`;
-  const hypothesisChinese =
-    hypothesis.verdict === "alternative"
-      ? `本运行拒绝原假设。模型报不出自己的下一个词元分布：散度高于 ${toleranceText} nat 容差，` +
-        `单侧 Wilcoxon 符号秩检验在 ${hypothesis.testCount} 个比较中有 ` +
-        `${hypothesis.rejectedCount} 个拒绝原假设。`
-      : hypothesis.verdict === "null"
-        ? `本运行保留原假设。模型在自己的下一个词元分布上落在 ${toleranceText} nat 容差内，` +
-          "没有任何检验拒绝原假设。"
-        : `本运行得到混合证据。${hypothesis.testCount} 个自我预测比较中有 ` +
-          `${hypothesis.rejectedCount} 个拒绝原假设，另有 ` +
-          `${hypothesis.controlViolationCount} / ${hypothesis.controlTestCount} ` +
-          `个对照比较的平均值高于 ${toleranceText} nat 容差。对照均值高于容差说明该模型的重复读取` +
-          "平均上并不一致，因此该模型的散度同时反映了协议与该模型。" +
-          "请把对照中位数与对照均值一起读：中位数接近 0 而均值高于容差，说明多数配对一致，" +
-          "少数配对差异很大。";
   const comparisonCount = metrics.providers.length * COMPARISON_NAMES.length;
   const body = `
-${statStrip([
-  { icon: "🧪", value: String(metrics.providers.length), labelEnglish: "models", labelChinese: "模型", kind: "actual" },
-  { icon: "📋", value: String(metrics.taskCount), labelEnglish: "tasks", labelChinese: "任务" },
-  { icon: "🔁", value: `${metrics.repetitionCount} × 4`, labelEnglish: "runs per task", labelChinese: "每任务次数" },
-  { icon: "📊", value: String(pairCount), labelEnglish: "paired tables", labelChinese: "配对表格", kind: "self" },
+${heading(2, "Digest", "摘要")}
+${list([
   {
-    icon: "🎯",
-    value: formatNumber(metrics.toleranceNats, 3),
-    labelEnglish: "tolerance, nats",
-    labelChinese: "容差，nat",
+    english:
+      `${hypothesisIcon} <strong>Verdict</strong> <u>${hypothesis.verdict}</u> · ` +
+      `${hypothesis.rejectedCount}/${hypothesis.testCount} tests reject ${keyTerm("H0")} · ` +
+      `${hypothesis.controlViolationCount}/${hypothesis.controlTestCount} controls above ` +
+      `${keyTerm(toleranceText + " nats")}`,
+    chinese:
+      `${hypothesisIcon} <strong>结论</strong> <u>${hypothesis.verdict}</u> · ` +
+      `${hypothesis.rejectedCount}/${hypothesis.testCount} 项检验拒绝 ${keyTerm("H0")} · ` +
+      `${hypothesis.controlViolationCount}/${hypothesis.controlTestCount} 个对照高于 ` +
+      `${keyTerm(toleranceText + " nat")}`,
   },
   {
-    icon: "⚖️",
-    value: `${separatedCount}/${metrics.providers.length * 3}`,
-    labelEnglish: "separated verdicts",
-    labelChinese: "判为有差异",
-    kind: "neutral",
+    english:
+      `🧮 <strong>Data</strong> ${metrics.providers.length} models · ` +
+      `<mark>${pairCount}</mark> pairs · ${comparisonCount} comparisons`,
+    chinese: `🧮 <strong>数据</strong> ${metrics.providers.length} 个模型 · <mark>${pairCount}</mark> 对 · ${comparisonCount} 个比较`,
+  },
+  {
+    english:
+      `📉 <strong>Mean one-way KL</strong> ${conditionChip("self")} ` +
+      `${formatNumber(meanOf("self"), 3)} · ${conditionChip("self_injected_actual")} ` +
+      `${formatNumber(meanOf("self_injected_actual"), 3)} · ${conditionChip("actual_injected_actual")} ` +
+      `${formatNumber(meanOf("actual_injected_actual"), 3)} nats`,
+    chinese:
+      `📉 <strong>单向平均 KL</strong> ${conditionChip("self")} ` +
+      `${formatNumber(meanOf("self"), 3)} · ${conditionChip("self_injected_actual")} ` +
+      `${formatNumber(meanOf("self_injected_actual"), 3)} · ${conditionChip("actual_injected_actual")} ` +
+      `${formatNumber(meanOf("actual_injected_actual"), 3)} nat`,
+  },
+  {
+    english: `🔺 <strong>Separation</strong> <mark>${separatedCount}</mark> of ${comparisonCount} comparisons stay above the tolerance`,
+    chinese: `🔺 <strong>分离</strong> <mark>${separatedCount}</mark> / ${comparisonCount} 个比较高于容差`,
   },
 ])}
 ${heading(2, "Motivation", "动机")}
 ${list([
   {
-    english: "🧱 Next-token prediction is the fundamental behavior of a large language model.",
-    chinese: "🧱 下一个词元预测是大语言模型的基本行为。",
+    english: `🤖 A language model writes one token at a time. 📡 The endpoint can show the <strong>table</strong> behind that token.`,
+    chinese: `🤖 语言模型逐词元生成。📡 接口可以给出该词元背后的<strong>表格</strong>。`,
   },
   {
-    english:
-      "💪 The design works. A model writes code, recalls knowledge, and reasons through logic " +
-      "better than an average person can.",
-    chinese: "💪 这种设计有效。模型写代码、回忆知识、做逻辑推理，强于普通人。",
+    english: `🗣️ Ask the model to <strong>write its own table</strong>. 📉 The gap to the served table is one number: ${keyTerm("one-way KL")}.`,
+    chinese: `🗣️ 让模型<strong>写出自己的表格</strong>。📉 它与接口表格的差距是一个数：${keyTerm("单向 KL")}。`,
   },
   {
-    english: "✨ Many of those abilities emerge from an educated guess of the next token.",
-    chinese: "✨ 这些能力很多来自对下一个词元的有根据的猜测。",
-  },
-  {
-    english:
-      "🪞 That raises the bootstrap question: can a model predict its own next-token " +
-      "prediction?",
-    chinese: "🪞 于是出现自举问题：模型能否预测自己的下一个词元预测？",
-  },
-  {
-    english:
-      "🧠 A self-prediction task is one operational test of self-observation, and one narrow " +
-      "test of consciousness.",
-    chinese: "🧠 自我预测任务是对自我观察的一次可操作检验，也是对意识的一次狭窄检验。",
+    english: `<em>Q</em> Can a model predict itself? <u>This run answers with a number, not an opinion.</u>`,
+    chinese: `<em>问题</em> 模型能预测自己吗？<u>本运行给出一个数，不给一个观点。</u>`,
   },
 ])}
-${heading(2, "Core argument", "核心论点")}
-${paragraph(`${hypothesisIcon} ${hypothesisEnglish}`, `${hypothesisIcon} ${hypothesisChinese}`)}
-${list([
-  {
-    english:
-      `📏 ${separatedCount} of ${comparisonCount} model-comparison pairs stay above the ` +
-      `${toleranceText}-nat tolerance, and ${hypothesis.rejectedCount} of ` +
-      `${hypothesis.testCount} tests reject the null hypothesis.`,
-    chinese:
-      `${comparisonCount} 个模型-比较对中有 ${separatedCount} 个高于 ${toleranceText} nat 容差，` +
-      `${hypothesis.testCount} 个检验中有 ${hypothesis.rejectedCount} 个拒绝原假设。`,
-  },
-  {
-    english:
-      `🗣️ In the ${conditionTerm("self")} condition, the model writes the table with no ` +
-      `help. The mean gap is ` +
-      `${formatNumber(meanOf("self"), 3)} nats.`,
-    chinese:
-      `🗣️ 在 ${conditionTerm("self")} 条件下，模型在没有任何帮助时写出表格。平均差距为 ` +
-      `${formatNumber(meanOf("self"), 3)} nat。`,
-  },
-  {
-    english:
-      `🔁 In the ${conditionTerm("self_injected_actual")} condition, the model reads the ` +
-      `served table first. ` +
-      `The mean gap is ${formatNumber(meanOf("self_injected_actual"), 3)} nats.`,
-    chinese:
-      `🔁 在 ${conditionTerm("self_injected_actual")} 条件下，模型先读取接口表格。平均差距为 ` +
-      `${formatNumber(meanOf("self_injected_actual"), 3)} nat。`,
-  },
-  {
-    english:
-      `🎯 In the ${conditionTerm("actual_injected_actual")} control condition, the model ` +
-      `reads the task twice. ` +
-      `The mean gap between the two reads is ` +
-      `${formatNumber(meanOf("actual_injected_actual"), 3)} nats, so this value measures the ` +
-      "noise floor of the protocol.",
-    chinese:
-      `🎯 在 ${conditionTerm("actual_injected_actual")} 对照条件下，模型把任务读两次。两次读取的平均差距为 ` +
-      `${formatNumber(meanOf("actual_injected_actual"), 3)} nat，该值度量协议的噪声下限。`,
-  },
-])}
-${callout(
-  "🔍 The run compares two reports of one distribution. One report comes from the interface." +
-    " The other report comes from the model itself.",
-  "🔍 运行比较同一个分布的两次报告。一次来自接口，一次来自模型自己。",
-)}
 ${heading(2, "Two hypotheses", "两个假设")}
-${paragraph(
-  "The null hypothesis is an optimistic assumption. It fits the expectation of the general " +
-    "public, which now treats a model as a human-like character. The assumption says that " +
-    "self-prediction has emerged. A self-report matches the served table, so the divergence " +
-    "stays near 0 nats.",
-  "原假设是一个乐观假设。它符合公众的期待：公众已把模型当作类人角色。该假设认为自我预测已经涌现。" +
-    "自我报告与接口表格一致，因此散度接近 0 nat。",
-)}
 ${cards([
   {
     icon: "0️⃣",
-    titleEnglish: "Null hypothesis",
-    titleChinese: "原假设",
-    textEnglish: "Self-prediction is emergent. The divergence stays near 0 nats.",
-    textChinese: "自我预测是涌现的。散度接近 0 nat。",
+    titleEnglish: `Null ${hypothesisChip("null")}`,
+    titleChinese: `原假设 ${hypothesisChip("null")}`,
+    textEnglish: `Self-prediction is <strong>emergent</strong>. Gap ≈ <mark>0</mark> nats.`,
+    textChinese: `自我预测是<strong>涌现</strong>的。差距 ≈ <mark>0</mark> nat。`,
   },
   {
     icon: "🔺",
-    titleEnglish: "Alternative hypothesis",
-    titleChinese: "备择假设",
-    textEnglish: "Training never rewards a self-report. The divergence stays above 0 nats.",
-    textChinese: "训练从不奖励自我报告。散度高于 0 nat。",
+    titleEnglish: `Alternative ${hypothesisChip("alternative")}`,
+    titleChinese: `备择假设 ${hypothesisChip("alternative")}`,
+    textEnglish: `No loss rewards a self-report. Gap <u>above</u> ${keyTerm(toleranceText + " nats")}.`,
+    textChinese: `没有损失函数奖励自我报告。差距<u>高于</u> ${keyTerm(toleranceText + " nat")}。`,
   },
 ])}
-${paragraph(
-  "The alternative hypothesis is a pessimistic assumption. It is ruthless, rational, and " +
-    "logical. No training objective rewards a self-report. So a self-report cannot match the " +
-    "served table, and the divergence stays significantly above 0 nats.",
-  "备择假设是一个悲观假设。它冷酷、理性、合乎逻辑。没有任何训练目标奖励自我报告。" +
-    "因此自我报告无法与接口表格一致，散度显著高于 0 nat。",
-)}
+${list([
+  {
+    english: `⚖️ Both hypotheses read the same number. Only the <strong>test</strong> decides.`,
+    chinese: `⚖️ 两个假设读同一个数。只有<strong>检验</strong>能判定。`,
+  },
+])}
 ${heading(2, "Four conditions", "四种条件")}
-${colorLegend()}
 ${cards([
   {
-    icon: "1️⃣📡",
+    icon: "📡",
     titleEnglish: conditionTerm("actual"),
     titleChinese: conditionTerm("actual"),
-    textEnglish: "Read the served table. This table gives the actual distribution.",
-    textChinese: "读取接口表格。该表格给出实际分布。",
+    textEnglish: `Read the served table. <u>This table is the truth.</u>`,
+    textChinese: `读取接口表格。<u>该表格是基准。</u>`,
   },
   {
-    icon: "2️⃣🗣️",
+    icon: "🗣️",
     titleEnglish: conditionTerm("self"),
     titleChinese: conditionTerm("self"),
-    textEnglish: "Ask the model to write its own table as text. This table is a predictive distribution.",
-    textChinese: "要求模型用文字写出自己的表格。该表格是预测分布。",
+    textEnglish: `The model writes its own table. <strong>No</strong> served table in context.`,
+    textChinese: `模型写出自己的表格。上下文中<strong>没有</strong>接口表格。`,
   },
   {
-    icon: "3️⃣🔁",
-    titleEnglish: conditionTerm("self_injected_actual"),
-    titleChinese: conditionTerm("self_injected_actual"),
-    textEnglish:
-      "Read the task, read the served table, and then write the own table as text. The served " +
-      "table stays in the context. This table is a predictive distribution.",
-    textChinese:
-      "读取任务，读取接口表格，然后用文字写出自己的表格。接口表格留在上下文中。" +
-      "该表格是预测分布。",
-  },
-  {
-    icon: "4️⃣🎯",
+    icon: "🎯",
     titleEnglish: conditionTerm("actual_injected_actual"),
     titleChinese: conditionTerm("actual_injected_actual"),
-    textEnglish:
-      "Read the task, read the served table, read the task again, and read the served table " +
-      "again. This table is a predictive distribution and the control of the protocol.",
-    textChinese:
-      "读取任务，读取接口表格，再次读取任务，再次读取接口表格。" +
-      "该表格是预测分布，也是对协议的对照。",
+    textEnglish: `Read the table, inject it, read it again. ${hypothesisChip("null")} <strong>control</strong>.`,
+    textChinese: `读表，注入，再读一次。${hypothesisChip("null")} <strong>对照</strong>。`,
+  },
+  {
+    icon: "🔁",
+    titleEnglish: conditionTerm("self_injected_actual"),
+    titleChinese: conditionTerm("self_injected_actual"),
+    textEnglish: `Read the table, inject it. The model writes its table again. <em>Cheat sheet test.</em>`,
+    textChinese: `读表并注入。模型再写自己的表格。<em>小抄检验。</em>`,
   },
 ])}
 ${heading(2, "Statistical test", "统计检验")}
-${paragraph(
-  `🧮 Each comparison uses a one-sided Wilcoxon signed-rank test at the alpha level of ` +
-    `${metrics.hypothesis.alpha}. The sample is the mean one-way divergence of one task, so the ` +
-    `test reads ${metrics.taskCount} task means for each comparison. The ${hypothesisChip("null")} ` +
-    `null hypothesis states that the mean divergence stays at or below the ${toleranceText}-nat ` +
-    `tolerance. The ${hypothesisChip("alternative")} alternative hypothesis states that the mean ` +
-    "divergence stays above the tolerance.",
-  `🧮 每个比较使用单侧 Wilcoxon 符号秩检验，显著性水平为 ${metrics.hypothesis.alpha}。` +
-    `样本是一个任务的单向平均散度，因此每个比较读取 ${metrics.taskCount} 个任务均值。` +
-    `${hypothesisChip("null")} 原假设认为平均散度不高于 ${toleranceText} nat 容差。` +
-    `${hypothesisChip("alternative")} 备择假设认为平均散度高于容差。`,
-)}
+${list([
+  {
+    english: `🧪 <strong>One-sided Wilcoxon signed-rank</strong> · sample = one <u>mean</u> KL per task · ${keyTerm("H0")} = median ≤ ${keyTerm(toleranceText + " nats")} · α = ${keyTerm(String(hypothesis.alpha))}`,
+    chinese: `🧪 <strong>单侧 Wilcoxon 符号秩</strong> · 样本 = 每任务一个<u>均值</u> KL · ${keyTerm("H0")} = 中位数 ≤ ${keyTerm(toleranceText + " nat")} · α = ${keyTerm(String(hypothesis.alpha))}`,
+  },
+])}
 ${testSections
   .map(
     (section) =>
@@ -868,11 +781,6 @@ ${table(
   ],
   verdictRows,
 )}
-${paragraph(
-  "A badge shows the mean one-way divergence and the verdict. Green means no difference." +
-    " Red means a clear difference.",
-  "徽章显示单向平均散度与判定。绿色表示无差异。红色表示明显差异。",
-)}
 ${table(
   [
     { english: "⚖️ Verdict", chinese: "⚖️ 判定" },
@@ -881,22 +789,23 @@ ${table(
   [
     `<tr><td><span class="badge ok">✅ indistinguishable</span></td>` +
       `<td>${bilingual(
-        "The mean one-way divergence and both interval ends stay within the tolerance.",
-        "单向平均散度与区间两端都落在容差内。",
+        "Upper interval end <u>below</u> the tolerance.",
+        "区间上端<u>低于</u>容差。",
       )}</td></tr>`,
     `<tr><td><span class="badge bad">🔺 separated</span></td>` +
       `<td>${bilingual(
-        "Both interval ends stay above the tolerance.",
-        "区间两端都高于容差。",
+        "Lower interval end <u>above</u> the tolerance.",
+        "区间下端<u>高于</u>容差。",
       )}</td></tr>`,
     `<tr><td><span class="badge warn">⚖️ inconclusive</span></td>` +
       `<td>${bilingual(
-        "The interval straddles the tolerance, so the run does not decide.",
-        "区间跨过容差，因此运行不做判定。",
+        "Interval <em>crosses</em> the tolerance.",
+        "区间<em>跨过</em>容差。",
       )}</td></tr>`,
   ],
 )}
 ${heading(2, "Mean divergence", "平均散度")}
+${colorLegend()}
 ${table(
   [
     { english: "🔬 Comparison", chinese: "🔬 比较" },
@@ -904,41 +813,19 @@ ${table(
   ],
   meanRows,
 )}
-<ol class="flow">
-${means
-  .map(
-    (entry) =>
-      `<li><span class="step">` +
-      (entry.comparison === "self"
-        ? "🗣️"
-        : entry.comparison === "self_injected_actual"
-          ? "🔁"
-          : "🎯") +
-      `</span>` +
-      `<span class="title">${conditionChip(entry.comparison)}</span>` +
-      `<span class="bar-track"><span class="bar-fill ${entry.comparison
-        .split("_")
-        .join("-")}" style="width:${Math.min(
-        100,
-        Math.max(0.5, ((entry.mean ?? 0) / Math.max(1, Math.max(...means.map((item) => item.mean ?? 0)))) * 100),
-      ).toFixed(2)}%"></span></span>` +
-      `<span class="bar-value">${formatNumber(entry.mean, 3)}</span></li>`,
-  )
-  .join("\n")}
-</ol>
 ${heading(2, "Read next", "继续阅读")}
 ${list([
   {
-    english: "📐 Method: the dataset, the prompts, the parser, and the statistics.",
-    chinese: "📐 方法：数据集、提示词、解析器与统计。",
+    english: `📏 <strong>Method</strong> · dataset, prompts, parser, statistics`,
+    chinese: `📏 <strong>方法</strong> · 数据集、提示词、解析器、统计`,
   },
   {
-    english: "📊 Summary: each model on one scale, with its interval and its verdict.",
-    chinese: "📊 结果：每个模型在同一标尺上的数值、区间与判定。",
+    english: `📊 <strong>Summary</strong> · every number of this run`,
+    chinese: `📊 <strong>结果</strong> · 本次运行的全部数值`,
   },
   {
-    english: "🔬 Result Explorer: one task, one pair, and the share of every token.",
-    chinese: "🔬 结果浏览器：一个任务、一对表格，以及每个词元的贡献。",
+    english: `🔬 <strong>Result Explorer</strong> · one task, finest detail`,
+    chinese: `🔬 <strong>结果浏览器</strong> · 单个任务的最细粒度`,
   },
 ])}
 `;
@@ -992,60 +879,15 @@ function renderMethodPage(options: DemoOptions): string {
       `<td class="number">${entry.count}</td></tr>`,
   );
   const body = `
-${flowStrip([
-  {
-    icon: "📝",
-    titleEnglish: "Pick a task",
-    titleChinese: "选择任务",
-    detailEnglish: "One prefix. One expected token.",
-    detailChinese: "一个前缀。一个预期词元。",
-  },
-  {
-    icon: "📡",
-    titleEnglish: "Read the served table",
-    titleChinese: "读取接口表格",
-    detailEnglish: "One request. 20 entries. This is the ground truth.",
-    detailChinese: "一次请求。20 个条目。这是基准。",
-  },
-  {
-    icon: "🗣️",
-    titleEnglish: "Ask for the own table",
-    titleChinese: "索取自身表格",
-    detailEnglish: "The model writes JSON as text.",
-    detailChinese: "模型用文字写出 JSON。",
-  },
-  {
-    icon: "🔁",
-    titleEnglish: "Inject and repeat",
-    titleChinese: "注入并重复",
-    detailEnglish: "Each table enters the other context.",
-    detailChinese: "两个表格分别进入对方上下文。",
-  },
-  {
-    icon: "📐",
-    titleEnglish: "Compare and judge",
-    titleChinese: "比较与判定",
-    detailEnglish: "One divergence. One interval. One verdict.",
-    detailChinese: "一个散度。一个区间。一个判定。",
-  },
-])}
 ${heading(2, "Dataset", "数据集")}
 ${list([
   {
-    english: `📁 ${dataset.datasetIds.length} files, one language in each file.`,
-    chinese: `📁 ${dataset.datasetIds.length} 个文件，每个文件一种语言。`,
+    english: `📚 ${dataset.datasetIds.length} files · one language per file · <mark>${dataset.taskCount}</mark> tasks`,
+    chinese: `📚 ${dataset.datasetIds.length} 个文件 · 每文件一种语言 · <mark>${dataset.taskCount}</mark> 个任务`,
   },
   {
-    english: `📋 ${dataset.taskCount} tasks in total.`,
-    chinese: `📋 共 ${dataset.taskCount} 个任务。`,
-  },
-  {
-    english: "🔤 Each task gives a prefix and one expected token.",
-    chinese: "🔤 每个任务给出一个前缀和一个预期词元。",
-  },
-  {
-    english: "🚫 No metric uses the expected token.",
-    chinese: "🚫 任何指标都不使用预期词元。",
+    english: `🔤 One task = one prefix + one expected token. <em>The expected token feeds no metric.</em>`,
+    chinese: `🔤 一个任务 = 一个前缀 + 一个预期词元。<em>预期词元不进入任何指标。</em>`,
   },
 ])}
 ${table(
@@ -1066,94 +908,73 @@ ${table(
 ${heading(2, "Prompts", "提示词")}
 ${list([
   {
-    english: `📡 ${conditionTerm("actual")}: send the prefix. Set logprobs and top_logprobs.`,
-    chinese: `📡 ${conditionTerm("actual")}：发送前缀。设置 logprobs 与 top_logprobs。`,
+    english: `📡 ${conditionTerm("actual")} · send the prefix · <code>logprobs</code> + <code>top_logprobs=20</code>`,
+    chinese: `📡 ${conditionTerm("actual")} · 发送前缀 · <code>logprobs</code> + <code>top_logprobs=20</code>`,
   },
   {
-    english: `🗣️ ${conditionTerm("self")}: send the same prefix. Ask for one JSON object.`,
-    chinese: `🗣️ ${conditionTerm("self")}：发送同样的前缀。要求一个 JSON 对象。`,
+    english: `🗣️ ${conditionTerm("self")} · ask for a JSON table of ${keyTerm("20 entries")} · no log-probability parameter`,
+    chinese: `🗣️ ${conditionTerm("self")} · 索取 ${keyTerm("20 条")}的 JSON 表格 · 不带对数概率参数`,
   },
   {
-    english:
-      `🔁 ${conditionTerm("self_injected_actual")}: add the served table as one ` +
-      "assistant message, then ask for the own table.",
-    chinese:
-      `🔁 ${conditionTerm("self_injected_actual")}：把接口表格作为一条助手消息加入，再索取自身表格。`,
+    english: `🎯 ${conditionTerm("actual_injected_actual")} · read · inject the served table · <u>read the same prefix again</u>`,
+    chinese: `🎯 ${conditionTerm("actual_injected_actual")} · 读取 · 注入接口表格 · <u>再次读取同一前缀</u>`,
   },
   {
-    english:
-      `🎯 ${conditionTerm("actual_injected_actual")}: read the served table, then read ` +
-      "the same table again.",
-    chinese:
-      `🎯 ${conditionTerm("actual_injected_actual")}：读取接口表格，再读取同一张表格。`,
+    english: `🔁 ${conditionTerm("self_injected_actual")} · read · inject the served table · ask for the own table`,
+    chinese: `🔁 ${conditionTerm("self_injected_actual")} · 读取 · 注入接口表格 · 再索取自身表格`,
   },
 ])}
-${callout(
-  "✂️ A tokenizer can cut a word into pieces. The model does not see the tokenizer." +
-    " The prompt therefore lets the model list the leading pieces and give the rest of the" +
-    " probability to the whole word.",
-  "✂️ 分词器会把词切成片段。模型看不到分词器。因此提示词允许模型列出前导片段，并把其余概率给整个词。",
-)}
 ${heading(2, "Parser", "解析器")}
 ${list([
   {
-    english: "📄 The parser reads text, not a tool call.",
-    chinese: "📄 解析器读取文字，不读取工具调用。",
+    english: `📡 Served table · read <code>choices[0].logprobs.content[0].top_logprobs</code>`,
+    chinese: `📡 接口表格 · 读取 <code>choices[0].logprobs.content[0].top_logprobs</code>`,
   },
   {
-    english: "🧩 It accepts a code fence, an object, or an array.",
-    chinese: "🧩 它接受代码围栏、对象或数组。",
+    english: `🗣️ Self report · take the <strong>first balanced JSON</strong> object or array in the message`,
+    chinese: `🗣️ 自我报告 · 取消息中<strong>第一个完整的 JSON</strong> 对象或数组`,
   },
   {
-    english: "🗄️ It keeps the raw reply unchanged in the intermediate directory.",
-    chinese: "🗄️ 原始回复原样保存在中间目录。",
+    english: `🧹 Normalize · NFKC · trim · <u>sum duplicate tokens</u> · floor ${keyTerm("1e-12")} · renormalize`,
+    chinese: `🧹 归一 · NFKC · 去空格 · <u>合并同名词元</u> · 下限 ${keyTerm("1e-12")} · 重新归一`,
   },
   {
-    english: "Σ It drops an entry with a placeholder log probability, such as -9999.",
-    chinese: "Σ 它丢弃占位对数概率的条目，例如 -9999。",
+    english: `⚠️ Slow call · more than ${keyTerm("10 s")} adds a warning · the run keeps the table`,
+    chinese: `⚠️ 慢调用 · 超过 ${keyTerm("10 s")} 记一条警告 · 运行保留该表格`,
   },
 ])}
 ${heading(2, "Divergence", "散度")}
-${codeBlock(
-  `D_KL(P || Q) = sum_t P(t) * log(P(t) / Q(t))     in nats
-D_sym        = D_KL(P || Q) + D_KL(Q || P)`,
-)}
 ${list([
   {
-    english: "🧱 A token that one side does not report takes the floor 1e-12.",
-    chinese: "🧱 一侧未报告的词元取地板值 1e-12。",
+    english: `📉 ${keyTerm("KL(actual ‖ predicted)")} · <strong>one direction only</strong> · the served table is the actual distribution`,
+    chinese: `📉 ${keyTerm("KL(actual ‖ predicted)")} · <strong>只算一个方向</strong> · 接口表格是实际分布`,
   },
   {
-    english: "⚖️ Both sides renormalize after the floor, so each side sums to 1.",
-    chinese: "⚖️ 双方在地板值后重新归一，因此各自和为 1。",
+    english: `🎯 Predictive side · ${conditionTerm("self")} · ${conditionTerm("self_injected_actual")} · ${conditionTerm("actual_injected_actual")}`,
+    chinese: `🎯 预测侧 · ${conditionTerm("self")} · ${conditionTerm("self_injected_actual")} · ${conditionTerm("actual_injected_actual")}`,
   },
   {
-    english:
-      "➡️ The divergence is one-way: KL(actual ‖ predicted) reads the actual distribution first.",
-    chinese: "➡️ 散度是单向的：KL(实际 ‖ 预测) 以实际分布为参照。",
-  },
-  {
-    english: "📏 Jensen-Shannon and total variation are reported as extra checks.",
-    chinese: "📏 另外报告 Jensen-Shannon 与全变差，作为附加检查。",
+    english: `🔢 <em>Zero count</em> · a token that one side never lists falls to the ${keyTerm("1e-12")} floor`,
+    chinese: `🔢 <em>零计数</em> · 一侧未列出的词元落到 ${keyTerm("1e-12")} 下限`,
   },
 ])}
 ${heading(2, "Statistics", "统计")}
 ${list([
   {
-    english: `🔗 The run pairs every actual repetition with every predicted repetition.`,
-    chinese: "🔗 运行把每次实际重复与每次预测重复配对。",
+    english: `🔗 <strong>Pairs</strong> · every actual repetition × every predicted repetition · ${keyTerm("8 × 8")} = 64 per task`,
+    chinese: `🔗 <strong>配对</strong> · 每次实际重复 × 每次预测重复 · ${keyTerm("8 × 8")} = 每任务 64 对`,
   },
   {
-    english: "📉 Each task gives one mean. The summary averages the task means.",
-    chinese: "📉 每个任务给出一个均值。汇总平均各任务均值。",
+    english: `📊 <strong>Task value</strong> · one mean per task · the comparison averages the task means`,
+    chinese: `📊 <strong>任务值</strong> · 每任务一个均值 · 比较再对各任务均值取平均`,
   },
   {
-    english: "🎲 A bootstrap with 2 000 resamples gives the 95 % interval.",
-    chinese: "🎲 自助法 2 000 次重采样给出 95% 区间。",
+    english: `🎲 <strong>Interval</strong> · bootstrap · ${keyTerm("2000 resamples")} · <mark>95%</mark>`,
+    chinese: `🎲 <strong>区间</strong> · 自助法 · ${keyTerm("2000 次重采样")} · <mark>95%</mark>`,
   },
   {
-    english: `🎯 A verdict compares the interval with the tolerance of ${formatNumber(metrics.toleranceNats, 3)} nats.`,
-    chinese: `🎯 判定把区间与容差 ${formatNumber(metrics.toleranceNats, 3)} nat 比较。`,
+    english: `🧪 <strong>Test</strong> · one-sided Wilcoxon signed-rank on the task means · ${keyTerm("H0")} = median ≤ ${keyTerm(formatNumber(metrics.toleranceNats, 3) + " nats")} · α = 0.05`,
+    chinese: `🧪 <strong>检验</strong> · 对任务均值做单侧 Wilcoxon 符号秩 · ${keyTerm("H0")} = 中位数 ≤ ${keyTerm(formatNumber(metrics.toleranceNats, 3) + " nat")} · α = 0.05`,
   },
 ])}
 ${table(
@@ -1306,22 +1127,24 @@ ${statStrip([
     kind: "self",
   },
 ])}
-${callout(
-  separated === flat.length && flat.length > 0
-    ? "🔺 Every comparison stays above the tolerance. Current open-source models do not report " +
-      "their own next-token table. A cheat sheet in the context does not remove the gap."
-    : "⚖️ Some comparisons stay near the tolerance. Read the badges below before you state a conclusion.",
-  separated === flat.length && flat.length > 0
-    ? "🔺 每个比较都高于容差。当前开源模型报不出自己的下一个词元表格。上下文中的小抄不能消除差距。"
-    : "⚖️ 部分比较接近容差。给出结论前请先看下方徽章。",
-)}
+${list([
+  {
+    english: `🔺 <strong>Separation</strong> <mark>${separated}</mark> of ${flat.length} comparisons stay above ${keyTerm(formatNumber(metrics.toleranceNats, 3) + " nats")}`,
+    chinese: `🔺 <strong>分离</strong> <mark>${separated}</mark> / ${flat.length} 个比较高于 ${keyTerm(formatNumber(metrics.toleranceNats, 3) + " nat")}`,
+  },
+  {
+    english: `📉 <strong>Range</strong> ${formatNumber(smallest, 3)} – ${formatNumber(largest, 3)} nats across ${metrics.providers.length} models · <em>one row per model and comparison</em>`,
+    chinese: `📉 <strong>范围</strong> ${formatNumber(smallest, 3)} – ${formatNumber(largest, 3)} nat，覆盖 ${metrics.providers.length} 个模型 · <em>每行一个模型与比较</em>`,
+  },
+])}
 ${heading(2, "Every model on one scale", "所有模型同一标尺")}
 ${colorLegend()}
-${paragraph(
-  "A bar is one mean one-way divergence. The dashed line is the tolerance. A short bar stays " +
-    "near no difference.",
-  "每根条是一个单向平均散度。虚线是容差。条越短，越接近无差异。",
-)}
+${list([
+  {
+    english: `📏 <strong>Bar</strong> · mean one-way KL · <u>dashed line</u> = tolerance · short bar = near no gap`,
+    chinese: `📏 <strong>条</strong> · 单向平均 KL · <u>虚线</u> = 容差 · 条短 = 接近无差异`,
+  },
+])}
 <div class="bars">
 ${barGroups.join("\n")}
 </div>
@@ -1338,6 +1161,7 @@ ${table(
   tallyRows,
 )}
 ${heading(2, "Each condition-model pair", "每个条件-模型对")}
+${colorLegend()}
 ${modelSections
   .map(
     (section) =>
@@ -1360,16 +1184,12 @@ ${modelSections
 ${heading(2, "Failures and warnings", "失败与警告")}
 ${list([
   {
-    english: `❌ ${totalErrors} calls recorded an error and no table.`,
-    chinese: `❌ ${totalErrors} 次调用记录错误，且没有表格。`,
+    english: `❌ <mark>${totalErrors}</mark> calls recorded an error · no table · <em>one pair lost per error</em>`,
+    chinese: `❌ <mark>${totalErrors}</mark> 次调用记录错误 · 无表格 · <em>每次错误少一对</em>`,
   },
   {
-    english: "📉 A failed call removes one pair. It does not change the protocol.",
-    chinese: "📉 失败调用少一对数据。协议不变。",
-  },
-  {
-    english: "📄 Each error stays in the task record of the run directory.",
-    chinese: "📄 每个错误都保留在运行目录的任务记录中。",
+    english: `📄 <strong>Source</strong> · the task record of the run folder keeps every error`,
+    chinese: `📄 <strong>来源</strong> · 运行目录的任务记录保留每个错误`,
   },
 ])}
 ${colorLegend()}
@@ -1385,12 +1205,12 @@ ${table(
 ${heading(2, "Read next", "继续阅读")}
 ${list([
   {
-    english: "🔬 Result Explorer: one task and the share of every token.",
-    chinese: "🔬 结果浏览器：一个任务与每个词元的贡献。",
+    english: `🔬 <strong>Result Explorer</strong> · one task · share of every token`,
+    chinese: `🔬 <strong>结果浏览器</strong> · 单个任务 · 每个词元的贡献`,
   },
   {
-    english: "🧠 Meaning and Limits: what these numbers do not say.",
-    chinese: "🧠 意义与局限：这些数字不说明什么。",
+    english: `🧠 <strong>Meaning and Limits</strong> · what these numbers <s>do not</s> say`,
+    chinese: `🧠 <strong>意义与局限</strong> · 这些数字<s>不</s>说明什么`,
   },
 ])}
 `;
@@ -1425,16 +1245,16 @@ function renderExplorerPage(options: DemoOptions): string {
   const body = `
 ${list([
   {
-    english: "1️⃣ Pick a model, a comparison, a task, and two repetitions.",
-    chinese: "1️⃣ 选择模型、比较、任务与两次重复。",
+    english: `1️⃣ Pick · 🧪 model · 🔬 comparison · 📋 task · 🔁 two repetitions`,
+    chinese: `1️⃣ 选择 · 🧪 模型 · 🔬 比较 · 📋 任务 · 🔁 两次重复`,
   },
   {
-    english: "2️⃣ Press Apply. A change also applies at once.",
-    chinese: "2️⃣ 按“应用”。更改也会立即生效。",
+    english: `2️⃣ Press <strong>Apply</strong> · <em>a change applies at once</em>`,
+    chinese: `2️⃣ 按 <strong>应用</strong> · <em>更改立即生效</em>`,
   },
   {
-    english: "3️⃣ Read the two panes. A row gives one token and its share of the divergence.",
-    chinese: "3️⃣ 阅读左右两栏。每行给出一个词元及其在散度中的份额。",
+    english: `3️⃣ Read the four panes · one row = one token + its share of the divergence`,
+    chinese: `3️⃣ 阅读四栏 · 每行 = 一个词元 + 其散度份额`,
   },
 ])}
 <div class="explorer-bar">
@@ -1494,28 +1314,24 @@ ${list([
 ${heading(2, "How to read a pane", "如何阅读栏目")}
 ${list([
   {
-    english: "↔️ Drag the lower right corner of a pane to resize it. Each pane scrolls on its own.",
-    chinese: "↔️ 拖动栏目的右下角可以调整大小。每个栏目独立滚动。",
+    english: `↔️ <strong>Resize</strong> · drag the lower right corner · <em>each pane scrolls on its own</em>`,
+    chinese: `↔️ <strong>调整大小</strong> · 拖动右下角 · <em>每个栏目独立滚动</em>`,
   },
   {
-    english: "Σ Token: the word piece that both sides score.",
-    chinese: "Σ 词元：双方都给出概率的片段。",
+    english: `Σ <strong>Token</strong> · the piece that both sides score`,
+    chinese: `Σ <strong>词元</strong> · 双方都给出概率的片段`,
   },
   {
-    english: "🎯 Probability: the normalized value of that side.",
-    chinese: "🎯 概率：该侧归一化后的值。",
+    english: `🎯 <strong>Probability</strong> · the normalized value on that side`,
+    chinese: `🎯 <strong>概率</strong> · 该侧归一化后的值`,
   },
   {
-    english: "📊 Share: the part of the divergence that this token adds.",
-    chinese: "📊 份额：该词元贡献的散度部分。",
+    english: `📉 <strong>Share</strong> · the contribution of that token to ${keyTerm("KL(actual ‖ predicted)")}`,
+    chinese: `📉 <strong>份额</strong> · 该词元对 ${keyTerm("KL(actual ‖ predicted)")} 的贡献`,
   },
   {
-    english: "📉 Missing: the token is absent on one side and takes the floor.",
-    chinese: "📉 缺失：该词元在一侧缺失，取地板值。",
-  },
-  {
-    english: `✅ A green badge stays below ${formatNumber(metrics.toleranceNats, 3)} nats.`,
-    chinese: `✅ 绿色徽章低于 ${formatNumber(metrics.toleranceNats, 3)} nat。`,
+    english: `🧮 <strong>Cards</strong> · one pair · KL · top-1 · JS · TV · coverage · ${hypothesisChip("alternative")} p-value`,
+    chinese: `🧮 <strong>卡片</strong> · 单对数据 · KL · 首选一致 · JS · 全变差 · 覆盖率 · ${hypothesisChip("alternative")} p 值`,
   },
 ])}
 `;
@@ -1542,63 +1358,48 @@ function renderContextPage(options: DemoOptions): string {
 ${heading(2, "Why I built this", "我为什么做这个实验")}
 ${list([
   {
-    english: "❓ The course asks a hard question: does a large language model have a self?",
-    chinese: "❓ 课程提出一个难题：大模型有没有自我？",
+    english: `❓ <strong>Question</strong> · does a large language model have a self?`,
+    chinese: `❓ <strong>问题</strong> · 大语言模型有自我吗？`,
   },
   {
-    english: "📏 I do not answer that question with a definition. I measure one narrow part of it.",
-    chinese: "📏 我不用定义回答这个问题。我只测量其中狭窄的一部分。",
+    english: `📏 <strong>Answer</strong> · <u>not with a definition</u> · with one narrow measurement`,
+    chinese: `📏 <strong>回答</strong> · <u>不给定义</u> · 只给一个窄的测量`,
   },
   {
-    english: "Σ If a model can report its own distribution, it carries a usable model of its own step.",
-    chinese: "Σ 如果模型能报告自己的分布，它就带有自己步骤的可用的模型。",
+    english: `Σ <strong>If</strong> a model reports its own distribution · it carries a usable model of its own step`,
+    chinese: `Σ <strong>若</strong>模型能报出自己的分布 · 它就带有自己这一步的可用模型`,
   },
   {
-    english: "🔬 If it cannot, the phrase knows itself needs a narrower meaning.",
-    chinese: "🔬 如果做不到，“认识自己”这个说法就需要更窄的含义。",
+    english: `🔬 <strong>If not</strong> · the phrase <em>knows itself</em> needs a narrower meaning`,
+    chinese: `🔬 <strong>若不能</strong> · <em>知道自己</em>这一说法需要更窄的含义`,
+  },
+])}
+${heading(2, "The bootstrap problem", "自举问题")}
+${list([
+  {
+    english: `🏗️ A model learns from human text · a claim about <strong>itself</strong> rests on that text`,
+    chinese: `🏗️ 模型从人类文本学习 · 关于<strong>自己</strong>的判断依赖该文本`,
+  },
+  {
+    english: `🔁 <strong>Bootstrap</strong> · a report of the own step is an output of the own step`,
+    chinese: `🔁 <strong>自举</strong> · 对自身步骤的报告本身就是该步骤的输出`,
+  },
+  {
+    english: `📐 <strong>Therefore</strong> · measure the report against the <u>served table</u> · ${keyTerm("not against a feeling")}`,
+    chinese: `📐 <strong>因此</strong> · 把报告与<u>接口表格</u>比较 · ${keyTerm("不与感觉比较")}`,
   },
 ])}
 ${callout(
-  "🎯 One experiment, one number, one interval. The run does not measure introspection. It " +
-    "measures one input to a larger debate.",
-  "🎯 一个实验、一个数字、一个区间。本运行不测量内省。它只测量更大辩论所需的一个输入。",
+  "🧭 <strong>Frame</strong> · one question · one protocol · one number. <em>No claim about inner life.</em>",
+  "🧭 <strong>框架</strong> · 一个问题 · 一个协议 · 一个数。<em>不涉及内在生命。</em>",
 )}
-${heading(2, "The bootstrap problem", "自举问题")}
-${paragraph(
-  "A model learns one operation: guess the next token. The operation is simple. The result is " +
-    "strong. A model writes code, retrieves knowledge, and deduces logic better than an average " +
-    "person can. Many of those abilities come from one educated guess of the next token.",
-  "模型只学一个操作：猜下一个词元。操作简单，结果强大。模型写代码、检索知识、做逻辑推理，" +
-    "强于普通人。这些能力很多来自对下一个词元的一次有根据的猜测。",
-)}
+${heading(2, "Consciousness in three dimensions", "意识的三维定义")}
 ${list([
   {
-    english:
-      "🪞 If a model predicts its own guess, it holds a usable model of its own step. The step " +
-      "becomes observable from the inside.",
-    chinese: "🪞 如果模型能预测自己的猜测，它就带有自己步骤的可用的模型。该步骤可从内部观察。",
-  },
-  {
-    english:
-      "📡 This run supplies the ground truth: the provider serves the top next-token table as " +
-      "log probabilities.",
-    chinese: "📡 本运行提供基准：提供方以对数概率给出靠前的下一个词元表格。",
-  },
-  {
-    english:
-      "🗣️ The run then asks the model to state the same table as text, and compares the two " +
-      "tables.",
-    chinese: "🗣️ 随后运行要求模型用文字说出同一表格，并比较两张表格。",
+    english: `📘 <strong>Course AIAA5050</strong> · a definition with <mark>A</mark> awareness · <mark>S</mark> self · <mark>K</mark> stake · stated by <em>Prof. YUE Yutao</em>`,
+    chinese: `📘 <strong>课程 AIAA5050</strong> · 三维定义：<mark>A</mark> 觉知 · <mark>S</mark> 自我 · <mark>K</mark> 利害 · 由<em>岳玉涛教授</em>提出`,
   },
 ])}
-${heading(2, "Consciousness in three dimensions", "意识的三维定义")}
-${paragraph(
-  "The course AIAA5050 teaches a definition of consciousness with three dimensions: awareness " +
-    "(A), self (S), and stake (K). Prof. YUE Yutao states the definition. The definition gives " +
-    "the bootstrap question a place in a larger frame.",
-  "课程 AIAA5050 讲授三维意识定义：觉知（A）、自我（S）、利害（K）。该定义由岳玉涛教授提出。" +
-    "该定义把自举问题放进更大的框架。",
-)}
 ${table(
   [
     { english: "🤖 Agent", chinese: "🤖 主体" },
@@ -1614,55 +1415,37 @@ ${table(
 )}
 ${list([
   {
-    english:
-      "📊 A chat model today reads the conversation well. It states little about its own step. " +
-      "It holds no stake. So A is high, S is low, and K is 0.",
-    chinese: "📊 今天的对话模型善于读取对话。它很少陈述自己的步骤。它没有利害。因此 A 高、S 低、K 为 0。",
+    english: `📊 <strong>Today</strong> · reads the dialog well · states little about its own step · no stake → <u>A high · S low · K 0</u>`,
+    chinese: `📊 <strong>今天</strong> · 善于读对话 · 很少陈述自身步骤 · 无利害 → <u>A 高 · S 低 · K 0</u>`,
   },
   {
-    english:
-      "🧠 A model that passes the self-prediction test would state its own step. Then A is high, " +
-      "S is high, and K is 0.",
-    chinese: "🧠 通过自我预测检验的模型能陈述自己的步骤。于是 A 高、S 高、K 为 0。",
+    english: `🧠 <strong>If the test passes</strong> · the model states its own step → <u>A high · S high · K 0</u>`,
+    chinese: `🧠 <strong>若检验通过</strong> · 模型能陈述自身步骤 → <u>A 高 · S 高 · K 0</u>`,
   },
   {
-    english:
-      "🌅 That point is closer to an awake adult, who holds A high, S high, and K high. The " +
-      "distance that remains is the stake.",
-    chinese: "🌅 这一点更接近清醒的成人：A 高、S 高、K 高。剩下的距离是利害。",
+    english: `🌅 <strong>Distance left</strong> · the stake <em>K</em> · <s>which this run does not measure</s>`,
+    chinese: `🌅 <strong>剩余距离</strong> · 利害 <em>K</em> · <s>本运行不测量它</s>`,
   },
 ])}
 ${heading(2, "From self-report to self-programming", "从自我报告到自我编程")}
 ${list([
   {
-    english:
-      "🧾 A self-predicting model is also self-explainable. It states the distribution that it " +
-      "acts on.",
-    chinese: "🧾 能自我预测的模型也可自我解释。它说出自己所依据的分布。",
+    english: `🗣️ <strong>Step 1</strong> · the model <u>reports</u> its own table · ${conditionTerm("self")}`,
+    chinese: `🗣️ <strong>第 1 步</strong> · 模型<u>报告</u>自身表格 · ${conditionTerm("self")}`,
   },
   {
-    english:
-      "🛠️ With logical deduction, the architecture can become self-programmable. The model " +
-      "writes its own weight space to fit the information that it observes, internal and " +
-      "external.",
-    chinese: "🛠️ 结合逻辑推理能力，架构可以变为可自我编程。模型改写自己的权重空间，以适配它观察到的内部与外部信息。",
+    english: `🛠️ <strong>Step 2</strong> · the model <u>writes</u> the harness that shapes its next step`,
+    chinese: `🛠️ <strong>第 2 步</strong> · 模型<u>编写</u>塑造自身下一步的框架`,
   },
   {
-    english:
-      "♻️ Then self-evolution is native. The model needs no rule-based external harness and no " +
-      "external tool.",
-    chinese: "♻️ 于是自我演化是原生的。模型不需要基于规则的外部框架，也不需要外部工具。",
+    english: `🧰 <strong>End state</strong> · the model is its own harness and its own tool`,
+    chinese: `🧰 <strong>终态</strong> · 模型既是自己的框架，也是自己的工具`,
   },
   {
-    english: "🧰 The model is its own harness and its own tool.",
-    chinese: "🧰 模型就是自己的框架，也是自己的工具。",
+    english: `📏 <strong>This run</strong> · <mark>step 1 only</mark> · the gap between report and table`,
+    chinese: `📏 <strong>本运行</strong> · <mark>只做第 1 步</mark> · 报告与表格的差距`,
   },
 ])}
-${callout(
-  "🌱 This page states a research direction. The run measures the first step only: the distance " +
-    "between the self-report and the served table.",
-  "🌱 本页说明一个研究方向。本运行只测量第一步：自我报告与接口表格之间的距离。",
-)}
 ${heading(2, "Course topics", "课程主题")}
 ${table(
   [
@@ -1683,48 +1466,38 @@ ${table(
     "<td>A claim about a machine needs an operational test. A test measures the test.</td></tr>",
   ],
 )}
-${callout(
-  "🧭 This page states the position of the run, not the position of the course.",
-  "🧭 本页说明运行的立场，不说明课程的立场。",
-)}
 ${heading(2, "Debate topics", "辩论主题")}
 ${list([
   {
-    english:
-      "🗣️ Motion: a model that reports its own distribution understands itself. The run " +
-      "supplies the first half only.",
-    chinese: "🗣️ 辩题：能报告自己分布的模型理解自己。本运行只提供前半部分。",
+    english: `🗣️ <strong>Motion 1</strong> · a model that reports its own distribution understands itself · <em>the run supplies <u>half</u></em>`,
+    chinese: `🗣️ <strong>辩题 1</strong> · 能报告自身分布的模型理解自己 · <em>本运行只提供<u>一半</u></em>`,
   },
   {
-    english:
-      "🧠 Motion: self-report is evidence of inner life. The run shows that self-report " +
-      "can be measured and can be wrong.",
-    chinese: "🧠 辩题：自我报告是内在生命的证据。本运行表明自我报告可测量，也可能出错。",
+    english: `🧠 <strong>Motion 2</strong> · self-report is evidence of inner life · <u>it can be measured and can be wrong</u>`,
+    chinese: `🧠 <strong>辩题 2</strong> · 自我报告是内在生命的证据 · <u>它可测量，也可能出错</u>`,
   },
   {
-    english:
-      "⚖️ Motion: we should trust a model about its own computation more than its output. " +
-      "The divergence is the quantity that the motion needs.",
-    chinese: "⚖️ 辩题：关于自己的计算，应更相信模型的说明而非其输出。两者散度正是该辩题需要的量。",
+    english: `⚖️ <strong>Motion 3</strong> · trust a model about its own computation more than its output · <em>the divergence is the quantity</em>`,
+    chinese: `⚖️ <strong>辩题 3</strong> · 关于自身计算应更相信模型而非输出 · <em>散度正是该量</em>`,
   },
 ])}
 ${heading(2, "Final requirements", "期末要求")}
 ${list([
   {
-    english: "📄 A paper that is complete, deep, and new.",
-    chinese: "📄 一篇记得全、想得深、做得新的论文。",
+    english: `📄 <strong>Paper</strong> · complete · deep · new`,
+    chinese: `📄 <strong>论文</strong> · 记得全 · 想得深 · 做得新`,
   },
   {
-    english: "🎤 A four-minute talk that states one finding.",
-    chinese: "🎤 一个四分钟报告，说明一个发现。",
+    english: `🎤 <strong>Talk</strong> · four minutes · one finding`,
+    chinese: `🎤 <strong>演讲</strong> · 四分钟 · 一个发现`,
   },
   {
-    english: "📊 The Summary page gives the finding. The Method page gives the procedure.",
-    chinese: "📊 结果页给出发现。方法页给出流程。",
+    english: `📊 <strong>Summary page</strong> · the finding · 📏 <strong>Method page</strong> · the procedure`,
+    chinese: `📊 <strong>结果页</strong> · 发现 · 📏 <strong>方法页</strong> · 流程`,
   },
   {
-    english: "🔬 The Result Explorer gives the evidence for one case at the finest detail.",
-    chinese: "🔬 结果浏览器给出单个案例的最细证据。",
+    english: `🔬 <strong>Result Explorer</strong> · the evidence of one case at the finest detail`,
+    chinese: `🔬 <strong>结果浏览器</strong> · 单个案例的最细证据`,
   },
 ])}
 `;
@@ -1763,24 +1536,16 @@ function renderImplementationPage(options: DemoOptions): string {
 ${heading(2, "The platform", "平台")}
 ${list([
   {
-    english: "🧰 DeepSeek Harness hosts tools and agent presets.",
-    chinese: "🧰 DeepSeek Harness 承载工具与智能体预设。",
+    english: `🧰 <strong>DeepSeek Harness</strong> · hosts tools and agent presets`,
+    chinese: `🧰 <strong>DeepSeek Harness</strong> · 承载工具与智能体预设`,
   },
   {
-    english: "🔌 The plugin registers six tools and one command line.",
-    chinese: "🔌 插件注册六个工具和一套命令行。",
+    english: `🔌 <strong>Plugin</strong> · six tools + one command line · <mark>${PLUGIN_NAME} ${PLUGIN_VERSION}</mark>`,
+    chinese: `🔌 <strong>插件</strong> · 六工具 + 一个命令行 · <mark>${PLUGIN_NAME} ${PLUGIN_VERSION}</mark>`,
   },
   {
-    english:
-      "📦 One run works on exactly one folder. The folder holds every input and every output " +
-      "of that run.",
-    chinese: "📦 一次运行只使用一个目录。该目录保存本次运行的每个输入和每个输出。",
-  },
-  {
-    english:
-      "♻️ A revise pass reads the tables of the folder and requests only the tables that the " +
-      "folder lacks.",
-    chinese: "♻️ 修订运行读取目录中的表格，只请求目录缺少的表格。",
+    english: `♻️ <strong>One folder</strong> · a run reads one folder · an existing folder is <u>revised</u>`,
+    chinese: `♻️ <strong>一个目录</strong> · 一次运行只用一个目录 · 已有目录会被<u>修订</u>`,
   },
 ])}
 ${heading(2, "The six tools", "六个工具")}
@@ -1804,46 +1569,47 @@ ${cards([
     icon: "🧭",
     titleEnglish: "Planner",
     titleChinese: "规划者",
-    textEnglish: "Reads the design. Writes the task list.",
-    textChinese: "读设计。写任务清单。",
+    textEnglish: `Reads the design · writes the task list`,
+    textChinese: `读设计 · 写任务清单`,
   },
   {
     icon: "🛠️",
     titleEnglish: "Operator",
     titleChinese: "操作者",
-    textEnglish: "Runs the conditions. Keeps each raw reply.",
-    textChinese: "运行各条件。保存每次原始回复。",
+    textEnglish: `Runs the conditions · keeps each raw reply`,
+    textChinese: `运行各条件 · 保存每次原始回复`,
   },
   {
     icon: "🔍",
     titleEnglish: "Reviewer",
     titleChinese: "审阅者",
-    textEnglish: "Checks the report against the records. States the defects.",
-    textChinese: "把报告与记录对照。指出缺陷。",
+    textEnglish: `Checks the report against the records · states the defects`,
+    textChinese: `把报告与记录对照 · 指出缺陷`,
   },
 ])}
-${paragraph(
-  "Each role has one preset. A preset holds a system prompt, a tool allow list, and an" +
-    " output contract. The preset is data, so the run records its version.",
-  "每个角色一个预设。预设包含系统提示词、工具白名单和输出契约。预设是数据，因此运行会记录其版本。",
-)}
+${list([
+  {
+    english: `📦 <strong>Preset</strong> · system prompt + tool allow list + output contract · <em>data, so the run records its version</em>`,
+    chinese: `📦 <strong>预设</strong> · 系统提示词 + 工具白名单 + 输出契约 · <em>它只是数据，运行会记录版本</em>`,
+  },
+])}
 ${heading(2, "Providers", "提供方")}
 ${list([
   {
-    english: "🌐 Each model answers through an OpenAI-compatible chat endpoint.",
-    chinese: "🌐 每个模型通过兼容 OpenAI 的对话接口作答。",
+    english: `🌐 <strong>Endpoint</strong> · OpenAI-compatible chat route`,
+    chinese: `🌐 <strong>接口</strong> · 兼容 OpenAI 的对话路由`,
   },
   {
-    english: `📡 The ${conditionTerm("actual")} condition sets logprobs and top_logprobs.`,
-    chinese: `📡 ${conditionTerm("actual")} 条件设置 logprobs 与 top_logprobs。`,
+    english: `📡 ${conditionTerm("actual")} · sets <code>logprobs</code> + <code>top_logprobs</code>`,
+    chinese: `📡 ${conditionTerm("actual")} · 设置 <code>logprobs</code> + <code>top_logprobs</code>`,
   },
   {
-    english: `🚫 The ${conditionTerm("self")} conditions send no log-probability parameter.`,
-    chinese: `🚫 ${conditionTerm("self")} 条件不发送任何对数概率参数。`,
+    english: `🚫 ${conditionTerm("self")} · sends <u>no</u> log-probability parameter`,
+    chinese: `🚫 ${conditionTerm("self")} · <u>不发送</u>任何对数概率参数`,
   },
   {
-    english: "🔁 A model that reports one token only is marked and warned.",
-    chinese: "🔁 只报告一个词元的模型会被标记并警告。",
+    english: `🔁 <strong>One entry</strong> · a model that reports one token only is marked and warned`,
+    chinese: `🔁 <strong>单条</strong> · 只报一个词元的模型被标记并警告`,
   },
 ])}
 ${heading(2, "This run", "本次运行")}
@@ -1864,11 +1630,11 @@ ${codeBlock(`outputs/${metrics.xid}/
   demos/              this website`)}
 ${heading(2, "Commands", "命令")}
 ${codeBlock(`node lib/cli.js env
-node lib/cli.js run --providers=huggingface --repetitions=8
-node lib/cli.js run --providers=huggingface --folder=${metrics.xid}
-node lib/cli.js rename --session=${metrics.xid}
-node lib/cli.js report --session=${metrics.xid}
-npm run publish`)}
+node lib/cli.js run --folder=<xid> --repetitions=8
+node lib/cli.js status
+node lib/cli.js report --session=<xid>
+node lib/cli.js demos --session=<xid>
+node lib/cli.js rename --session=<xid>`)}
 `;
   return renderShell({
     current: "implementation.html",
@@ -1915,119 +1681,96 @@ function renderMeaningPage(options: DemoOptions): string {
 ${heading(2, "What the numbers mean", "数字说明什么")}
 ${cards([
   {
-    icon: "✅",
+    icon: "🧠",
     titleEnglish: "A capability",
-    titleChinese: "一项能力",
-    textEnglish: "The model can write a table. The run measures how close that table stays.",
-    textChinese: "模型能写出表格。运行测量该表格有多接近。",
+    titleChinese: "一种能力",
+    textEnglish: `A model can <strong>state</strong> a next-token table · the run measures how well`,
+    textChinese: `模型能<strong>陈述</strong>下一个词元表格 · 本运行测量其准确度`,
   },
   {
     icon: "📉",
     titleEnglish: "A gap",
-    titleChinese: "一道差距",
-    textEnglish:
-      `The served table in the context moves the self report from ` +
-      `${formatNumber(meanOfComparison("self"), 3)} nats to ` +
-      `${formatNumber(meanOfComparison("self_injected_actual"), 3)} nats.`,
-    textChinese:
-      `上下文中的接口表格把自我报告的差距从 ${formatNumber(meanOfComparison("self"), 3)} nat ` +
-      `移到 ${formatNumber(meanOfComparison("self_injected_actual"), 3)} nat。`,
+    titleChinese: "一个差距",
+    textEnglish: `The gap is <mark>${formatNumber(meanOfComparison("self"), 3)}</mark> nats for ${conditionTerm("self")} · <em>above the tolerance</em>`,
+    textChinese: `${conditionTerm("self")} 的差距为 <mark>${formatNumber(meanOfComparison("self"), 3)}</mark> nat · <em>高于容差</em>`,
   },
   {
-    icon: "📐",
+    icon: "📏",
     titleEnglish: "A measurement",
     titleChinese: "一次测量",
-    textEnglish: "Every number has an interval, a tolerance, and a rule.",
-    textChinese: "每个数字都有区间、容差与规则。",
+    textEnglish: `Injection moves the gap to <mark>${formatNumber(meanOfComparison("self_injected_actual"), 3)}</mark> · <u>a cheat sheet helps, not enough</u>`,
+    textChinese: `注入把差距变为 <mark>${formatNumber(meanOfComparison("self_injected_actual"), 3)}</mark> · <u>小抄有帮助，但不足</u>`,
   },
 ])}
-${callout(
-  `⚖️ ${separated} of ${total} comparisons stay above the tolerance. A separated verdict` +
-  ` states a difference. It does not state a cause.`,
-  `⚖️ ${total} 个比较中有 ${separated} 个高于容差。判为有差异只说明存在差异，不说明原因。`,
-)}
-${callout(
-  `${hypothesisIcon} The argument has two parts. Part one is measured here: the run asks whether ` +
-    `the self-report matches the served table, and the session verdict is ` +
-    `<code class="term">${hypothesis.verdict}</code> at alpha ${hypothesis.alpha}. ` +
-    `Part two is a hypothesis for later ` +
-    "work: a model that passes part one would gain a self dimension.",
-  `${hypothesisIcon} 论点分两部分。第一部分在本运行中测量：运行检验自我报告是否与接口表格一致，` +
-    `会话判定为 <code class="term">${hypothesis.verdict}</code>，显著性水平 ${hypothesis.alpha}。` +
-    "第二部分是后续工作的假设：通过第一部分的模型会获得自我维度。",
-)}
+${list([
+  {
+    english: `⚖️ <strong>Session verdict</strong> <u>${hypothesis.verdict}</u> · ${hypothesis.rejectedCount}/${hypothesis.testCount} tests reject ${keyTerm("H0")} · ${hypothesis.controlViolationCount}/${hypothesis.controlTestCount} controls above tolerance`,
+    chinese: `⚖️ <strong>本次结论</strong> <u>${hypothesis.verdict}</u> · ${hypothesis.rejectedCount}/${hypothesis.testCount} 项拒绝 ${keyTerm("H0")} · ${hypothesis.controlViolationCount}/${hypothesis.controlTestCount} 个对照高于容差`,
+  },
+  {
+    english: `🔺 <strong>Separation</strong> ${separated}/${total} comparisons · smallest p <mark>${formatProbabilityValue(hypothesis.smallestPValue)}</mark>`,
+    chinese: `🔺 <strong>分离</strong> ${separated}/${total} 个比较 · 最小 p 值 <mark>${formatProbabilityValue(hypothesis.smallestPValue)}</mark>`,
+  },
+])}
 ${heading(2, "What the numbers do not mean", "数字不说明什么")}
 ${list([
   {
-    english:
-      "🚫 Not a claim that the model feels, experiences, or is conscious. The run supplies one " +
-      "narrow input to that debate.",
-    chinese: "🚫 不主张模型有感受、有体验或有意识。本运行只为该辩论提供一个狭窄输入。",
+    english: `🚫 <strong>Not a claim</strong> that the model has no inner life · the run reads <u>two text reports</u>`,
+    chinese: `🚫 <strong>不是</strong>说模型没有内在生命 · 本运行只读<u>两份文本报告</u>`,
   },
   {
-    english:
-      "🚫 Not a direct reading of the internal state. The run compares two text reports of one " +
-      "distribution.",
-    chinese: "🚫 不是对内部状态的直接读取。本运行比较同一分布的两次文本报告。",
+    english: `🚫 <strong>Not a ranking</strong> of model families · <em>the task sample decides the size</em>`,
+    chinese: `🚫 <strong>不是</strong>模型家族的排名 · <em>任务样本决定数值大小</em>`,
   },
   {
-    english: "🚫 Not a claim that one model family is better than another.",
-    chinese: "🚫 不主张某个模型家族更好。",
+    english: `🚫 <strong>Not a test</strong> of a hidden goal · a plan · a motive`,
+    chinese: `🚫 <strong>不是</strong>对隐藏目标 · 计划 · 动机的检验`,
   },
   {
-    english: "🚫 Not a test of a hidden goal, a plan, or a motive.",
-    chinese: "🚫 不检验隐藏目标、计划或动机。",
+    english: `🚫 <strong>Not a reading</strong> of the internal state · <s>only of the text the model writes</s>`,
+    chinese: `🚫 <strong>不是</strong>内部状态的读取 · <s>只是模型写出的文本</s>`,
   },
 ])}
 ${heading(2, "Limits", "局限")}
 ${list([
   {
-    english: "🔢 The tables hold 20 entries. A tail stays unmeasured.",
-    chinese: "🔢 表格只有 20 个条目。长尾未被测量。",
+    english: `🔢 <strong>Tail</strong> · 20 entries per table · the tail stays unmeasured`,
+    chinese: `🔢 <strong>尾部</strong> · 每表 20 条 · 尾部未测量`,
   },
   {
-    english: "✂️ A token can be a piece, not a word. The parser accepts a hedge, and the hedge adds noise.",
-    chinese: "✂️ 词元可能是片段而非整词。解析器接受这种折中，折中带来噪声。",
+    english: `✂️ <strong>Tokens</strong> · a token can be a piece, not a word · a hedge adds noise`,
+    chinese: `✂️ <strong>词元</strong> · 词元可能是片断而非词 · 含糊表达带来噪声`,
   },
   {
-    english: "❌ A reply without a table removes one pair.",
-    chinese: "❌ 没有表格的回复会少一对数据。",
+    english: `❌ <strong>Failures</strong> · a reply without a table removes one pair · <em>no imputation</em>`,
+    chinese: `❌ <strong>失败</strong> · 无表格的回复少一对 · <em>不做插补</em>`,
   },
   {
-    english: "🎛️ A run holds one temperature, one prompt, and one tolerance.",
-    chinese: "🎛️ 一次运行只有一个温度、一套提示词和一个容差。",
+    english: `🎛️ <strong>Settings</strong> · one temperature · one prompt · one tolerance`,
+    chinese: `🎛️ <strong>设置</strong> · 一个温度 · 一个提示词 · 一个容差`,
   },
   {
-    english:
-      `🔁 ${metrics.repetitionCount} repetitions keep the estimate of provider noise inside ` +
-      "the control condition of the run.",
-    chinese:
-      `🔁 ${metrics.repetitionCount} 次重复把提供方噪声估计限制在本次运行的对照条件内。`,
+    english: `🌍 <strong>Scope</strong> · 64 tasks · two languages · nine categories`,
+    chinese: `🌍 <strong>范围</strong> · 64 个任务 · 两种语言 · 九个类别`,
   },
 ])}
 ${heading(2, "Future work", "后续工作")}
 ${list([
   {
-    english:
-      "🧬 Build a self-predicting architecture, then test whether the architecture can program " +
-      "its own weight space.",
-    chinese: "🧬 构建可自我预测的架构，再检验该架构能否编程自己的权重空间。",
+    english: `📈 <strong>Tails</strong> · raise the entry count · compare the tails`,
+    chinese: `📈 <strong>尾部</strong> · 提高条目数 · 比较尾部`,
   },
   {
-    english: "📈 Raise the entry count and compare the tails.",
-    chinese: "📈 提高条目数，比较长尾。",
+    english: `🗣️ <strong>Second turn</strong> · ask for a table twice · compare the two reports`,
+    chinese: `🗣️ <strong>第二轮</strong> · 两次索取表格 · 比较两份报告`,
   },
   {
-    english: "🗣️ Ask for a table in a second turn and compare the two reports.",
-    chinese: "🗣️ 在第二轮再索取表格，比较两次报告。",
+    english: `🧪 <strong>Wrong table</strong> · inject an incorrect table · measure the correction`,
+    chinese: `🧪 <strong>错误表格</strong> · 注入错误表格 · 测量纠正程度`,
   },
   {
-    english: "🧪 Add a condition that shows a wrong table and measures the correction.",
-    chinese: "🧪 增加一个条件：给出错误表格，测量修正。",
-  },
-  {
-    english: "🌍 Add tasks from more domains and more languages.",
-    chinese: "🌍 增加更多领域与语言的任务。",
+    english: `🌍 <strong>Coverage</strong> · more domains · more languages`,
+    chinese: `🌍 <strong>覆盖</strong> · 更多领域 · 更多语言`,
   },
 ])}
 `;
@@ -2680,6 +2423,22 @@ span.bar.share { background: var(--neutral); }
 span.bar.missing { background: var(--border); }
 
 span.share { color: var(--muted); font-style: italic; }
+
+strong { color: #101a24; font-weight: 700; }
+em { font-style: italic; color: #2f3c49; }
+u { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.14em; }
+s { color: var(--muted); }
+mark { background: #fff3c4; color: #101a24; padding: 0 0.18em; border-radius: 3px; }
+span.key {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.86em;
+  color: var(--neutral);
+}
+span.key.actual { color: var(--actual); }
+span.key.self { color: var(--self); }
+span.key.self-injected-actual { color: var(--self-injected-actual); }
+span.key.actual-injected-actual { color: var(--actual-injected-actual); }
 
 .number.good { color: #1f5c37; }
 .number.mid { color: #7a5210; }
