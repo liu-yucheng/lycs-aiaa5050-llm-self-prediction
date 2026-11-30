@@ -251,6 +251,7 @@ test("each demo page reads as short bullets with emphasized key terms", async ()
   const style = await fs.readFile(path.join(result.demosPath, "..", "assets", "style.css"), "utf8");
   assert.equal(style.includes("mark {"), true);
   assert.equal(style.includes("span.key"), true);
+  assert.equal(style.includes("main.page {"), true);
 });
 
 test("the explorer script fills the panes and the test card without an error", async () => {
