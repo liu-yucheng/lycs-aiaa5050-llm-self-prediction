@@ -60,11 +60,16 @@ header.site-header {
 }
 
 header.site-header .inner,
-main,
 footer.site-footer .inner {
   width: 95%;
   margin: 0 auto;
   padding: 0 1.25rem;
+}
+
+main {
+  width: 90%;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
 }
 
 header.site-header .inner {
@@ -101,11 +106,6 @@ nav.site-nav a[aria-current="page"] {
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 0.3rem;
-}
-
-main {
-  padding-top: 2rem;
-  padding-bottom: 3rem;
 }
 
 h1 {
