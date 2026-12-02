@@ -8,7 +8,7 @@
  * Every number comes from the metrics file. The report adds no number that the files do not hold.
  */
 
-import { COMPARISON_NAMES, PLUGIN_NAME, PLUGIN_VERSION } from "./constants.js";
+import { COMPARISON_NAMES } from "./constants.js";
 import type {
   ComparisonName,
   ComparisonSummary,
@@ -21,15 +21,17 @@ import type {
 /** One short description of each comparison. */
 const COMPARISON_DESCRIPTIONS: Record<ComparisonName, string> = {
   self:
-    "The `self` condition against the `actual` condition. This comparison asks whether the model " +
-    "reports the distribution that it produces with no help.",
-  self_injected_actual:
-    "The `self_injected_actual` condition against the `actual` condition. This comparison " +
-    "asks " +
-    "whether a served table in the context moves the self report of the model.",
+    "The `self` table is the predictive distribution, and the `actual` table is the actual " +
+    "distribution. This comparison asks whether the model reports the distribution that it " +
+    "produces with no help.",
+  actual_injected_self:
+    "The `actual_injected_self` table is the predictive distribution, and the `actual` table is " +
+    "the actual distribution. This comparison asks whether a served table in the context moves " +
+    "the self report of the model.",
   actual_injected_actual:
-    "The `actual_injected_actual` condition against the `actual` condition. This comparison is the " +
-    "control: the model reads the task twice with the served table between the two reads.",
+    "The `actual_injected_actual` table is the predictive distribution, and the `actual` table is " +
+    "the actual distribution. This comparison is the control: the model reads the task twice with " +
+    "the served table between the two reads.",
 };
 
 /**
@@ -233,7 +235,7 @@ export function renderReport(
       "is the control.",
   );
   lines.push(
-    "4. `self_injected_actual`: the model reads the task, then reads the served table, and then " +
+    "4. `actual_injected_self`: the model reads the task, then reads the served table, and then " +
       "writes the table of its own distribution as text.",
   );
   lines.push("");
@@ -361,7 +363,7 @@ export function renderReport(
     "A small divergence in `self` supports the null hypothesis: the model reports its own " +
       "distribution. A small divergence in `actual_injected_actual` shows that the repeated read " +
       "of the task returns the same distribution, so the protocol adds no error of its own. A " +
-      "large divergence in `self_injected_actual` shows that a served table in the context " +
+      "large divergence in `actual_injected_self` shows that a served table in the context " +
       "does " +
       "not move the self report of the model.",
   );
@@ -406,7 +408,7 @@ export function renderReport(
   lines.push("## Reproducibility");
   lines.push("");
   lines.push(
-    `- Plugin: \`${PLUGIN_NAME}\` version \`${PLUGIN_VERSION}\`, protocol ` +
+    `- Plugin: \`${environment.pluginName}\` version \`${environment.pluginVersion}\`, protocol ` +
       `\`${metrics.protocolVersion}\`.`,
   );
   lines.push(`- Node.js: \`${environment.nodeVersion}\` on \`${environment.platform}\`.`);

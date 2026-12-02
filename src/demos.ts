@@ -265,7 +265,7 @@ function verdictOf(summary: ComparisonSummary, toleranceNats: number): string {
 export type ColorName =
   | "actual"
   | "self"
-  | "self-injected-actual"
+  | "actual-injected-self"
   | "actual-injected-actual"
   | "hypothesis-null"
   | "hypothesis-alternative"
@@ -274,8 +274,8 @@ export type ColorName =
 /**
  * Give the color class name of one condition.
  *
- * @param condition - the condition name, as in `self_injected_actual`.
- * @returns the class name, as in `condition-self-injected-actual`.
+ * @param condition - the condition name, as in `actual_injected_self`.
+ * @returns the class name, as in `condition-actual-injected-self`.
  */
 function conditionColorName(condition: string): string {
   return `condition-${condition.split("_").join("-")}`;
@@ -309,7 +309,7 @@ function keyTerm(label: string, kind: ColorName = "neutral"): string {
  * The name takes the color of the condition, so one name reads the same way in prose, in a table,
  * and in a chart.
  *
- * @param condition - the condition name, as in `self_injected_actual`.
+ * @param condition - the condition name, as in `actual_injected_self`.
  * @returns the HTML snippet.
  */
 function conditionTerm(condition: string): string {
@@ -336,7 +336,7 @@ function applyConditionTerms(html: string): string {
     /<(script|style|pre|code|option)\b[\s\S]*?<\/\1>|<span class="chip[^"]*">[^<]*<\/span>/gu,
     keep,
   );
-  for (const name of ["actual_injected_actual", "self_injected_actual"]) {
+  for (const name of ["actual_injected_actual", "actual_injected_self"]) {
     result = result.replace(
       new RegExp("(?<![\\w-])" + name + "(?![\\w-])", "gu"),
       conditionTerm(name),
@@ -380,7 +380,7 @@ function colorLegend(): string {
     `<span class="legend-title">${bilingual("Conditions", "条件")}</span>` +
     conditionChip("actual") +
     conditionChip("self") +
-    conditionChip("self_injected_actual") +
+    conditionChip("actual_injected_self") +
     conditionChip("actual_injected_actual") +
     `<span class="legend-title">${bilingual("Hypotheses", "假设")}</span>` +
     hypothesisChip("null") +
@@ -655,13 +655,13 @@ ${list([
   {
     english:
       `📉 <strong>Mean one-way KL</strong> ${conditionChip("self")} ` +
-      `${formatNumber(meanOf("self"), 3)} · ${conditionChip("self_injected_actual")} ` +
-      `${formatNumber(meanOf("self_injected_actual"), 3)} · ${conditionChip("actual_injected_actual")} ` +
+      `${formatNumber(meanOf("self"), 3)} · ${conditionChip("actual_injected_self")} ` +
+      `${formatNumber(meanOf("actual_injected_self"), 3)} · ${conditionChip("actual_injected_actual")} ` +
       `${formatNumber(meanOf("actual_injected_actual"), 3)} nats`,
     chinese:
       `📉 <strong>单向平均 KL</strong> ${conditionChip("self")} ` +
-      `${formatNumber(meanOf("self"), 3)} · ${conditionChip("self_injected_actual")} ` +
-      `${formatNumber(meanOf("self_injected_actual"), 3)} · ${conditionChip("actual_injected_actual")} ` +
+      `${formatNumber(meanOf("self"), 3)} · ${conditionChip("actual_injected_self")} ` +
+      `${formatNumber(meanOf("actual_injected_self"), 3)} · ${conditionChip("actual_injected_actual")} ` +
       `${formatNumber(meanOf("actual_injected_actual"), 3)} nat`,
   },
   {
@@ -732,8 +732,8 @@ ${cards([
   },
   {
     icon: "🔁",
-    titleEnglish: conditionTerm("self_injected_actual"),
-    titleChinese: conditionTerm("self_injected_actual"),
+    titleEnglish: conditionTerm("actual_injected_self"),
+    titleChinese: conditionTerm("actual_injected_self"),
     textEnglish: `Read the table, inject it. The model writes its table again. <em>Cheat sheet test.</em>`,
     textChinese: `读表并注入。模型再写自己的表格。<em>小抄检验。</em>`,
   },
@@ -770,8 +770,8 @@ ${table(
     { english: "🧪 Model", chinese: "🧪 模型" },
     { english: conditionChip("self"), chinese: conditionChip("self") },
     {
-      english: conditionChip("self_injected_actual"),
-      chinese: conditionChip("self_injected_actual"),
+      english: conditionChip("actual_injected_self"),
+      chinese: conditionChip("actual_injected_self"),
     },
     {
       english: conditionChip("actual_injected_actual"),
@@ -920,8 +920,8 @@ ${list([
     chinese: `🎯 ${conditionTerm("actual_injected_actual")} · 读取 · 注入接口表格 · <u>再次读取同一前缀</u>`,
   },
   {
-    english: `🔁 ${conditionTerm("self_injected_actual")} · read · inject the served table · ask for the own table`,
-    chinese: `🔁 ${conditionTerm("self_injected_actual")} · 读取 · 注入接口表格 · 再索取自身表格`,
+    english: `🔁 ${conditionTerm("actual_injected_self")} · read · inject the served table · ask for the own table`,
+    chinese: `🔁 ${conditionTerm("actual_injected_self")} · 读取 · 注入接口表格 · 再索取自身表格`,
   },
 ])}
 ${heading(2, "Parser", "解析器")}
@@ -950,8 +950,8 @@ ${list([
     chinese: `📉 ${keyTerm("KL(actual ‖ predicted)")} · <strong>只算一个方向</strong> · 接口表格是实际分布`,
   },
   {
-    english: `🎯 Predictive side · ${conditionTerm("self")} · ${conditionTerm("self_injected_actual")} · ${conditionTerm("actual_injected_actual")}`,
-    chinese: `🎯 预测侧 · ${conditionTerm("self")} · ${conditionTerm("self_injected_actual")} · ${conditionTerm("actual_injected_actual")}`,
+    english: `🎯 Predictive side · ${conditionTerm("self")} · ${conditionTerm("actual_injected_self")} · ${conditionTerm("actual_injected_actual")}`,
+    chinese: `🎯 预测侧 · ${conditionTerm("self")} · ${conditionTerm("actual_injected_self")} · ${conditionTerm("actual_injected_actual")}`,
   },
   {
     english: `🔢 <em>Zero count</em> · a token that one side never lists falls to the ${keyTerm("1e-12")} floor`,
@@ -1078,8 +1078,8 @@ function renderSummaryPage(options: DemoOptions): string {
         const kind: ColorName =
           comparison === "self"
             ? "self"
-            : comparison === "self_injected_actual"
-              ? "self-injected-actual"
+            : comparison === "actual_injected_self"
+              ? "actual-injected-self"
               : "actual-injected-actual";
         return barRow(
           comparison,
@@ -1698,8 +1698,8 @@ ${cards([
     icon: "📏",
     titleEnglish: "A measurement",
     titleChinese: "一次测量",
-    textEnglish: `Injection moves the gap to <mark>${formatNumber(meanOfComparison("self_injected_actual"), 3)}</mark> · <u>a cheat sheet helps, not enough</u>`,
-    textChinese: `注入把差距变为 <mark>${formatNumber(meanOfComparison("self_injected_actual"), 3)}</mark> · <u>小抄有帮助，但不足</u>`,
+    textEnglish: `Injection moves the gap to <mark>${formatNumber(meanOfComparison("actual_injected_self"), 3)}</mark> · <u>a cheat sheet helps, not enough</u>`,
+    textChinese: `注入把差距变为 <mark>${formatNumber(meanOfComparison("actual_injected_self"), 3)}</mark> · <u>小抄有帮助，但不足</u>`,
   },
 ])}
 ${list([
@@ -1817,7 +1817,7 @@ function buildStyleSheet(): string {
   --radius: 10px;
   --actual: #0b62c4;
   --self: #a9711f;
-  --self-injected-actual: #7a2233;
+  --actual-injected-self: #7a2233;
   --actual-injected-actual: #147a63;
   --predicted: var(--self);
   --neutral: #4a5568;
@@ -2089,7 +2089,7 @@ div.stat-card {
 div.stat-card.actual { border-top-color: var(--actual); }
 div.stat-card.predicted { border-top-color: var(--predicted); }
 div.stat-card.self { border-top-color: var(--self); }
-div.stat-card.self-injected-actual { border-top-color: var(--self-injected-actual); }
+div.stat-card.actual-injected-self { border-top-color: var(--actual-injected-self); }
 div.stat-card.actual-injected-actual { border-top-color: var(--actual-injected-actual); }
 div.stat-card.neutral { border-top-color: var(--neutral); }
 
@@ -2139,7 +2139,7 @@ span.chip::before {
 
 span.chip.condition-actual { color: var(--actual); background: #e7f0fb; }
 span.chip.condition-self { color: var(--self); background: #fbf1e2; }
-span.chip.condition-self-injected-actual { color: var(--self-injected-actual); background: #fbeaee; }
+span.chip.condition-actual-injected-self { color: var(--actual-injected-self); background: #fbeaee; }
 span.chip.condition-actual-injected-actual { color: var(--actual-injected-actual); background: #e6f4f0; }
 span.chip.hypothesis-null { color: var(--hypothesis-null); background: #efeaf9; }
 span.chip.hypothesis-alternative { color: var(--hypothesis-alternative); background: #fdeee4; }
@@ -2156,7 +2156,7 @@ code.term {
 
 code.term.condition-actual { color: var(--actual); }
 code.term.condition-self { color: var(--self); }
-code.term.condition-self-injected-actual { color: var(--self-injected-actual); }
+code.term.condition-actual-injected-self { color: var(--actual-injected-self); }
 code.term.condition-actual-injected-actual { color: var(--actual-injected-actual); }
 code.term.condition-neutral { color: var(--neutral); }
 
@@ -2202,13 +2202,13 @@ span.bar-fill { display: block; height: 100%; border-radius: 3px; }
 span.bar-fill.actual { background: var(--actual); }
 span.bar-fill.predicted { background: var(--predicted); }
 span.bar-fill.self { background: var(--self); }
-span.bar-fill.self-injected-actual { background: var(--self-injected-actual); }
+span.bar-fill.actual-injected-self { background: var(--actual-injected-self); }
 span.bar-fill.actual-injected-actual { background: var(--actual-injected-actual); }
 span.bar-fill.neutral { background: var(--neutral); }
 
 div.bar-row .bar-label.actual { color: var(--actual); }
 div.bar-row .bar-label.self { color: var(--self); }
-div.bar-row .bar-label.self-injected-actual { color: var(--self-injected-actual); }
+div.bar-row .bar-label.actual-injected-self { color: var(--actual-injected-self); }
 div.bar-row .bar-label.actual-injected-actual { color: var(--actual-injected-actual); }
 div.bar-row .bar-label.neutral { color: var(--neutral); }
 
@@ -2437,7 +2437,7 @@ span.key {
 }
 span.key.actual { color: var(--actual); }
 span.key.self { color: var(--self); }
-span.key.self-injected-actual { color: var(--self-injected-actual); }
+span.key.actual-injected-self { color: var(--actual-injected-self); }
 span.key.actual-injected-actual { color: var(--actual-injected-actual); }
 
 .number.good { color: #1f5c37; }
@@ -2862,8 +2862,8 @@ function buildBrowserScript(): string {
    */
   function whichKeys(comparisonName) {
     if (comparisonName === "self") { return { actual: "actual", predicted: "self" }; }
-    if (comparisonName === "self_injected_actual") {
-      return { actual: "actual", predicted: "self_injected_actual" };
+    if (comparisonName === "actual_injected_self") {
+      return { actual: "actual", predicted: "actual_injected_self" };
     }
     return { actual: "actual", predicted: "actual_injected_actual" };
   }

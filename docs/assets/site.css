@@ -296,7 +296,7 @@ footer.site-footer .inner {
 :root {
   --condition-actual: #0b62c4;
   --condition-self: #a9711f;
-  --condition-self-injected-actual: #7a2233;
+  --condition-actual-injected-self: #7a2233;
   --condition-actual-injected-actual: #147a63;
   --hypothesis-null: #5b3aa6;
   --hypothesis-alternative: #c2410c;
@@ -332,8 +332,8 @@ span.chip.condition-self {
   color: var(--condition-self);
 }
 
-span.chip.condition-self-injected-actual {
-  color: var(--condition-self-injected-actual);
+span.chip.condition-actual-injected-self {
+  color: var(--condition-actual-injected-self);
 }
 
 span.chip.condition-actual-injected-actual {
@@ -383,8 +383,8 @@ code.term.condition-self {
   color: var(--condition-self);
 }
 
-code.term.condition-self-injected-actual {
-  color: var(--condition-self-injected-actual);
+code.term.condition-actual-injected-self {
+  color: var(--condition-actual-injected-self);
 }
 
 code.term.condition-actual-injected-actual {

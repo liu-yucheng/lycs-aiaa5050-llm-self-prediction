@@ -71,7 +71,7 @@ export interface ProviderClient {
     requestActualPrediction(task: Task, repetition: number, signal?: AbortSignal): Promise<PredictionOutcome>;
     /** Read the self report of one task in the `self` condition. */
     requestSelfPrediction(task: Task, repetition: number, signal?: AbortSignal): Promise<PredictionOutcome>;
-    /** Read one served table, inject it, and read the self report in `self_injected_actual`. */
+    /** Read one served table, inject it, and read the self report in `actual_injected_self`. */
     requestActualInjectedSelfPrediction(task: Task, repetition: number, injected: TokenDistribution, signal?: AbortSignal): Promise<PredictionOutcome>;
     /** Read one served table, inject it, and read the table again in `actual_injected_actual`. */
     requestActualInjectedActualPrediction(task: Task, repetition: number, signal?: AbortSignal): Promise<InjectedActualOutcome>;

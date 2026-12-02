@@ -284,7 +284,7 @@ test("the injected self request puts one assistant table in the context", async 
   assert.ok(messages[2].content.includes("\"floor\""));
   assert.equal(messages[3].role, "user");
   assert.equal(requests[0].body.logprobs, undefined);
-  assert.equal(outcome.draft.condition, "self_injected_actual");
+  assert.equal(outcome.draft.condition, "actual_injected_self");
 });
 
 test("the injected actual request reads the table twice", async () => {

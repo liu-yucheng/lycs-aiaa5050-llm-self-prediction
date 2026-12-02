@@ -35,7 +35,7 @@ export interface DemoOptions {
  * hypothesis and the alternative hypothesis. The neutral name colors a value that belongs to no
  * single condition.
  */
-export type ColorName = "actual" | "self" | "self-injected-actual" | "actual-injected-actual" | "hypothesis-null" | "hypothesis-alternative" | "neutral";
+export type ColorName = "actual" | "self" | "actual-injected-self" | "actual-injected-actual" | "hypothesis-null" | "hypothesis-alternative" | "neutral";
 /**
  * Read the options of one demonstration site from a run directory.
  *
