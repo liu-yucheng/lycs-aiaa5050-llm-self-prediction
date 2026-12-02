@@ -10,7 +10,7 @@
 <body>
 <header class="site-header">
   <div class="inner">
-    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.13.3</small></div>
+    <div class="brand">Next-token self-prediction<small>lycs-aiaa5050-llm-self-prediction 0.13.4</small></div>
     <nav class="site-nav" aria-label="Documentation">
       <a href="index.html" aria-current="page">Overview</a>
       <a href="design.html">Design</a>
@@ -36,8 +36,8 @@
   <dl class="facts">
     <dt>Dataset</dt><dd>32 Simplified Chinese and 32 US English tasks in 8 categories in <code>inputs/testing-dataset/</code></dd>
     <dt>Providers</dt><dd>Hugging Face router models, OpenAI chat models, and a deterministic mock provider</dd>
-    <dt>Conditions</dt><dd>actual, self, <code class="term condition-self-injected-actual">self_injected_actual</code>, and <code class="term condition-actual-injected-actual">actual_injected_actual</code>; 8 repetitions each</dd>
-    <dt>Comparisons</dt><dd>3: self, <code class="term condition-self-injected-actual">self_injected_actual</code>, and <code class="term condition-actual-injected-actual">actual_injected_actual</code> against the actual table</dd>
+    <dt>Conditions</dt><dd>actual, self, <code class="term condition-actual-injected-self">actual_injected_self</code>, and <code class="term condition-actual-injected-actual">actual_injected_actual</code>; 8 repetitions each</dd>
+    <dt>Comparisons</dt><dd>3: self, <code class="term condition-actual-injected-self">actual_injected_self</code>, and <code class="term condition-actual-injected-actual">actual_injected_actual</code> against the actual table</dd>
     <dt>Verdict</dt><dd>Bootstrap interval of the mean one-way KL against a tolerance of 0.05 nats</dd>
     <dt>Hypothesis test</dt><dd>One-sided Wilcoxon signed-rank test of the mean divergence, alpha 0.05</dd>
     <dt>Colors</dt><dd>One color for each condition and one color for each hypothesis; every statistics table shows them</dd>
@@ -47,7 +47,7 @@
     <span class="legend-title">Conditions</span>
     <span class="chip condition-actual">actual</span>
     <span class="chip condition-self">self</span>
-    <span class="chip condition-self-injected-actual">self_injected_actual</span>
+    <span class="chip condition-actual-injected-self">actual_injected_self</span>
     <span class="chip condition-actual-injected-actual">actual_injected_actual</span>
     <span class="legend-title">Hypotheses</span>
     <span class="chip hypothesis-null">H0</span>
@@ -58,7 +58,7 @@
 <ul>
     <li>📡 <code class="term condition-actual">actual</code> · <strong>ground truth</strong> · the provider computes it · the model never writes it</li>
     <li>🗣️ <code class="term condition-self">self</code> · what the model <u>says</u> about its own step</li>
-    <li>🔁 <code class="term condition-self-injected-actual">self_injected_actual</code> · does the true table move the self report toward the truth?</li>
+    <li>🔁 <code class="term condition-actual-injected-self">actual_injected_self</code> · does the true table move the self report toward the truth?</li>
     <li>🎯 <code class="term condition-actual-injected-actual">actual_injected_actual</code> · <strong>control</strong> · read · read again · the rest is <em>reading noise</em></li>
   </ul>
 
@@ -138,7 +138,7 @@ node lib/cli.js rename --session=&lt;name&gt;</code></pre>
 </main>
 
 <footer>
-  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.13.3. Released under the GNU AGPL 3.0 License.
+  <p class="muted">lycs-aiaa5050-llm-self-prediction 0.13.4. Released under the GNU AGPL 3.0 License.
     The plugin records one run per directory and never edits a raw reply.</p>
 </footer>
 </body>

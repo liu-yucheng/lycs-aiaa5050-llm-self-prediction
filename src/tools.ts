@@ -11,7 +11,7 @@
 import {
   CONDITION_ACTUAL,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
-  CONDITION_SELF_INJECTED_ACTUAL,
+  CONDITION_ACTUAL_INJECTED_SELF,
   CONDITION_SELF,
   COMPARISON_NAMES,
   DEFAULT_REPETITION_COUNT,
@@ -264,7 +264,7 @@ export function buildHelpText(): string {
     "",
     `1. \`${CONDITION_ACTUAL}\`: the served table of the next-token distribution.`,
     `2. \`${CONDITION_SELF}\`: the model writes the table of its own distribution as text.`,
-    `3. \`${CONDITION_SELF_INJECTED_ACTUAL}\`: the model reads the task, reads the served table,`,
+    `3. \`${CONDITION_ACTUAL_INJECTED_SELF}\`: the model reads the task, reads the served table,`,
     "   and writes the table of its own distribution as text.",
     `4. \`${CONDITION_ACTUAL_INJECTED_ACTUAL}\`: the model reads the task, reads the served`,
     "   table, reads the task again, and returns the served table of the second read.",

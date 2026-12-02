@@ -36,7 +36,7 @@ is larger than the tolerance.
 | `actual` | The task prompt. | The provider logprobs of one served token. |
 | `self` | The task prompt. | The JSON table in the reply body. |
 | `actual_injected_actual` | Task prompt, then an assistant message with the served table, then the task prompt again. | The provider logprobs of the second read. This condition is the control. |
-| `self_injected_actual` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
+| `actual_injected_self` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
 
 Each condition runs eight times for each task. Each comparison pairs each actual repetition with
 each predicted repetition, so one task gives sixty-four pairs for each comparison.
@@ -46,7 +46,7 @@ each predicted repetition, so one task gives sixty-four pairs for each compariso
 | Comparison | Actual side | Predicted side |
 | --- | --- | --- |
 | `self` | `actual` | `self` |
-| `self_injected_actual` | `actual` | `self_injected_actual` |
+| `actual_injected_self` | `actual` | `actual_injected_self` |
 | `actual_injected_actual` | `actual` | `actual_injected_actual` |
 
 The `actual` table gives the actual distribution. The other three tables give the predictive
@@ -356,7 +356,7 @@ the null and another one does not, or that a control comparison fails the gate.
 
 ## Colors
 
-Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is wine,
+Each condition has one color: `actual` is blue, `self` is amber, `actual_injected_self` is wine,
 and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis `H0` is
 violet and the alternative hypothesis `H1` is burnt orange. A condition name in a paragraph reads
 in the monospace font and in the color of the condition, so one name looks the same in prose and

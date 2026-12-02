@@ -17,7 +17,7 @@
   --radius: 10px;
   --actual: #0b62c4;
   --self: #a9711f;
-  --self-injected-actual: #7a2233;
+  --actual-injected-self: #7a2233;
   --actual-injected-actual: #147a63;
   --predicted: var(--self);
   --neutral: #4a5568;
@@ -289,7 +289,7 @@ div.stat-card {
 div.stat-card.actual { border-top-color: var(--actual); }
 div.stat-card.predicted { border-top-color: var(--predicted); }
 div.stat-card.self { border-top-color: var(--self); }
-div.stat-card.self-injected-actual { border-top-color: var(--self-injected-actual); }
+div.stat-card.actual-injected-self { border-top-color: var(--actual-injected-self); }
 div.stat-card.actual-injected-actual { border-top-color: var(--actual-injected-actual); }
 div.stat-card.neutral { border-top-color: var(--neutral); }
 
@@ -339,7 +339,7 @@ span.chip::before {
 
 span.chip.condition-actual { color: var(--actual); background: #e7f0fb; }
 span.chip.condition-self { color: var(--self); background: #fbf1e2; }
-span.chip.condition-self-injected-actual { color: var(--self-injected-actual); background: #fbeaee; }
+span.chip.condition-actual-injected-self { color: var(--actual-injected-self); background: #fbeaee; }
 span.chip.condition-actual-injected-actual { color: var(--actual-injected-actual); background: #e6f4f0; }
 span.chip.hypothesis-null { color: var(--hypothesis-null); background: #efeaf9; }
 span.chip.hypothesis-alternative { color: var(--hypothesis-alternative); background: #fdeee4; }
@@ -356,7 +356,7 @@ code.term {
 
 code.term.condition-actual { color: var(--actual); }
 code.term.condition-self { color: var(--self); }
-code.term.condition-self-injected-actual { color: var(--self-injected-actual); }
+code.term.condition-actual-injected-self { color: var(--actual-injected-self); }
 code.term.condition-actual-injected-actual { color: var(--actual-injected-actual); }
 code.term.condition-neutral { color: var(--neutral); }
 
@@ -402,13 +402,13 @@ span.bar-fill { display: block; height: 100%; border-radius: 3px; }
 span.bar-fill.actual { background: var(--actual); }
 span.bar-fill.predicted { background: var(--predicted); }
 span.bar-fill.self { background: var(--self); }
-span.bar-fill.self-injected-actual { background: var(--self-injected-actual); }
+span.bar-fill.actual-injected-self { background: var(--actual-injected-self); }
 span.bar-fill.actual-injected-actual { background: var(--actual-injected-actual); }
 span.bar-fill.neutral { background: var(--neutral); }
 
 div.bar-row .bar-label.actual { color: var(--actual); }
 div.bar-row .bar-label.self { color: var(--self); }
-div.bar-row .bar-label.self-injected-actual { color: var(--self-injected-actual); }
+div.bar-row .bar-label.actual-injected-self { color: var(--actual-injected-self); }
 div.bar-row .bar-label.actual-injected-actual { color: var(--actual-injected-actual); }
 div.bar-row .bar-label.neutral { color: var(--neutral); }
 
@@ -637,7 +637,7 @@ span.key {
 }
 span.key.actual { color: var(--actual); }
 span.key.self { color: var(--self); }
-span.key.self-injected-actual { color: var(--self-injected-actual); }
+span.key.actual-injected-self { color: var(--actual-injected-self); }
 span.key.actual-injected-actual { color: var(--actual-injected-actual); }
 
 .number.good { color: #1f5c37; }

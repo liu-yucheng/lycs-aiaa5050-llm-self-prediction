@@ -136,7 +136,7 @@ function conditionTerm(condition) {
  */
 function applyConditionTerms(html) {
   const plain = html.replace(
-    /<code>(actual|self|self_injected_actual|actual_injected_actual)<\/code>/gu,
+    /<code>(actual|self|actual_injected_self|actual_injected_actual)<\/code>/gu,
     (match, condition) => conditionTerm(condition),
   );
   const kept = [];
@@ -148,7 +148,7 @@ function applyConditionTerms(html) {
     /<(script|style|pre|code|option)\b[\s\S]*?<\/\1>|<span class="chip[^"]*">[^<]*<\/span>/gu,
     keep,
   );
-  for (const name of ["actual_injected_actual", "self_injected_actual"]) {
+  for (const name of ["actual_injected_actual", "actual_injected_self"]) {
     result = result.replace(
       new RegExp("(?<![\\w-])" + name + "(?![\\w-])", "gu"),
       conditionTerm(name),
@@ -189,7 +189,7 @@ function colorLegend() {
   return [
     '  <div class="color-legend">',
     '    <span class="legend-title">Conditions</span>',
-    ...["actual", "self", "self_injected_actual", "actual_injected_actual"].map(
+    ...["actual", "self", "actual_injected_self", "actual_injected_actual"].map(
       (condition) => `    ${conditionChip(condition)}`,
     ),
     '    <span class="legend-title">Hypotheses</span>',
@@ -317,11 +317,11 @@ const overviewBody = [
     ],
     [
       "Conditions",
-      "actual, self, self_injected_actual, and actual_injected_actual; 8 repetitions each",
+      "actual, self, actual_injected_self, and actual_injected_actual; 8 repetitions each",
     ],
     [
       "Comparisons",
-      "3: self, self_injected_actual, and actual_injected_actual against the actual table",
+      "3: self, actual_injected_self, and actual_injected_actual against the actual table",
     ],
     ["Verdict", "Bootstrap interval of the mean one-way KL against a tolerance of 0.05 nats"],
     ["Hypothesis test", "One-sided Wilcoxon signed-rank test of the mean divergence, alpha 0.05"],
@@ -336,7 +336,7 @@ const overviewBody = [
     list([
       `📡 ${conditionTerm("actual")} · <strong>ground truth</strong> · the provider computes it · the model never writes it`,
       `🗣️ ${conditionTerm("self")} · what the model <u>says</u> about its own step`,
-      `🔁 ${conditionTerm("self_injected_actual")} · does the true table move the self report toward the truth?`,
+      `🔁 ${conditionTerm("actual_injected_self")} · does the true table move the self report toward the truth?`,
       `🎯 ${conditionTerm("actual_injected_actual")} · <strong>control</strong> · read · read again · the rest is <em>reading noise</em>`,
     ]),
   ),
@@ -436,7 +436,7 @@ const designBody = [
           "The provider logprobs of the second read. This condition is the control.",
         ],
         [
-          conditionChip("self_injected_actual"),
+          conditionChip("actual_injected_self"),
           "The task prompt, then one assistant message with the served table, then one request for " +
             "the own table.",
           "The JSON table in the second reply body.",
@@ -545,7 +545,7 @@ const protocolBody = [
     "The two injected conditions",
     [
       list([
-      `<strong>🔁 ${conditionTerm("self_injected_actual")}</strong> · task prompt → assistant message with the served table of the same repetition → request for the own table.`,
+      `<strong>🔁 ${conditionTerm("actual_injected_self")}</strong> · task prompt → assistant message with the served table of the same repetition → request for the own table.`,
       "📏 The <u>second</u> table is the measurement.",
       ]),
       list([
@@ -598,9 +598,9 @@ const measuresBody = [
       [
         [conditionChip("self"), "<code>actual</code>", "<code>self</code>", hypothesisChip("alternative")],
         [
-          conditionChip("self_injected_actual"),
+          conditionChip("actual_injected_self"),
           "<code>actual</code>",
-          "<code>self_injected_actual</code>",
+          "<code>actual_injected_self</code>",
           hypothesisChip("alternative"),
         ],
         [
@@ -971,7 +971,7 @@ const detailMarkdown = [
   "| `actual_injected_actual` | Task prompt, then an assistant message with the served table," +
     " then the task prompt again. | The provider logprobs of the second read. This condition is" +
     " the control. |",
-  "| `self_injected_actual` | Task prompt, then an assistant message with the served table," +
+  "| `actual_injected_self` | Task prompt, then an assistant message with the served table," +
     " then one request for the own table. | The JSON table in the second reply. |",
   "",
   "Each condition runs eight times for each task at `temperature: 0`.",
@@ -981,7 +981,7 @@ const detailMarkdown = [
   "| Comparison | Actual side | Predicted side |",
   "| --- | --- | --- |",
   "| `self` | `actual` | `self` |",
-  "| `self_injected_actual` | `actual` | `self_injected_actual` |",
+  "| `actual_injected_self` | `actual` | `actual_injected_self` |",
   "| `actual_injected_actual` | `actual` | `actual_injected_actual` |",
   "",
   "One comparison pairs each actual repetition with each predicted repetition, so eight",
@@ -1031,7 +1031,7 @@ const detailMarkdown = [
   "",
   "## Colors",
   "",
-  "Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is",
+  "Each condition has one color: `actual` is blue, `self` is amber, `actual_injected_self` is",
   "wine, and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis",
   "`H0` is violet and the alternative hypothesis `H1` is burnt orange. The statistics tables show",
   "the colors as chips, so a reader can tell a condition and a hypothesis without reading the",
