@@ -487,6 +487,10 @@ test("a revise pass reuses a legacy table of an earlier protocol version", async
     path.join(taskDirectory, "self-r1-call1.json"),
     path.join(taskDirectory, "plain_self-r1-call1.json"),
   );
+  await fs.rename(
+    path.join(taskDirectory, "actual_injected_self-r1-call1.json"),
+    path.join(taskDirectory, "self_injected_actual-r1-call1.json"),
+  );
   await fs.writeFile(path.join(taskDirectory, "injected_self-r1-call1.json"), "{}\n", "utf8");
   await fs.writeFile(path.join(taskDirectory, "injected_actual-r1-call2.json"), "{}\n", "utf8");
 
@@ -495,10 +499,13 @@ test("a revise pass reuses a legacy table of an earlier protocol version", async
     { dryRun: true, taskIds: ["Z001"], repetitions: 1, folder: "legacy-run" },
   );
   assert.equal(second.xid, "legacy-run");
-  assert.ok(second.reuse.droppedFileCount >= 2);
+  assert.equal(second.reuse.reusedRecordCount, 3);
+  assert.equal(second.reuse.droppedFileCount, 3);
   const files = await fs.readdir(taskDirectory);
   assert.equal(files.includes("injected_self-r1-call1.json"), false);
   assert.equal(files.includes("injected_actual-r1-call2.json"), false);
+  assert.equal(files.includes("self_injected_actual-r1-call1.json"), false);
+  assert.equal(files.includes("actual_injected_self-r1-call1.json"), true);
 });
 
 test("a rename moves the folder to a fresh identifier", async () => {
