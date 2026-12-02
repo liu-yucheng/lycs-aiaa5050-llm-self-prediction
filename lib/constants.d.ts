@@ -7,7 +7,7 @@
 /** The package name of the plugin. */
 export declare const PLUGIN_NAME = "lycs-aiaa5050-llm-self-prediction";
 /** The semantic version of the plugin. */
-export declare const PLUGIN_VERSION = "0.13.4";
+export declare const PLUGIN_VERSION = "0.13.5";
 /** The version of the experiment protocol that this plugin implements. */
 export declare const PROTOCOL_VERSION = "2.0.0";
 /** The name of the tool that runs the experiment. */
@@ -46,13 +46,11 @@ export declare const COMPARISON_ACTUAL_INJECTED_ACTUAL = "actual_injected_actual
 /** The three comparisons of the protocol in their canonical order. */
 export declare const COMPARISON_NAMES: readonly ["self", "actual_injected_self", "actual_injected_actual"];
 /**
- * The raw file name prefixes of an earlier protocol version or of an earlier term.
+ * The raw file name prefixes of an earlier protocol version.
  *
  * A revise pass reads one of these files when the file of the current protocol version is absent.
  * The plan of the earlier protocol asked the same question in the same words for the two entries,
- * so the recorded table is a valid sample of the current condition. The prefix
- * `self_injected_actual` is the earlier mistyped term of `actual_injected_self`, and the two names
- * label the same request.
+ * so the recorded table is a valid sample of the current condition.
  */
 export declare const LEGACY_CONDITION_NAMES: Readonly<Record<string, string>>;
 /** The prefixes of the raw files that the current protocol reads, in lookup order. */
@@ -60,8 +58,10 @@ export declare const REUSABLE_CONDITION_PREFIXES: Readonly<Record<string, readon
 /**
  * The prefixes of the raw files that the current protocol does not read.
  *
- * The earlier protocol asked a different question in these two conditions. A revise pass removes
- * the files, because no table of the current protocol can replace them.
+ * The earlier protocol asked a different question in the two `injected` conditions. The previous
+ * experiment setup gave `self_injected_actual` another meaning, so the current protocol does not
+ * read that prefix either. A revise pass removes the files, because no table of the current
+ * protocol can replace them.
  */
 export declare const OBSOLETE_CONDITION_PREFIXES: readonly string[];
 /** The number of table entries that the protocol requests. */
