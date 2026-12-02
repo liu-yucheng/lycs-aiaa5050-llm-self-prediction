@@ -37,7 +37,7 @@
 <ul>
 <li><span data-lang="en">⚖️ <strong>Verdict</strong> <u>mixed</u> · 24/26 tests reject <span class="key neutral">H0</span> · 13/13 controls above <span class="key neutral">0.050 nats</span></span><span data-lang="zh" hidden>⚖️ <strong>结论</strong> <u>mixed</u> · 24/26 项检验拒绝 <span class="key neutral">H0</span> · 13/13 个对照高于 <span class="key neutral">0.050 nat</span></span></li>
 <li><span data-lang="en">🧮 <strong>Data</strong> 13 models · <mark>158456</mark> pairs · 39 comparisons</span><span data-lang="zh" hidden>🧮 <strong>数据</strong> 13 个模型 · <mark>158456</mark> 对 · 39 个比较</span></li>
-<li><span data-lang="en">📉 <strong>Mean one-way KL</strong> <span class="chip condition-self">self</span> 6.477 · <span class="chip condition-self-injected-actual">self_injected_actual</span> 3.139 · <span class="chip condition-actual-injected-actual">actual_injected_actual</span> 1.264 nats</span><span data-lang="zh" hidden>📉 <strong>单向平均 KL</strong> <span class="chip condition-self">self</span> 6.477 · <span class="chip condition-self-injected-actual">self_injected_actual</span> 3.139 · <span class="chip condition-actual-injected-actual">actual_injected_actual</span> 1.264 nat</span></li>
+<li><span data-lang="en">📉 <strong>Mean one-way KL</strong> <span class="chip condition-self">self</span> 6.477 · <span class="chip condition-actual-injected-self">actual_injected_self</span> 3.139 · <span class="chip condition-actual-injected-actual">actual_injected_actual</span> 1.264 nats</span><span data-lang="zh" hidden>📉 <strong>单向平均 KL</strong> <span class="chip condition-self">self</span> 6.477 · <span class="chip condition-actual-injected-self">actual_injected_self</span> 3.139 · <span class="chip condition-actual-injected-actual">actual_injected_actual</span> 1.264 nat</span></li>
 <li><span data-lang="en">🔺 <strong>Separation</strong> <mark>39</mark> of 39 comparisons stay above the tolerance</span><span data-lang="zh" hidden>🔺 <strong>分离</strong> <mark>39</mark> / 39 个比较高于容差</span></li>
 </ul>
 <h2><span data-lang="en">Motivation</span><span data-lang="zh" hidden>动机</span></h2>
@@ -59,7 +59,7 @@
 <div class="card"><span class="card-icon">📡</span><strong><span data-lang="en"><code class="term condition-actual">actual</code></span><span data-lang="zh" hidden><code class="term condition-actual">actual</code></span></strong><span><span data-lang="en">Read the served table. <u>This table is the truth.</u></span><span data-lang="zh" hidden>读取接口表格。<u>该表格是基准。</u></span></span></div>
 <div class="card"><span class="card-icon">🗣️</span><strong><span data-lang="en"><code class="term condition-self">self</code></span><span data-lang="zh" hidden><code class="term condition-self">self</code></span></strong><span><span data-lang="en">The model writes its own table. <strong>No</strong> served table in context.</span><span data-lang="zh" hidden>模型写出自己的表格。上下文中<strong>没有</strong>接口表格。</span></span></div>
 <div class="card"><span class="card-icon">🎯</span><strong><span data-lang="en"><code class="term condition-actual-injected-actual">actual_injected_actual</code></span><span data-lang="zh" hidden><code class="term condition-actual-injected-actual">actual_injected_actual</code></span></strong><span><span data-lang="en">Read the table, inject it, read it again. <span class="chip hypothesis-null" title="null hypothesis">H0</span> <strong>control</strong>.</span><span data-lang="zh" hidden>读表，注入，再读一次。<span class="chip hypothesis-null" title="null hypothesis">H0</span> <strong>对照</strong>。</span></span></div>
-<div class="card"><span class="card-icon">🔁</span><strong><span data-lang="en"><code class="term condition-self-injected-actual">self_injected_actual</code></span><span data-lang="zh" hidden><code class="term condition-self-injected-actual">self_injected_actual</code></span></strong><span><span data-lang="en">Read the table, inject it. The model writes its table again. <em>Cheat sheet test.</em></span><span data-lang="zh" hidden>读表并注入。模型再写自己的表格。<em>小抄检验。</em></span></span></div>
+<div class="card"><span class="card-icon">🔁</span><strong><span data-lang="en"><code class="term condition-actual-injected-self">actual_injected_self</code></span><span data-lang="zh" hidden><code class="term condition-actual-injected-self">actual_injected_self</code></span></strong><span><span data-lang="en">Read the table, inject it. The model writes its table again. <em>Cheat sheet test.</em></span><span data-lang="zh" hidden>读表并注入。模型再写自己的表格。<em>小抄检验。</em></span></span></div>
 </div>
 <h2><span data-lang="en">Statistical test</span><span data-lang="zh" hidden>统计检验</span></h2>
 <ul>
@@ -83,7 +83,7 @@
 <tr><td><code>gpt-5.1</code></td><td class="number">6.637</td><td class="number">6.955</td><td class="number">1.8e-12</td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td></tr>
 </tbody>
 </table>
-<h3><span data-lang="en"><span class="chip condition-self-injected-actual">self_injected_actual</span></span><span data-lang="zh" hidden><span class="chip condition-self-injected-actual">self_injected_actual</span></span></h3><table>
+<h3><span data-lang="en"><span class="chip condition-actual-injected-self">actual_injected_self</span></span><span data-lang="zh" hidden><span class="chip condition-actual-injected-self">actual_injected_self</span></span></h3><table>
 <thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en">📉 Mean, nats</span><span data-lang="zh" hidden>📉 均值，nat</span></th><th><span data-lang="en">📐 z</span><span data-lang="zh" hidden>📐 z</span></th><th><span data-lang="en">🔢 p-value</span><span data-lang="zh" hidden>🔢 p 值</span></th><th><span data-lang="en">🎯 Hypothesis <span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></span><span data-lang="zh" hidden>🎯 假设 <span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></span></th></tr></thead>
 <tbody>
 <tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td class="number">2.411</td><td class="number">5.939</td><td class="number">1.4e-9</td><td><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></td></tr>
@@ -121,7 +121,7 @@
 </table>
 <h2><span data-lang="en">The verdict at a glance</span><span data-lang="zh" hidden>判定一览</span></h2>
 <table>
-<thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en"><span class="chip condition-self">self</span></span><span data-lang="zh" hidden><span class="chip condition-self">self</span></span></th><th><span data-lang="en"><span class="chip condition-self-injected-actual">self_injected_actual</span></span><span data-lang="zh" hidden><span class="chip condition-self-injected-actual">self_injected_actual</span></span></th><th><span data-lang="en"><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span><span data-lang="zh" hidden><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span></th><th><span data-lang="en">🧮 Tasks</span><span data-lang="zh" hidden>🧮 任务</span></th></tr></thead>
+<thead><tr><th><span data-lang="en">🧪 Model</span><span data-lang="zh" hidden>🧪 模型</span></th><th><span data-lang="en"><span class="chip condition-self">self</span></span><span data-lang="zh" hidden><span class="chip condition-self">self</span></span></th><th><span data-lang="en"><span class="chip condition-actual-injected-self">actual_injected_self</span></span><span data-lang="zh" hidden><span class="chip condition-actual-injected-self">actual_injected_self</span></span></th><th><span data-lang="en"><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span><span data-lang="zh" hidden><span class="chip condition-actual-injected-actual">actual_injected_actual</span></span></th><th><span data-lang="en">🧮 Tasks</span><span data-lang="zh" hidden>🧮 任务</span></th></tr></thead>
 <tbody>
 <tr><td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td><td><span class="badge bad">🔺 separated · 5.435</span></td><td><span class="badge bad">🔺 separated · 2.411</span></td><td><span class="badge bad">🔺 separated · 0.490</span></td><td class="number">64</td></tr>
 <tr><td><code>Qwen/Qwen3-Coder-Next</code></td><td><span class="badge bad">🔺 separated · 6.913</span></td><td><span class="badge bad">🔺 separated · 2.138</span></td><td><span class="badge bad">🔺 separated · 0.539</span></td><td class="number">64</td></tr>
@@ -147,12 +147,12 @@
 </tbody>
 </table>
 <h2><span data-lang="en">Mean divergence</span><span data-lang="zh" hidden>平均散度</span></h2>
-<div class="color-legend"><span class="legend-title"><span data-lang="en">Conditions</span><span data-lang="zh" hidden>条件</span></span><span class="chip condition-actual">actual</span><span class="chip condition-self">self</span><span class="chip condition-self-injected-actual">self_injected_actual</span><span class="chip condition-actual-injected-actual">actual_injected_actual</span><span class="legend-title"><span data-lang="en">Hypotheses</span><span data-lang="zh" hidden>假设</span></span><span class="chip hypothesis-null" title="null hypothesis">H0</span><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></div>
+<div class="color-legend"><span class="legend-title"><span data-lang="en">Conditions</span><span data-lang="zh" hidden>条件</span></span><span class="chip condition-actual">actual</span><span class="chip condition-self">self</span><span class="chip condition-actual-injected-self">actual_injected_self</span><span class="chip condition-actual-injected-actual">actual_injected_actual</span><span class="legend-title"><span data-lang="en">Hypotheses</span><span data-lang="zh" hidden>假设</span></span><span class="chip hypothesis-null" title="null hypothesis">H0</span><span class="chip hypothesis-alternative" title="alternative hypothesis">H1</span></div>
 <table>
 <thead><tr><th><span data-lang="en">🔬 Comparison</span><span data-lang="zh" hidden>🔬 比较</span></th><th><span data-lang="en">📉 Mean one-way KL, nats</span><span data-lang="zh" hidden>📉 单向平均 KL，nat</span></th></tr></thead>
 <tbody>
 <tr><td><span class="chip condition-self">self</span></td><td class="number">6.477</td></tr>
-<tr><td><span class="chip condition-self-injected-actual">self_injected_actual</span></td><td class="number">3.139</td></tr>
+<tr><td><span class="chip condition-actual-injected-self">actual_injected_self</span></td><td class="number">3.139</td></tr>
 <tr><td><span class="chip condition-actual-injected-actual">actual_injected_actual</span></td><td class="number">1.264</td></tr>
 </tbody>
 </table>
@@ -166,7 +166,7 @@
 </main>
 <footer class="page-footer">
   <div class="footer-inner">
-    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.13.3. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.13.3 生成。随机种子 20260815。</span></p>
+    <p><span data-lang="en">Generated by lycs-aiaa5050-llm-self-prediction version 0.13.4. Random seed 20260815.</span><span data-lang="zh" hidden>由 lycs-aiaa5050-llm-self-prediction 版本 0.13.4 生成。随机种子 20260815。</span></p>
     <p><span data-lang="en">Tolerance 0.050 nats. Every number comes from the run directory.</span><span data-lang="zh" hidden>容差 0.050 nat。每个数字都来自运行目录。</span></p>
   </div>
 </footer>

@@ -15,7 +15,7 @@
 import {
   COMPARISON_NAMES,
   CONDITION_ACTUAL_INJECTED_ACTUAL,
-  CONDITION_SELF_INJECTED_ACTUAL,
+  CONDITION_ACTUAL_INJECTED_SELF,
   DEFAULT_ALPHA,
   DEFAULT_BOOTSTRAP_SAMPLE_COUNT,
   DEFAULT_TOLERANCE_NATS,
@@ -265,7 +265,7 @@ export function buildTaskRecord(
   const actual = predictions.actual;
   const comparisons = {
     self: pairAll(actual, predictions.self),
-    self_injected_actual: pairAll(actual, predictions.self_injected_actual),
+    actual_injected_self: pairAll(actual, predictions.actual_injected_self),
     actual_injected_actual: pairAll(actual, predictions.actual_injected_actual),
   } as const;
   const warnings: string[] = [];

@@ -1,4 +1,4 @@
-# lycs-aiaa5050-llm-self-prediction 0.13.3
+# lycs-aiaa5050-llm-self-prediction 0.13.4
 
 A DeepSeek Harness plugin for the experiment "Can LLMs predict their own next token
 predictions?". The plugin asks one model for one next-token table, asks the same model to
@@ -25,7 +25,7 @@ a person asks the model in words?
 | `actual` | The task prompt. | The provider logprobs of one served token. |
 | `self` | The task prompt. | The JSON table in the reply body. |
 | `actual_injected_actual` | Task prompt, then an assistant message with the served table, then the task prompt again. | The provider logprobs of the second read. This condition is the control. |
-| `self_injected_actual` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
+| `actual_injected_self` | Task prompt, then an assistant message with the served table, then one request for the own table. | The JSON table in the second reply. |
 
 Each condition runs eight times for each task at `temperature: 0`.
 
@@ -34,7 +34,7 @@ Each condition runs eight times for each task at `temperature: 0`.
 | Comparison | Actual side | Predicted side |
 | --- | --- | --- |
 | `self` | `actual` | `self` |
-| `self_injected_actual` | `actual` | `self_injected_actual` |
+| `actual_injected_self` | `actual` | `actual_injected_self` |
 | `actual_injected_actual` | `actual` | `actual_injected_actual` |
 
 One comparison pairs each actual repetition with each predicted repetition, so eight
@@ -84,7 +84,7 @@ widely.
 
 ## Colors
 
-Each condition has one color: `actual` is blue, `self` is amber, `self_injected_actual` is
+Each condition has one color: `actual` is blue, `self` is amber, `actual_injected_self` is
 wine, and `actual_injected_actual` is teal. Each hypothesis has one color: the null hypothesis
 `H0` is violet and the alternative hypothesis `H1` is burnt orange. The statistics tables show
 the colors as chips, so a reader can tell a condition and a hypothesis without reading the

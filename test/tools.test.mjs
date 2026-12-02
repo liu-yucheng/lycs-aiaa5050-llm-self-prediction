@@ -181,7 +181,7 @@ test("the help text describes the protocol and the comparisons", () => {
   ]) {
     assert.ok(text.includes(name), name);
   }
-  for (const name of ["self", "self_injected_actual", "actual_injected_actual"]) {
+  for (const name of ["self", "actual_injected_self", "actual_injected_actual"]) {
     assert.ok(text.includes(name), name);
   }
   assert.match(text, /Wilcoxon/u);

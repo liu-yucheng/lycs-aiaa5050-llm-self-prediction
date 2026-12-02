@@ -390,8 +390,8 @@
    */
   function whichKeys(comparisonName) {
     if (comparisonName === "self") { return { actual: "actual", predicted: "self" }; }
-    if (comparisonName === "self_injected_actual") {
-      return { actual: "actual", predicted: "self_injected_actual" };
+    if (comparisonName === "actual_injected_self") {
+      return { actual: "actual", predicted: "actual_injected_self" };
     }
     return { actual: "actual", predicted: "actual_injected_actual" };
   }
