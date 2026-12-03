@@ -7,7 +7,7 @@
 /** The package name of the plugin. */
 export declare const PLUGIN_NAME = "lycs-aiaa5050-llm-self-prediction";
 /** The semantic version of the plugin. */
-export declare const PLUGIN_VERSION = "0.13.6";
+export declare const PLUGIN_VERSION = "0.13.7";
 /** The version of the experiment protocol that this plugin implements. */
 export declare const PROTOCOL_VERSION = "2.0.0";
 /** The name of the tool that runs the experiment. */

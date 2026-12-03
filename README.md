@@ -4,7 +4,7 @@
 
 🎯 It asks one model for one next-token table, asks the same model to report that table, and measures the distance.
 
-📦 Version `0.13.6` · 🪪 GNU AGPL 3.0 or later · 🟢 Node.js 20.11 or later · ✍️ Yucheng Liu
+📦 Version `0.13.7` · 🪪 GNU AGPL 3.0 or later · 🟢 Node.js 20.11 or later · ✍️ Yucheng Liu
 
 ## ⚡ Quick start
 
@@ -135,3 +135,23 @@ outputs/<xid>/
 ## ⚖️ License
 
 GNU Affero General Public License 3.0 or later. See `LICENSE` and `license-2`.
+
+## Copyright
+
+### Textual and Code Contents
+
+```text
+Copyright (C) 2026 Yucheng Liu. Under the AGPL 3.0 License.
+AGPL 3.0 License: https://www.gnu.org/licenses/agpl-3.0.txt .
+```
+
+- [The AGPL 3.0 License.](./LICENSE)
+
+### Non-textual or Non-code Contents
+
+```text
+Copyright (C) 2026 Yucheng Liu. Under the CC-BY-SA 4.0 License.
+CC-BY-SA 4.0 License: https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt .
+```
+
+- [The CC-BY-SA 4.0 License.](./license-2)
